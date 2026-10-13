@@ -1,0 +1,54 @@
+# M4-I1 outcome-free feasibility inventory -- configuration.
+#
+# STATUS: FROZEN with m4-inventory-v1 under docs/research/m4_inventory_contract_amendment_01.md
+# (APPROVED 2026-10-13). Its SHA-256 is bound into any future execution authorization and recorded in
+# every inventory manifest. This file is NOT an execution authorization.
+#
+# Every value below is an enforced constant (frozen.py): either fixed by the frozen design, or -- the
+# `thresholds` block -- PROPOSED in the protocol and finalized for the inventory by amendment 01 §E.
+# The loader (src/research/predictive_value/inventory/config.py) compares each one, type-exactly,
+# with the code constants and REJECTS the file on any difference before reading input rows; the
+# inventory is then built from the code constants (canonical orders never follow YAML key order).
+# Editing this file therefore cannot change the experiment. Calibration parameters are not here;
+# they belong to a separate calibration configuration, so this file's hash never changes when that
+# one is frozen. Input paths are relative to the data root (repository root for a real run).
+inventory_version: 1
+protocol: {tag: m4-methodology-protocol-v1, commit: f7731b0f4453a01ca67b5f243de4cd07ae69a94e}
+problem_definition: {tag: m4-problem-definition-v1, commit: e4974bec8ab798dd4d79c11ebf100c2df86a8766}
+
+inputs:
+  event_table: data/processed/event_response/event_response_v2.parquet
+  bars_template: "data/interim/alpaca/sip/{symbol}/1min/raw/{year}.parquet"
+  bar_years: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+  exception_registry: config/market_exceptions.yaml
+  research_config: config/event_research.yaml
+
+# §17.1 A integrity bindings. The registry content hash is verified by the inventory; the
+# event-table content hash and market fingerprint are verified only by the real-data runner (§17.4).
+frozen_hashes:
+  registry_content_sha256: 12ec83cfca55cf5ea9558d3db2fb903edb2e837e5c6a05207f508c415458df01
+  event_table_content_sha256: a6f83a05be0699032dba64e1d712d8d5d6f132dcdf154db8e890fd571c049986
+  market_dataset_fingerprint: "sha256:b4c6573e873774053183ecbe9a8a981431926795b8bcaaa9b6c440e7b654b1d7"
+
+market: {provider: alpaca, feed: sip}
+families: [CPI_MOM, CORE_CPI_MOM, NFP]
+groups: {CPI: [CPI_MOM, CORE_CPI_MOM], NFP: [NFP]}
+symbols: [SPY, QQQ]
+primary_symbol: SPY
+secondary_symbol: QQQ
+window_minutes: {first: -31, last: 34}
+window_bar_count: 66
+decision_ages_minutes: [1, 5, 15, 30]
+horizon_minutes: 5
+max_decision_age_minutes: 30
+research_end: "2026-09-30"
+evaluation_start_utc: "2023-01-01T05:00:00Z"
+ny_timezone: America/New_York
+usable_event_status: usable
+usable_surprise_std_status: ok
+thresholds:
+  n_min_train: 24
+  min_fold1_train: 12
+  min_val_block: 2
+  n_folds: 4
+  min_n_eval: 24
