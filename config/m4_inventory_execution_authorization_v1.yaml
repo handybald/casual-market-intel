@@ -1,0 +1,58 @@
+# M4-I2-B execution authorization (frozen schema: src/research/predictive_value/inventory/authorization.py).
+# Approved by handybald (project owner) on 2026-10-14. Scope: the outcome-free historical feasibility
+# inventory only (m4-inventory-v1). NOT an authorization for predictive experiments, model training or
+# synthetic calibration. Single use, output path and expiration are NOT technically enforced.
+m4_inventory_execution_authorization:
+  amendment:
+    git_blob: 2cb290e4cc7a176d03a9ffe19ec1194864ab7cf1
+    path: docs/research/m4_inventory_contract_amendment_01.md
+    status: APPROVED
+  approval_date: '2026-10-14'
+  approved_by: handybald (project owner)
+  authorized: true
+  behavior_code_sha256: be7090fd9e38bd196da5ed8b5527b2af82fa84fb698e6204479c9a394750fa22
+  configuration:
+    path: config/m4_inventory_v1.yaml
+    sha256: 5992814c8a0667585d7c05ad50fbc5fd99ce7b0d3b4f043199c4425f53fa414b
+  data_root: .
+  dependency_scope: static AST import closure of src/research/predictive_value/** and scripts/run_m4_inventory.py over repository-local src.* modules, including executed package __init__ files; third-party libraries by version only
+  execution_scope: m4-i1-outcome-free-inventory-real-v1
+  expected_input_byte_sha256:
+    config/event_research.yaml: 3d91bb9840a8fd3a1a51b8d318ba19c3e6bbcdfd9f98111ac744b257fd63fb0b
+    config/market_exceptions.yaml: 437193d46ee55cc465b4dd696914c50ffddb662f050fdc7b5be2bddec93d5ca1
+    data/interim/alpaca/sip/QQQ/1min/raw/2016.parquet: 75ebe80f5f07e1ab7d19cd1b32bd91405762aed499f5cdc9d0fbf0d85ed2764e
+    data/interim/alpaca/sip/QQQ/1min/raw/2017.parquet: d99039e784ea5b226f303132a2f5d815c0cc983ca245862d61d47b0f533731c0
+    data/interim/alpaca/sip/QQQ/1min/raw/2018.parquet: b18ebf081e789baa411037bbd27100bef37f229a99bf18642a9623b19604479d
+    data/interim/alpaca/sip/QQQ/1min/raw/2019.parquet: 744494c259ab1c78f1c714d8f517058398b4ed11e33dc1110862a8356f86216b
+    data/interim/alpaca/sip/QQQ/1min/raw/2020.parquet: ffa283c9c81be4f44b9ff493a1cf2cfdb0353e004a2023e01bb7d4475d295f0c
+    data/interim/alpaca/sip/QQQ/1min/raw/2021.parquet: 79c0ddb133f9c17165db5c2ca3993275f7d52a5e8c07d917dec7f2f2025a1b81
+    data/interim/alpaca/sip/QQQ/1min/raw/2022.parquet: 496af0db76952b5c22d565c8aaf592d286241679ca8d8229e6eaa140131f07e2
+    data/interim/alpaca/sip/QQQ/1min/raw/2023.parquet: e6bfea35e04669fa11c54a0b67bd48248aac11d29541d0fd120fddd0ba5d525a
+    data/interim/alpaca/sip/QQQ/1min/raw/2024.parquet: fb98c4923789966d8e2c5bed43b89248fa85b3cddeb2b62947ba8b8ebc94e8db
+    data/interim/alpaca/sip/QQQ/1min/raw/2025.parquet: 0a4f80059bd28654bc0dd9511f537e1a576289de8abbff2c1b58e054ff468aa0
+    data/interim/alpaca/sip/QQQ/1min/raw/2026.parquet: 41511a055c42492fe28b6330f730e47edf795abd483633ffdc8e43facb92138e
+    data/interim/alpaca/sip/SPY/1min/raw/2016.parquet: 4b8dfe470f17c904f22e28758034fd5d3c9f4209356f3175c1b6f98dcd7ae194
+    data/interim/alpaca/sip/SPY/1min/raw/2017.parquet: d5f54a9d8ff6b799181e1d495d42ec5d6a7b65664ae8f9774be473e0b012aa39
+    data/interim/alpaca/sip/SPY/1min/raw/2018.parquet: 7bbcb03a6ad692a8447b3a8f37bc1b7da8b61b08c0b49c063482a2f69d02c973
+    data/interim/alpaca/sip/SPY/1min/raw/2019.parquet: 639cd52288ee62429b9259870a183d8c3f65ebb3c32ca2479ea9429685b60a98
+    data/interim/alpaca/sip/SPY/1min/raw/2020.parquet: 9f84591520a088ad688005f40a3f6f027d6f5dd863fa2fa9e20e50fa2a7ebc57
+    data/interim/alpaca/sip/SPY/1min/raw/2021.parquet: af767cc5674e9cbca5aed8d7a53240c0381a2bc518bd6def490dd50fda26aad7
+    data/interim/alpaca/sip/SPY/1min/raw/2022.parquet: ff28e3137a083d9710a1ebea5144e22404be53593913c07eb8fbe469b1dcd690
+    data/interim/alpaca/sip/SPY/1min/raw/2023.parquet: e236a5a8ffcb30d3a787ff1ea4728f7198469e68e457d20e64e05ae240116a6e
+    data/interim/alpaca/sip/SPY/1min/raw/2024.parquet: d497b91233345b438f1c3c22a0f43e92c6d1c2bf630c34302cc7e61bcf2ec509
+    data/interim/alpaca/sip/SPY/1min/raw/2025.parquet: 8dfe74117c1f75263832a63cac5dd87547da8210576996ffc2316ba93c71a430
+    data/interim/alpaca/sip/SPY/1min/raw/2026.parquet: 704f0b839b39e1418abe641df9ad4aeb8214eebcd0e00c0b622e2156e6bbdb46
+    data/processed/event_response/event_response_v2.parquet: 5bbdb16dc7256763d80c7bef39ae82be83ce7619f4cdee0091410e80364f3e03
+  problem_definition:
+    commit: e4974bec8ab798dd4d79c11ebf100c2df86a8766
+    tag: m4-problem-definition-v1
+  protocol:
+    commit: f7731b0f4453a01ca67b5f243de4cd07ae69a94e
+    tag: m4-methodology-protocol-v1
+  statement: Authorized by handybald, acting as the project owner, exclusively for the M4-I2-B outcome-free historical feasibility inventory defined by the frozen m4-inventory-v1 implementation at commit 6311f015507093c1c5da1ebdf4fcff4d2221be02, bound to the 25 previously fingerprinted input files and their SHA-256 identities, the approved inventory configuration, methodology references, code/test provenance, and the approved contract amendment. This authorization does not extend to predictive experiments, model training, synthetic calibration, or changes to the frozen research design. The intended execution is one run; the project owner acknowledges that the frozen implementation does not technically enforce single-use authorization, output-path binding, or expiration.
+  test_files_sha256: 5f590ec0ed50b0d7c9f2a4ae1ca138ecaca175241e5aefd8f2434cbac5729a8e
+  third_party_versions:
+    numpy: 2.0.2
+    pyarrow: 21.0.0
+    python: 3.9.6
+    yaml: 6.0.3
