@@ -1,0 +1,73 @@
+# M4-I2-D5 trade-eligibility pilot API authorization (POST-INVENTORY DIAGNOSTIC).
+# Schema: src/research/trade_pilot/authorization.py (frozen at m4-trade-pilot-v1, commit 43babb7b...).
+# Approved by handybald (project owner) on 2026-10-17; valid 2026-10-17..2026-10-24 (America/New_York
+# system date). Binds the frozen pilot code/tests, the five specification identities (including the
+# D3-R1-amended protocol), the endpoint, feed, symbols, request limits, credential variable NAMES (no
+# values), the output directory and the frozen inventory / timestamp-audit references.
+# Committing this record does NOT execute or instruct the pilot.
+m4_trade_pilot_authorization:
+  approval_date: '2026-10-17'
+  approved_by: handybald (project owner)
+  authorized: true
+  condition_rules_sha256: c27a0938176017ef637377594c6583e33a09348551fd16b95664f489261f72f3
+  credential_env_vars:
+  - APCA_API_KEY_ID
+  - APCA_API_SECRET_KEY
+  diagnostic_references:
+    inventory:
+      estar_fingerprint: c682ce2503c8ec04aea63029ac3a603c42c1cc42ba3811e40ae644fb06731965
+      inventory_authorization_commit: d1d76c0aa9342afd6d630ab862ded8f68f3d8922
+      inventory_commit: 6311f015507093c1c5da1ebdf4fcff4d2221be02
+      inventory_tag: m4-inventory-v1
+      manifest_sha256: bf1f3b0bf8cf90a36d031fe818a968b9d635655d2a5539cebdc700f1f7aa4f71
+      run_dir: data/reports/m4_inventory/v1/run-01
+      verdict: NO GO
+    timestamp_audit:
+      audit_authorization_commit: b4e23393ac47b7d05cbfd7e89e9fc4bf47f48549
+      audit_commit: a4fc6bfc254f8770dccf3e988333a75e64b251ff
+      audit_tag: m4-timestamp-audit-v1
+      manifest_sha256: 2cfb44f4b3a63ee0b9374626bd34d41581c3a8c2c6acab0bf1191b333205c1fa
+      run_dir: data/reports/m4_timestamp_audit/v1/run-01
+      window_coverage_sha256: 8be686eb0b4e5ee2393156a5a9e30c5c8a753f3b9234c0fdbb240a08778c90ce
+  endpoint: GET https://data.alpaca.markets/v2/stocks/trades
+  expires_on: '2026-10-24'
+  feed: sip
+  minute_identifiers_sha256: 95fbf59d1fee48e2b65a4ae43642b4c8f9c0a40d19fe7f9d74a83df9a4f8e381
+  output_dir: data/reports/m4_trade_pilot/v1/run-01
+  pilot_code_sha256: be3f51367ffc92515a54665a7a4b199516b4faaac115a04c09d5309ef9f27d7d
+  pilot_protocol_sha256: de14717b609bc9669d0ba1f588cdae6fef37ffebce0f1e7e6cafe075200ae2c6
+  pilot_scope: m4-i2-d-trade-eligibility-pilot-v1
+  pilot_test_sha256: c7315f1ec91290f4e1fe2be107b56e12896c2ed79b4ebb7ae10c83faa1089c34
+  request_intervals_sha256: 8646097a1999f9f0bfc5f2b7559517a7afb12ad6c89dc5e357f895da57d3f5ab
+  request_limits:
+    connect_timeout_seconds: 10
+    max_pages_per_interval: 25
+    max_requests: 200
+    max_response_bytes: 8388608
+    max_retries_429: 3
+    max_retries_transient: 2
+    max_wait_429_seconds: 60
+    min_request_spacing_ms: 350
+    page_limit: 10000
+    read_timeout_seconds: 60
+  sample_manifest_sha256: 2d603adf9dbc3d753f9230e782fddbba048f1800efda1130e029647a424d9e14
+  statement: One run of the frozen M4-I2-D3 trade-eligibility pilot (tag m4-trade-pilot-v1, freeze commit 43babb7b6b5fa2624d8655f9d79d530b17bf990b),
+    a POST-INVENTORY DIAGNOSTIC, including the approved pre-execution amendment D3-R1 (protocol de14717b609bc9669d0ba1f588cdae6fef37ffebce0f1e7e6cafe075200ae2c6).
+    It permits requests ONLY to GET https://data.alpaca.markets/v2/stocks/trades with feed=sip, for SPY and QQQ,
+    for exactly the 60 frozen request intervals (16 windows, 110 missing minutes, 129 control minutes), with at
+    most 200 request attempts and the frozen pagination and response limits, writing only to data/reports/m4_trade_pilot/v1/run-01.
+    Credentials are read only from APCA_API_KEY_ID and APCA_API_SECRET_KEY in the process environment and are never
+    logged. The price and size fields that Alpaca necessarily includes in each response may be received but must
+    not be analyzed, used in any calculation or persisted; no returns, OHLC reconstruction, raw-response persistence,
+    other symbols, other intervals, other feeds or fallback feeds, other endpoints (including the latest-trade endpoint),
+    subscription purchases, inventory reruns, E* generation, model training, threshold or methodology changes are
+    authorized. The original M4 inventory NO GO, its artifacts and the timestamp audit are unchanged read-only references.
+    Valid 2026-10-17 through 2026-10-24 (America/New_York system date). Committing this record does NOT execute
+    the pilot; execution additionally requires a separate explicit instruction from the project owner.
+  symbols:
+  - QQQ
+  - SPY
+  third_party_versions:
+    python: 3.9.6
+    requests: 2.32.5
+    yaml: 6.0.3
