@@ -1,0 +1,204 @@
+{
+  "amendments": [
+    {
+      "affected_minutes": [
+        "2017-05-05T12:30:00Z|SPY|-31",
+        "2017-12-08T13:30:00Z|SPY|-31",
+        "2017-10-13T12:30:00Z|SPY|-31",
+        "2017-08-11T12:30:00Z|SPY|-31",
+        "2016-09-02T12:30:00Z|QQQ|-31",
+        "2017-05-12T12:30:00Z|QQQ|+34",
+        "2017-10-13T12:30:00Z|QQQ|+34",
+        "2018-10-05T12:30:00Z|SPY|-31"
+      ],
+      "approved_by": "handybald (project owner)",
+      "approved_on": "2026-10-17",
+      "change": "missing minutes whose outer neighbouring minute was not requested (the 8 window-edge minutes at offsets -31 / +34) are INCONCLUSIVE unless a robust in-minute price-setting trade exists",
+      "evidence_rule": "for an affected minute only APPARENTLY_ELIGIBLE_NO_BAR (a robust in-minute price-setting trade) or INCONCLUSIVE (reason `outer_neighbor_unobserved`, together with any other applicable reason) is possible; other minutes and all control minutes are unaffected",
+      "id": "D3-R1-outer-neighbor",
+      "kind": "PRE-EXECUTION correction of the trade-eligibility pilot (before any real trade data is accessed); NOT a change to the frozen M4 scientific methodology; the original M4 NO GO is unchanged",
+      "original_protocol_sha256": "09bc21d87fd462ba11456fa349540e9d85dee61ef0ab66e04e75977721e800d8",
+      "rationale": [
+        "a trade is placed in a minute by its returned timestamp, but bars use the SIP timestamp and the timestamp semantics of `t` are not documented; the declared edge-uncertainty model therefore lets a price-setting trade within 1000000000 ns of a minute edge belong to the minute on either side",
+        "for these 8 minutes the minute beyond the outer edge (07:58 ET before -31, 09:05 ET after +34) is outside every frozen request interval, so it was never observed",
+        "NO_REPORTED_TRADES and NON_PRICE_SETTING_TRADES_ONLY both assert the ABSENCE of a price-setting trade that could belong to the minute; absence cannot be established when an edge-adjacent region is unobserved, so treating it as absent would turn missing evidence into evidence of no trade",
+        "a price-setting trade inside the minute and at least the boundary distance from both edges is unambiguous in-minute evidence whatever the neighbour holds, so APPARENTLY_ELIGIBLE_NO_BAR is kept"
+      ],
+      "unchanged": [
+        "16 windows",
+        "110 missing minutes",
+        "129 control minutes",
+        "60 request intervals",
+        "trade-condition mapping",
+        "decision thresholds",
+        "control gate",
+        "endpoint, feed, symbols and request limits",
+        "output directory contract",
+        "denominator 110"
+      ]
+    }
+  ],
+  "control_gate": "every one of the 129 control minutes must be CONTROL_COMPATIBLE; otherwise the run status is METHOD-CHECK-FAILED, results are published descriptively and no criterion is evaluated",
+  "control_minute_classification_order": [
+    [
+      "CONTROL_INCONCLUSIVE",
+      "the interval holding the minute was not fetched completely (including a retrieval rejected for trade-identity integrity)"
+    ],
+    [
+      "CONTROL_COMPATIBLE",
+      ">= 1 price-setting trade in the minute (boundary-sensitive ones included)"
+    ],
+    [
+      "CONTROL_INCONCLUSIVE",
+      "only invalidated, unmapped, unknown-update or tape-mismatch trades could set prices"
+    ],
+    [
+      "CONTROL_NON_PRICE_SETTING_ONLY",
+      "trades returned, none can set prices"
+    ],
+    [
+      "CONTROL_NO_REPORTED_TRADES",
+      "no trade returned for a minute that has a stored bar"
+    ]
+  ],
+  "data_minimization": {
+    "never_persisted_or_used": [
+      "p",
+      "s"
+    ],
+    "persisted_trade_fields": [
+      "t",
+      "x",
+      "c",
+      "i",
+      "z",
+      "u"
+    ],
+    "raw_response_bodies": "never written or logged; only their SHA-256 and byte length are recorded"
+  },
+  "decision_criteria": {
+    "A_ingestion_repair_precondition": {
+      "rule": "any APPARENTLY_ELIGIBLE_NO_BAR minute requires a separately authorized bar re-request; A is indicated only if that re-request now returns the stored-missing bar"
+    },
+    "B_alternative_provider_precondition": {
+      "den": 5,
+      "min_windows": 3,
+      "num": 1,
+      "rule": "n_APPARENTLY_ELIGIBLE_NO_BAR / 110 >= 1/5 and such minutes in >= 3 distinct windows; final only if a separately authorized bar re-request does not recover them"
+    },
+    "C_protocol_revision_documentation": {
+      "den": 5,
+      "num": 4,
+      "rule": "(n_NO_REPORTED_TRADES + n_NON_PRICE_SETTING_TRADES_ONLY) / 110 >= 4/5"
+    },
+    "evaluation_order": [
+      "control_gate",
+      "overall_inconclusive",
+      "criteria A/B/C (not mutually exclusive)"
+    ],
+    "otherwise": "indeterminate: independent consolidated-tape (TAQ) check of the same minutes",
+    "overall_inconclusive": {
+      "den": 5,
+      "num": 1,
+      "rule": "n_INCONCLUSIVE / 110 > 1/5"
+    },
+    "population": "the 110 missing minutes (pilot sample; shares are NOT dataset prevalence)"
+  },
+  "design": {
+    "interval_rule": "maximal runs of consecutive offsets; start HH:MM:00Z and end HH:MM:59.999999999Z, both inclusive",
+    "neighbor_controls": "in-window offsets adjacent (+-1) to a missing offset, not missing",
+    "window_control_offsets": [
+      -31,
+      -30,
+      -16,
+      -1,
+      0,
+      16,
+      34
+    ],
+    "window_offsets": [
+      -31,
+      34
+    ]
+  },
+  "endpoint": "GET https://data.alpaca.markets/v2/stocks/trades",
+  "expected_tape": {
+    "QQQ": "C",
+    "SPY": "B"
+  },
+  "feed": "sip",
+  "interpretation": [
+    "results are reported separately for strata A, B, C and D",
+    "the pooled 110 minutes are a deliberately stratified pilot sample, not a random sample of the dataset",
+    "meeting a preregistered criterion does NOT authorize a methodology revision, a data repair or any change to the original NO GO; every research decision remains separate"
+  ],
+  "label": "POST-INVENTORY DIAGNOSTIC",
+  "minute_assignment": "a trade belongs to the minute floor(t / 60 s) of its returned timestamp `t`",
+  "missing_minute_classification_order": [
+    [
+      "INCONCLUSIVE",
+      "the interval holding the minute was not fetched completely (including a retrieval rejected for trade-identity integrity; see retrieval_integrity)"
+    ],
+    [
+      "APPARENTLY_ELIGIBLE_NO_BAR",
+      ">= 1 price-setting trade in the minute that is NOT boundary-sensitive (a source-level observation only; never by itself an ingestion failure)"
+    ],
+    [
+      "INCONCLUSIVE",
+      "no robust price-setting trade, but the minute holds a boundary-sensitive, invalidated, unmapped, unknown-update or tape-mismatch trade, or a fetched adjacent minute holds a price-setting trade within 1000000000 ns of this minute's edge, or the minute is the first or last minute of its request interval (its outer neighbouring minute was not requested, so a price-setting trade within that distance beyond the edge cannot be ruled out; only a robust in-minute price-setting trade establishes a result for such a minute)"
+    ],
+    [
+      "NON_PRICE_SETTING_TRADES_ONLY",
+      ">= 1 trade returned, all mapped, valid and non-price-setting"
+    ],
+    [
+      "NO_REPORTED_TRADES",
+      "the complete response holds no trade in the minute (Alpaca reported none; this is not proof that no trade occurred anywhere)"
+    ]
+  ],
+  "request_limits": {
+    "connect_timeout_seconds": 10,
+    "max_pages_per_interval": 25,
+    "max_requests": 200,
+    "max_response_bytes": 8388608,
+    "max_retries_429": 3,
+    "max_retries_transient": 2,
+    "max_wait_429_seconds": 60,
+    "min_request_spacing_ms": 350,
+    "page_limit": 10000,
+    "read_timeout_seconds": 60
+  },
+  "retrieval_integrity": {
+    "documented_correction_pair": "exactly two records sharing (trade id, exchange), one u=incorrect and one u=corrected -> accepted; incorrect = invalidated, corrected = valid",
+    "exact_duplicate": "two records with all retained fields equal -> the interval was not fetched completely (`duplicate_trade_record`)",
+    "identity": "a trade's identity is (returned timestamp, trade id, exchange); the update flag `u` is not part of it, so a correction status never makes two otherwise identical identities independent",
+    "malformed_responses": "any response that is not exactly the documented shape and types stops the run (STOP-INTEGRITY); it is never read as a minute with zero trades",
+    "no_inference": "no correction history beyond the returned flags is inferred, and a conflicting record is never used as price-setting evidence",
+    "status": "documentation of the conservative handling introduced with the D3 review corrections (no new outcome, trade category, threshold or decision criterion)",
+    "unresolved_conflict": "any other multiplicity (the same identity twice, or an update-flagged record sharing (trade id, exchange) with a record outside a documented pair) -> the interval was not fetched completely (`trade_identity_conflict`): every minute of the interval is INCONCLUSIVE / CONTROL_INCONCLUSIVE and the control gate cannot pass"
+  },
+  "scope": "m4-i2-d-trade-eligibility-pilot-v1",
+  "sensitivity": {
+    "boundary_ns": 10000000000,
+    "use": "reported only; never changes a classification"
+  },
+  "strata": {
+    "A": "SPY 2017 windows missing 07:59",
+    "B": "QQQ 2016-2017 windows with a missing run of 5+ minutes",
+    "C": "windows missing only 1-2 minutes",
+    "D": "complete windows (positive controls)"
+  },
+  "symbols": [
+    "QQQ",
+    "SPY"
+  ],
+  "trade_categories": {
+    "boundary_sensitive": "price-setting and within 1000000000 ns of either edge of its minute",
+    "invalidated": "mapped and price-setting but `u` is canceled or incorrect",
+    "non_price_setting": "mapped, expected tape, update valid or corrected, not price-setting",
+    "price_setting": "mapped, expected tape, update valid or corrected, combined minute rule price-setting",
+    "tape_mismatch": "tape differs from the symbol's listing tape",
+    "unknown_update": "`u` present with an undocumented value",
+    "unmapped": "any condition (code, tape) pair absent from the minute rules, or no conditions"
+  }
+}

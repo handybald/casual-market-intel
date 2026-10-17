@@ -1,0 +1,372 @@
+{
+  "expected_tape": {
+    "QQQ": "C",
+    "SPY": "B"
+  },
+  "markers": {
+    "G": "updates the value",
+    "R": "does not update the value",
+    "Y": "updates open/close only if the trade is the first trade of the bar"
+  },
+  "precedence": "per component, the strictest rule applies: R < Y < G",
+  "price_setting_definition": "combined minute-bar rule has open/close in {G, Y}, high/low G and volume G",
+  "source": {
+    "note": "public documentation page; transcription verified against the saved HTML; not a data API",
+    "page_html_sha256": "910cea39601ca7c3ac440f40cb928b93872c626f508d2a987002934617259285",
+    "retrieved_on": "2026-10-17",
+    "section": "How are bars aggregated? (stock trade conditions table)",
+    "url": "https://docs.alpaca.markets/us/docs/market-data-faq"
+  },
+  "table": [
+    {
+      "bar_types": "MD",
+      "code": " ",
+      "description": "Regular Sale",
+      "tapes": "AB",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "@",
+      "description": "Regular Sale",
+      "tapes": "CO",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "A",
+      "description": "Acquisition",
+      "tapes": "C",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "B",
+      "description": "Average Price Trade",
+      "tapes": "AB",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "B",
+      "description": "Bunched Trade",
+      "tapes": "C",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "C",
+      "description": "Cash Sale",
+      "tapes": "ABCO",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "D",
+      "description": "Distribution",
+      "tapes": "C",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "E",
+      "description": "Automatic Execution",
+      "tapes": "AB",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "F",
+      "description": "Intermarket Sweep",
+      "tapes": "ABC",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "M",
+      "code": "G",
+      "description": "Bunched Sold Trade",
+      "tapes": "C",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "D",
+      "code": "G",
+      "description": "Bunched Sold Trade",
+      "tapes": "C",
+      "update_high_low": "G",
+      "update_open_close": "Y",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "H",
+      "description": "Price Variation Trade",
+      "tapes": "ABC",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "I",
+      "description": "Odd Lot Trade",
+      "tapes": "ABCO",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "K",
+      "description": "Rule 127 or Rule 155",
+      "tapes": "ABC",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "L",
+      "description": "Sold Last",
+      "tapes": "ABC",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "M",
+      "description": "Market Center Official Close",
+      "tapes": "ABC",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "R"
+    },
+    {
+      "bar_types": "MD",
+      "code": "N",
+      "description": "Next Day",
+      "tapes": "ABCO",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "O",
+      "description": "Market Center Opening Trade",
+      "tapes": "ABC",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "M",
+      "code": "P",
+      "description": "Prior Reference Price",
+      "tapes": "ABCO",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "D",
+      "code": "P",
+      "description": "Prior Reference Price",
+      "tapes": "ABCO",
+      "update_high_low": "G",
+      "update_open_close": "Y",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "Q",
+      "description": "Market Center Official Open",
+      "tapes": "ABC",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "R"
+    },
+    {
+      "bar_types": "MD",
+      "code": "R",
+      "description": "Seller",
+      "tapes": "ABCO",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "M",
+      "code": "T",
+      "description": "Extended Hours Trade",
+      "tapes": "ABCO",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "D",
+      "code": "T",
+      "description": "Extended Hours Trade",
+      "tapes": "ABCO",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "U",
+      "description": "Extended Trading Hours",
+      "tapes": "ABCO",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "V",
+      "description": "Contingent Trade",
+      "tapes": "ABC",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "W",
+      "description": "Average Price Trade",
+      "tapes": "CO",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "X",
+      "description": "Cross Trade",
+      "tapes": "ABC",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "Y",
+      "description": "Yellow Flag Regular Trade",
+      "tapes": "C",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "M",
+      "code": "Z",
+      "description": "Sold Out Of Sequence",
+      "tapes": "ABC",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "D",
+      "code": "Z",
+      "description": "Sold Out Of Sequence",
+      "tapes": "ABC",
+      "update_high_low": "G",
+      "update_open_close": "Y",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "M",
+      "code": "4",
+      "description": "Derivatively Priced",
+      "tapes": "ABC",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "D",
+      "code": "4",
+      "description": "Derivatively Priced",
+      "tapes": "ABC",
+      "update_high_low": "G",
+      "update_open_close": "Y",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "5",
+      "description": "Market Center Reopening Trade",
+      "tapes": "ABC",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "6",
+      "description": "Market Center Closing Trade",
+      "tapes": "ABC",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "MD",
+      "code": "7",
+      "description": "Qualified Contingent Trade",
+      "tapes": "ABC",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "G"
+    },
+    {
+      "bar_types": "M",
+      "code": "9",
+      "description": "Corrected Consolidated Close",
+      "tapes": "ABC",
+      "update_high_low": "R",
+      "update_open_close": "R",
+      "update_volume": "R"
+    },
+    {
+      "bar_types": "D",
+      "code": "9",
+      "description": "Corrected Consolidated Close",
+      "tapes": "ABC",
+      "update_high_low": "G",
+      "update_open_close": "G",
+      "update_volume": "R"
+    }
+  ],
+  "unmapped_definition": "a (code, tape) pair absent from the minute-bar rows, or an empty condition list",
+  "update_handling": {
+    "absent": "valid",
+    "canceled": "invalidated",
+    "corrected": "valid (correction of an earlier trade)",
+    "incorrect": "invalidated",
+    "other": "unknown"
+  }
+}
