@@ -1,0 +1,65 @@
+# M4-I2-C3 timestamp-only coverage audit authorization (POST-INVENTORY DIAGNOSTIC).
+# Schema: src/research/coverage_audit/authorization.py (frozen at m4-timestamp-audit-v1).
+# Approved by handybald (project owner) on 2026-10-17; valid 2026-10-17..2026-10-24 (America/New_York
+# system date). Dependency scope: diagnostic_code_sha256 is the static AST import closure of
+# src/research/coverage_audit/** + scripts/run_m4_timestamp_audit.py (provenance.py); third-party
+# libraries are bound by version. Committing this record does NOT execute or instruct the audit.
+m4_timestamp_audit_authorization:
+  approval_date: '2026-10-17'
+  approved_by: handybald (project owner)
+  audit_scope: m4-i2-c-timestamp-coverage-audit-v1
+  authorized: true
+  data_root: .
+  diagnostic_code_sha256: b2db516d307a660673d926a04b9fe0f9ed0247e3fb954c677596bd60da7a9c6c
+  diagnostic_test_sha256: 9dcd1a251c2234fb64e9d20e302530c8965f4fe93e16995e2297f12bab26b5e8
+  expected_input_byte_sha256:
+    config/market_exceptions.yaml: 437193d46ee55cc465b4dd696914c50ffddb662f050fdc7b5be2bddec93d5ca1
+    data/interim/alpaca/sip/QQQ/1min/raw/2016.parquet: 75ebe80f5f07e1ab7d19cd1b32bd91405762aed499f5cdc9d0fbf0d85ed2764e
+    data/interim/alpaca/sip/QQQ/1min/raw/2017.parquet: d99039e784ea5b226f303132a2f5d815c0cc983ca245862d61d47b0f533731c0
+    data/interim/alpaca/sip/QQQ/1min/raw/2018.parquet: b18ebf081e789baa411037bbd27100bef37f229a99bf18642a9623b19604479d
+    data/interim/alpaca/sip/QQQ/1min/raw/2019.parquet: 744494c259ab1c78f1c714d8f517058398b4ed11e33dc1110862a8356f86216b
+    data/interim/alpaca/sip/QQQ/1min/raw/2020.parquet: ffa283c9c81be4f44b9ff493a1cf2cfdb0353e004a2023e01bb7d4475d295f0c
+    data/interim/alpaca/sip/QQQ/1min/raw/2021.parquet: 79c0ddb133f9c17165db5c2ca3993275f7d52a5e8c07d917dec7f2f2025a1b81
+    data/interim/alpaca/sip/QQQ/1min/raw/2022.parquet: 496af0db76952b5c22d565c8aaf592d286241679ca8d8229e6eaa140131f07e2
+    data/interim/alpaca/sip/QQQ/1min/raw/2023.parquet: e6bfea35e04669fa11c54a0b67bd48248aac11d29541d0fd120fddd0ba5d525a
+    data/interim/alpaca/sip/QQQ/1min/raw/2024.parquet: fb98c4923789966d8e2c5bed43b89248fa85b3cddeb2b62947ba8b8ebc94e8db
+    data/interim/alpaca/sip/QQQ/1min/raw/2025.parquet: 0a4f80059bd28654bc0dd9511f537e1a576289de8abbff2c1b58e054ff468aa0
+    data/interim/alpaca/sip/QQQ/1min/raw/2026.parquet: 41511a055c42492fe28b6330f730e47edf795abd483633ffdc8e43facb92138e
+    data/interim/alpaca/sip/SPY/1min/raw/2016.parquet: 4b8dfe470f17c904f22e28758034fd5d3c9f4209356f3175c1b6f98dcd7ae194
+    data/interim/alpaca/sip/SPY/1min/raw/2017.parquet: d5f54a9d8ff6b799181e1d495d42ec5d6a7b65664ae8f9774be473e0b012aa39
+    data/interim/alpaca/sip/SPY/1min/raw/2018.parquet: 7bbcb03a6ad692a8447b3a8f37bc1b7da8b61b08c0b49c063482a2f69d02c973
+    data/interim/alpaca/sip/SPY/1min/raw/2019.parquet: 639cd52288ee62429b9259870a183d8c3f65ebb3c32ca2479ea9429685b60a98
+    data/interim/alpaca/sip/SPY/1min/raw/2020.parquet: 9f84591520a088ad688005f40a3f6f027d6f5dd863fa2fa9e20e50fa2a7ebc57
+    data/interim/alpaca/sip/SPY/1min/raw/2021.parquet: af767cc5674e9cbca5aed8d7a53240c0381a2bc518bd6def490dd50fda26aad7
+    data/interim/alpaca/sip/SPY/1min/raw/2022.parquet: ff28e3137a083d9710a1ebea5144e22404be53593913c07eb8fbe469b1dcd690
+    data/interim/alpaca/sip/SPY/1min/raw/2023.parquet: e236a5a8ffcb30d3a787ff1ea4728f7198469e68e457d20e64e05ae240116a6e
+    data/interim/alpaca/sip/SPY/1min/raw/2024.parquet: d497b91233345b438f1c3c22a0f43e92c6d1c2bf630c34302cc7e61bcf2ec509
+    data/interim/alpaca/sip/SPY/1min/raw/2025.parquet: 8dfe74117c1f75263832a63cac5dd87547da8210576996ffc2316ba93c71a430
+    data/interim/alpaca/sip/SPY/1min/raw/2026.parquet: 704f0b839b39e1418abe641df9ad4aeb8214eebcd0e00c0b622e2156e6bbdb46
+    data/reports/m4_inventory/v1/run-01/bar_status.csv: cea9be0bf29ab186c41af3950d0211d946aaf4c3f1eb0b16e5511eb992e40b8b
+    data/reports/m4_inventory/v1/run-01/calendar.csv: 9456d03e436348d3a7d222dce28e8e0466904884e4ec8404ae3ce45aa65da2b1
+    data/reports/m4_inventory/v1/run-01/manifest.json: bf1f3b0bf8cf90a36d031fe818a968b9d635655d2a5539cebdc700f1f7aa4f71
+    metadata/datasets/core_market_alpaca_sip_1min_raw_qqq_spy.json: 129c609501188813bc82f0c4d246e4b59899968effbd737535c6e78793439104
+  expires_on: '2026-10-24'
+  inventory_reference:
+    bar_status_sha256: cea9be0bf29ab186c41af3950d0211d946aaf4c3f1eb0b16e5511eb992e40b8b
+    calendar_sha256: 9456d03e436348d3a7d222dce28e8e0466904884e4ec8404ae3ce45aa65da2b1
+    estar_fingerprint: c682ce2503c8ec04aea63029ac3a603c42c1cc42ba3811e40ae644fb06731965
+    inventory_authorization_commit: d1d76c0aa9342afd6d630ab862ded8f68f3d8922
+    inventory_commit: 6311f015507093c1c5da1ebdf4fcff4d2221be02
+    inventory_tag: m4-inventory-v1
+    manifest_sha256: bf1f3b0bf8cf90a36d031fe818a968b9d635655d2a5539cebdc700f1f7aa4f71
+    run_dir: data/reports/m4_inventory/v1/run-01
+    verdict: NO GO
+  output_dir: data/reports/m4_timestamp_audit/v1/run-01
+  permitted_columns:
+  - timestamp_utc
+  - symbol
+  statement: Authorized by handybald, acting as the project owner, exclusively for one run of the frozen M4-I2-C timestamp-only coverage audit (m4-timestamp-audit-v1, commit a4fc6bfc254f8770dccf3e988333a75e64b251ff), a POST-INVENTORY DIAGNOSTIC, writing only to data/reports/m4_timestamp_audit/v1/run-01. Access is limited to the timestamp_utc and symbol columns of the 22 bound bar files plus the bound registry, dataset descriptor and original run-01 calendar, bar-status and manifest artifacts. No OHLC, volume, VWAP, trade count, surprise magnitude, market return or predictive target may be decoded or analyzed. This authorization does not extend to model training, predictive experiments, synthetic calibration, another inventory execution, the creation of an E*, or any modification of the original M4 inventory, its NO GO verdict or its artifacts. Valid from 2026-10-17 through 2026-10-24 (New York dates). Executing the run additionally requires a separate explicit instruction from the project owner; preparing and committing this record is not that instruction.
+  third_party_versions:
+    numpy: 2.0.2
+    pandas: 2.3.3
+    pandas_market_calendars: 4.6.1
+    pyarrow: 21.0.0
+    python: 3.9.6
+    yaml: 6.0.3
