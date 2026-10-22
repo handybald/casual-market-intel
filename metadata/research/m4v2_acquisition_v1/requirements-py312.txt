@@ -1,0 +1,27 @@
+# Exact pins of the supported M4-v2 acquisition environment (Stage A, m4-v2-acquisition-stage-a-v1).
+# CPython 3.12.15 (Homebrew python@3.12) linked against OpenSSL 3.5.9; macOS arm64.
+# Setup: brew install python@3.12 && python3.12 -m venv <venv> && <venv>/bin/python -m pip install --only-binary=:all: -r this-file
+certifi==2026.7.22
+charset-normalizer==3.5.1
+exchange_calendars==4.5.6
+idna==3.19
+iniconfig==2.3.1
+korean_lunar_calendar==0.4.0
+numpy==2.0.2
+packaging==26.3
+pandas==2.3.3
+pandas_market_calendars==4.6.1
+pluggy==1.7.0
+pyarrow==21.0.0
+pyflakes==3.4.0
+Pygments==2.21.0
+pyluach==2.3.0
+pytest==8.4.2
+python-dateutil==2.9.0.post0
+pytz==2026.3.post1
+PyYAML==6.0.3
+requests==2.32.5
+six==1.17.0
+toolz==1.1.0
+tzdata==2026.3
+urllib3==2.6.3

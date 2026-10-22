@@ -1,0 +1,617 @@
+{
+  "acquisition_code": {
+    "aggregate_sha256": "64101f4b0b23c0687630e4f5d02b96c19b086c5d76aa34ff9049aefbb8e895c3",
+    "file_count": 26,
+    "files": [
+      {
+        "path": "scripts/run_m4v2_acquisition.py",
+        "sha256": "e45892e43b38fdb85599dbe62decdce111f21eb6c0ff3fd7f1e4cae1650fa5f2"
+      },
+      {
+        "path": "src/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "src/research/__init__.py",
+        "sha256": "9ee1040507ddb9b23ab927e833d6cd261ab5ebc0ae1037a6ac6c9cf01e6c10c0"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/__init__.py",
+        "sha256": "7f2ee63a07c274b0392c7993f6b9a0fc94b331f11a6de8099423e3ce2715352d"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/acquire.py",
+        "sha256": "20751f7c4d7bad19108596c52f9d95cc02ae4d2adc5008a10067bc350002188c"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/authorization.py",
+        "sha256": "f071f724134523bc8f0200cd418f560285e2f3fba0a886762e2a9fe8ed3ff8f8"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/contract.py",
+        "sha256": "fb596bd479f9c3c5e7da540aa2c90412a6d8d537c06037fc3a5ed82daeb76b6e"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/credentials.py",
+        "sha256": "88f7d139180400e52b40b6d9798a38019a7d0849a21e216d7aa457024837b9bb"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/errors.py",
+        "sha256": "e207522bb517d76175654c24ba4a820ad3ceddf56055fbc5a5a8130c5e2028f1"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/gitcheck.py",
+        "sha256": "64a320daa00234400d136cfa13e522edff98cbb2d95c732263658c88ff8c754e"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/identity.py",
+        "sha256": "a254bc31f89f17c9369aca1d2ee692db29bb570848260a0e69132468870f1bfe"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/inventory.py",
+        "sha256": "46ee2279771baec19f5f70ff0de50a9b4e34ff2c57171ca8dc8359dc5908dc82"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/normalize.py",
+        "sha256": "da2168c1e9300ca1ea0b374bf069f7ffbb0d4e9d84ab24117a45b136c092cf65"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/parse.py",
+        "sha256": "908c80cd7607ee2a5cfbc462cde2f891a9c9809b1985108d6e8f87a9aae76e20"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/provenance.py",
+        "sha256": "81354bfa0f9db72da56a783e8be0a1b481ded6d4adc384f8735e3078fe658359"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/ratelimit.py",
+        "sha256": "496707850b5a60ecadc67326b99f76d564710a648894af79625336cbd2888ac5"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/runner.py",
+        "sha256": "3216dbcc3e4a293e5d2977e5aa2c9205a875d9884a630aed5b041df3484f6ea4"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/serialize.py",
+        "sha256": "97afdf1a94e4a768c744f3e22154cb225a86fbb8b5bc069c790535aeaee81c90"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/snapshot.py",
+        "sha256": "759c7fe9d603c4e0b8a0c1ada4ff8f47f10eacbdd439db02cdefb78e7bccc702"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/stage_a.py",
+        "sha256": "10801670d5ee9a38fc6a9af5bdfbba69330d3e449d852d209dc288752d95c303"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/store.py",
+        "sha256": "980232cc75da99d3a6620b4ce46a3d440265929f841ac53fb8508d2e10f4b900"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/strict_yaml.py",
+        "sha256": "0ee6529d0a5743029a309f95773f7150ed38153abf446fcedeef0d47d1707a6a"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/transport.py",
+        "sha256": "52d51e35e9b3c392a116bda257121fc1eaa760a6b7bda1e7c34bcc4e61273c77"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/universe.py",
+        "sha256": "e420da9e506ccfb150ea9b9fb0df871e8135ed830e801b8c7ddbb7f340ba819c"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/verify.py",
+        "sha256": "503ca29e69f01ab8e336c07bf54586946426e522290a9da691fd7f2649fa00a5"
+      },
+      {
+        "path": "src/research/m4v2_acquisition/worker.py",
+        "sha256": "4d7b19cb3e3b5415c77f847e599fd221a769e78d809e32abb25f2c3aef550887"
+      }
+    ]
+  },
+  "acquisition_id": "alpaca-sip-m4v2-acq-v1",
+  "acquisition_scope": "m4-v2-alternative-c-acquisition-v1",
+  "acquisition_tests": {
+    "aggregate_sha256": "7694cf6e0b33a61af350cdf001c6fea94107ff67ce53f78eb950961db968e62f",
+    "declared_files": [
+      "tests/test_m4v2_acquisition.py",
+      "tests/_m4v2_acquisition_fakes.py",
+      "tests/_m4v2_worker_targets.py"
+    ],
+    "file_count": 3,
+    "files": [
+      {
+        "path": "tests/_m4v2_acquisition_fakes.py",
+        "sha256": "79250791135c3cc0e6cf7480118f1cde2071c79bccc655a287e61dbb804e15b6"
+      },
+      {
+        "path": "tests/_m4v2_worker_targets.py",
+        "sha256": "8b9877435873132b6eb0cee4494ae15b44fd0089a94ce4b5790cbf8808b3ed75"
+      },
+      {
+        "path": "tests/test_m4v2_acquisition.py",
+        "sha256": "17fbf4505bbb67138dcfcf6a518a50f2cad4e6e45b55d560e7b01a76339d6305"
+      }
+    ]
+  },
+  "configuration": {
+    "path": "config/m4v2_acquisition_v1.json",
+    "sha256": "889f52ec0fe2db2815f5ee651c3a725172978b5b5014836e730c0ab2e8a3853c"
+  },
+  "contract_version": 1,
+  "documentation": {
+    "comparison": "no semantic change: visible text identical except relative age labels; raw differences are documentation-platform metadata only",
+    "d10": [
+      {
+        "retrieved_utc": "2026-10-18T13:45:50Z",
+        "sha256": "336443bcf78c966fc00d9811260aad5cf9520eb3153ef6ee2eeae30c713bce52",
+        "url": "https://docs.alpaca.markets/us/reference/stockbars"
+      },
+      {
+        "retrieved_utc": "2026-10-18T13:45:51Z",
+        "sha256": "9f792c0aa33fff438f2b29ea8950b48c03d1532080855370bb684da928b7fc47",
+        "url": "https://docs.alpaca.markets/us/docs/about-market-data-api"
+      },
+      {
+        "retrieved_utc": "2026-10-18T13:45:52Z",
+        "sha256": "8905c274d7f172c680518d6ac44c1180fd741dca786c2926f50678264be32c08",
+        "url": "https://docs.alpaca.markets/us/docs/market-data-faq"
+      }
+    ],
+    "milestone_2": [
+      {
+        "retrieved_utc": "2026-10-22T17:53:22Z",
+        "sha256": "f29ae7738731a1c5f32639dbe44704858c9e5f1aacd6eb4e97002b444a615000",
+        "url": "https://docs.alpaca.markets/us/reference/stockbars"
+      },
+      {
+        "retrieved_utc": "2026-10-22T17:53:23Z",
+        "sha256": "35f19d9a6c58079ffaad845bb3332eef5d7926a46344a9a59ccf12ad531dd98e",
+        "url": "https://docs.alpaca.markets/us/docs/about-market-data-api"
+      },
+      {
+        "retrieved_utc": "2026-10-22T17:53:26Z",
+        "sha256": "2de71b50943a1db11761eb30ae38ddd41ad49999afdf1e05db9a0ebb7a7580da",
+        "url": "https://docs.alpaca.markets/us/docs/market-data-faq"
+      }
+    ]
+  },
+  "implementation_decisions": {
+    "path": "docs/research/m4_v2_acquisition_implementation_decisions.md",
+    "sha256": "2b85f1c78ce9f70b274c3e8dc7c69664a30b54dedad8eadf9def9226ecbe9047"
+  },
+  "methodology": {
+    "commit": "39be98fbf3653a6537b386ca95c4f0b8250f8682",
+    "documents": {
+      "docs/research/m4_v2_methodology_protocol.md": "e35bd6be7a1848346416ae13ee0173c46ca2366b0af6d0c1da9d7f2abb997617",
+      "docs/research/m4_v2_research_problem_definition.md": "46d80841a0635a42eb46c82be0640c93a9bfe20ed36de79128a48fa0f7b0c329"
+    },
+    "tags": {
+      "m4-v2-methodology-protocol": {
+        "commit": "39be98fbf3653a6537b386ca95c4f0b8250f8682",
+        "tag_object": "48d42fa6d3a87dcbb1c62a1c1d7e42fed89302e0"
+      },
+      "m4-v2-problem-definition": {
+        "commit": "39be98fbf3653a6537b386ca95c4f0b8250f8682",
+        "tag_object": "54e149f25d20c2a5f2afcdec670511bbcfdbff22"
+      }
+    }
+  },
+  "runtime": {
+    "distributions": {
+      "PyYAML": {
+        "record_sha256": "686af8eafdf33aacd11a584c3dc60763e1ef8867000573dd79e157ad0865f78d",
+        "version": "6.0.3"
+      },
+      "certifi": {
+        "record_sha256": "e4dbdbedae71c38d0eea3ca6aec12e989d9522fd1847a42601b703ff60cbebc4",
+        "version": "2026.7.22"
+      },
+      "charset-normalizer": {
+        "record_sha256": "eee5f082ae46d953f60ad4debd9ce1bbb518fe61b610434573f8310f7e2d62f8",
+        "version": "3.5.1"
+      },
+      "exchange_calendars": {
+        "record_sha256": "c419924ed03f735ee7f9aa6b9f15baf0f05745330e6e24e5e4077b353926c32f",
+        "version": "4.5.6"
+      },
+      "idna": {
+        "record_sha256": "92cf9bb3be14e1fda42a3c3a4f79bb2c9e6c96472324aad41606221e9238b503",
+        "version": "3.19"
+      },
+      "korean_lunar_calendar": {
+        "record_sha256": "f9abf11bd27316c3ea46f14cf258bdd4b62cf907c81f7fd8af9799a3d91589d1",
+        "version": "0.4.0"
+      },
+      "numpy": {
+        "record_sha256": "fda639b9a502f468756f0796d252349514e82c6c24704610d818b2c6e8523bf4",
+        "version": "2.0.2"
+      },
+      "pandas": {
+        "record_sha256": "745e660933f1ba3c663b7bcd9445682d893e889a63832ab8e21e2ae432bbe904",
+        "version": "2.3.3"
+      },
+      "pandas_market_calendars": {
+        "record_sha256": "84f30072fed6a67270a7c6fdbec7d59512fe5b7434230183993aeb3034222b2c",
+        "version": "4.6.1"
+      },
+      "pyarrow": {
+        "record_sha256": "aeb6909a7cdca59552b01e078722d120e0dff0ae1add29723c50bf884a59487b",
+        "version": "21.0.0"
+      },
+      "pyluach": {
+        "record_sha256": "edff1a5d91692d79bf6749e3821bca19c0e8a06144453ec7024962419dfab69b",
+        "version": "2.3.0"
+      },
+      "python-dateutil": {
+        "record_sha256": "485473d3f6ef7760608ce10f98394283bdf165e76f2016289dc9e116996d660b",
+        "version": "2.9.0.post0"
+      },
+      "pytz": {
+        "record_sha256": "b86f8e665109cc7292f26f592231a0fe6fe4c64c9a61dbd38bbf8efd05cfc8ac",
+        "version": "2026.3.post1"
+      },
+      "requests": {
+        "record_sha256": "bf024f63f3302b18d35e4072c40064891a4626b36d3f8764632fdd889e474e85",
+        "version": "2.32.5"
+      },
+      "six": {
+        "record_sha256": "15fbe6d7ed6c0da64d32aefabc11ada6b97507a61496c0f56173a8e865f2d5f3",
+        "version": "1.17.0"
+      },
+      "toolz": {
+        "record_sha256": "5d0e633cdfc8045468583cc50d99b9148f4c3673a656da15ebf391b4cae028aa",
+        "version": "1.1.0"
+      },
+      "tzdata": {
+        "record_sha256": "d21021194278f4eac88ebbef8b4623fe84dd250c35e888c3cf0a5b8fc12c3778",
+        "version": "2026.3"
+      },
+      "urllib3": {
+        "record_sha256": "a7fb6e465e81b74aaa61993dacd1205844148978321ffb84758810706111f439",
+        "version": "2.6.3"
+      }
+    },
+    "implementation": "CPython",
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+    "openssl_version_info": [
+      3,
+      5,
+      0,
+      9,
+      0
+    ],
+    "platform": {
+      "machine": "arm64",
+      "system": "Darwin"
+    },
+    "python": "3.12.15",
+    "requirements": {
+      "path": "metadata/research/m4v2_acquisition_v1/requirements-py312.txt",
+      "sha256": "32517bb639b8dfd11a11bcff0a6458365099b03b2409e1932443483b7b235962"
+    },
+    "supported": {
+      "min_openssl_version_info": [
+        1,
+        1,
+        1
+      ],
+      "python_major_minor": "3.12",
+      "ssl_library": "OpenSSL"
+    }
+  },
+  "schemas": {
+    "attempt_log": {
+      "columns": [
+        "interval_id",
+        "cluster_id",
+        "symbol",
+        "page_index",
+        "attempt_index",
+        "requested_start_utc",
+        "requested_end_utc",
+        "request_params",
+        "request_started_utc",
+        "elapsed_ms",
+        "http_status",
+        "response_bytes",
+        "response_sha256",
+        "next_token_present",
+        "next_token_sha256",
+        "retry_reason",
+        "attempt_outcome"
+      ],
+      "header_sha256": "8d137c1f55185e5a51bf5fde253bf21393f001deb1c7c65ed6085156ee16c288"
+    },
+    "attempt_supervision": {
+      "columns": [
+        "interval_id",
+        "page_index",
+        "attempt_index",
+        "dispatch",
+        "skip_reason",
+        "required_wait_ms",
+        "mono_at_us",
+        "mono_end_us",
+        "mono_released_us",
+        "reset_not_before_us",
+        "reset_set_us",
+        "deadline_exceeded",
+        "worker_mode",
+        "worker_termination",
+        "worker_returncode",
+        "launch_ms"
+      ],
+      "header_sha256": "806b8a32edd7ed1e88e79a2e5cd0d8bb1d04e187fd5913628eccdf0c047bd49e"
+    },
+    "authorization_fields": [
+      "acquisition_code_sha256",
+      "acquisition_id",
+      "acquisition_scope",
+      "acquisition_test_sha256",
+      "approval_date",
+      "approved_by",
+      "authorized",
+      "calendar_sha256",
+      "cluster_list_sha256",
+      "configuration_sha256",
+      "credential_env_vars",
+      "documentation_snapshots",
+      "endpoint",
+      "expires_on",
+      "feed",
+      "limits",
+      "methodology",
+      "output_paths",
+      "planned_interval_table_sha256",
+      "stage_a_manifest_sha256",
+      "statement",
+      "symbols",
+      "third_party_versions"
+    ],
+    "cluster_list": {
+      "columns": [
+        "cluster_id",
+        "ny_date",
+        "group",
+        "families_present"
+      ],
+      "header_sha256": "d271345a61c4ad8ef6fbea205940166623f039ff5c1f311e58eaef152c35b95b"
+    },
+    "descriptor_schema_version": 1,
+    "interval_record": {
+      "columns": [
+        "interval_id",
+        "cluster_id",
+        "symbol",
+        "start",
+        "end",
+        "n_pages",
+        "n_attempts",
+        "n_bars",
+        "terminal_page_index",
+        "final_status",
+        "failure_reason"
+      ],
+      "header_sha256": "fd12465b9162861c44b303724184e4be0b4523050571d7b975a353a6f0d8fd1e"
+    },
+    "inventory_projection": {
+      "columns": [
+        "interval_id",
+        "cluster_id",
+        "symbol",
+        "timestamp_utc",
+        "page_index",
+        "raw_page_sha256"
+      ],
+      "header_sha256": "800b07f305dcfd2682c797572ab4fc1bbb806287df18be6353a96ed073072365"
+    },
+    "normalized_columns": [
+      [
+        "timestamp_utc",
+        "timestamp[ns, tz=UTC]"
+      ],
+      [
+        "symbol",
+        "string"
+      ],
+      [
+        "open",
+        "double"
+      ],
+      [
+        "high",
+        "double"
+      ],
+      [
+        "low",
+        "double"
+      ],
+      [
+        "close",
+        "double"
+      ],
+      [
+        "volume",
+        "int64"
+      ],
+      [
+        "vwap",
+        "double"
+      ],
+      [
+        "transactions",
+        "int64"
+      ],
+      [
+        "source",
+        "string"
+      ],
+      [
+        "feed",
+        "string"
+      ],
+      [
+        "adjustment",
+        "string"
+      ],
+      [
+        "timeframe",
+        "string"
+      ],
+      [
+        "interval_id",
+        "string"
+      ],
+      [
+        "raw_page_sha256",
+        "string"
+      ],
+      [
+        "acquisition_id",
+        "string"
+      ]
+    ],
+    "parquet_writer": {
+      "coerce_timestamps": null,
+      "compression": "NONE",
+      "data_page_version": "1.0",
+      "library": "pyarrow",
+      "pandas_metadata": false,
+      "row_group_size": 1048576,
+      "store_schema": false,
+      "use_deprecated_int96_timestamps": false,
+      "use_dictionary": false,
+      "version": "2.6",
+      "write_page_checksum": false,
+      "write_page_index": false,
+      "write_statistics": false
+    },
+    "planned_intervals": {
+      "columns": [
+        "interval_id",
+        "cluster_id",
+        "symbol",
+        "cluster_key",
+        "logical_start_utc",
+        "logical_end_exclusive_utc",
+        "request_start",
+        "request_end"
+      ],
+      "header_sha256": "4ea51f67c1f24f13ec3fd2068cab7caa18bf427d562c9fc588fc04d9ea19c9af"
+    },
+    "raw_body_file": "{symbol}/{cluster_key}/p{page_index}_a{attempt_index}.json",
+    "response_evidence": {
+      "columns": [
+        "interval_id",
+        "page_index",
+        "attempt_index",
+        "http_status",
+        "response_sha256",
+        "received_mono_us",
+        "received_wall_us",
+        "retry_after",
+        "x_ratelimit_limit",
+        "x_ratelimit_remaining",
+        "x_ratelimit_reset",
+        "evidence_sha256"
+      ],
+      "header_sha256": "431cc8da4aeb6d8b6007a71ba1f16f94042c773e64a0ca84fbb887ad47db0f05",
+      "headers": [
+        "retry-after",
+        "x-ratelimit-limit",
+        "x-ratelimit-remaining",
+        "x-ratelimit-reset"
+      ]
+    },
+    "snapshot_manifest_schema_version": 2,
+    "stage_b_record": {
+      "fields": [
+        "acquisition_id",
+        "acquisition_scope",
+        "bound",
+        "final_dataset_fingerprint",
+        "interval_record_sha256",
+        "inventory_projection_sha256",
+        "manifest_sha256",
+        "mode",
+        "stage_a",
+        "statement",
+        "verification_date",
+        "verified_by"
+      ],
+      "root_key": "m4v2_stage_b_verification"
+    },
+    "verification_checks": [
+      "stage_a_identities",
+      "interval_record_matches_plan",
+      "all_intervals_complete",
+      "attempt_log_consistent",
+      "supervision_consistent",
+      "response_evidence",
+      "raw_identities",
+      "raw_responses_valid",
+      "pagination_chains_terminated",
+      "no_unresolved_failures",
+      "no_abort",
+      "raw_to_normalized",
+      "inventory_projection",
+      "interim_inventory",
+      "rate_compliance",
+      "run_record_consistent"
+    ]
+  },
+  "serialization": {
+    "code_aggregate": "SHA-256 of the compact JSON list [[path, sha256], ...] sorted by path",
+    "csv": "UTF-8, LF, comma, one header row, no quoting; no comma/quote/CR/LF in fields; true/false; empty field = undefined; floats refused",
+    "final_dataset_fingerprint": "sha256: + SHA-256(canonical snapshot manifest bytes); Stage B only",
+    "hash": "SHA-256 over exact bytes, lower-case hex",
+    "json": "sort_keys, indent 2, ensure_ascii False, NaN refused, LF, trailing newline"
+  },
+  "stage_a_manifest_version": 1,
+  "stage_a_tag": "m4-v2-acquisition-stage-a-v1",
+  "stage_b": {
+    "final_dataset_fingerprint": null,
+    "status": "not available: created only by an authorized acquisition (P4.8 milestone 3)"
+  },
+  "universe": {
+    "calendar": {
+      "path": "data/reports/m4_inventory/v1/run-01/calendar.csv",
+      "sha256": "9456d03e436348d3a7d222dce28e8e0466904884e4ec8404ae3ce45aa65da2b1"
+    },
+    "cluster_list": {
+      "path": "metadata/research/m4v2_acquisition_v1/clusters.csv",
+      "rows": 250,
+      "sha256": "dd6695e597598ceb0f78d001e9571bfae215f20674ca02d70bf42f3761bfb177"
+    },
+    "expected": {
+      "calendar_clusters": 255,
+      "cpi_clusters": 127,
+      "first_cluster_id": "2016-01-08T13:30:00Z",
+      "intervals": 500,
+      "last_cluster_id": "2026-09-11T12:30:00Z",
+      "nfp_clusters": 128,
+      "non_session_dates": [
+        "2017-04-14",
+        "2020-04-10",
+        "2021-04-02",
+        "2023-04-07",
+        "2026-04-03"
+      ],
+      "session_clusters": 250
+    },
+    "offsets": [
+      -35,
+      34
+    ],
+    "planned_intervals": {
+      "path": "metadata/research/m4v2_acquisition_v1/planned_intervals.csv",
+      "rows": 500,
+      "sha256": "b1ac2160aeaefd6615a60a80ba12f16319422684bfb46ee66a38e0f5083d5787"
+    },
+    "symbols": [
+      "QQQ",
+      "SPY"
+    ]
+  }
+}
