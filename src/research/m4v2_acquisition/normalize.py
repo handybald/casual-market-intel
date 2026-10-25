@@ -11,7 +11,7 @@ Columns, in order, with exact Arrow types (contract.NORMALIZED_COLUMNS):
   acquisition_id string
 Mapping: t -> timestamp_utc, o/h/l/c -> open/high/low/close, v -> volume, vw -> vwap, n -> transactions.
 Constant provenance values: source "alpaca", feed "sip", adjustment "raw", timeframe "1Min",
-acquisition_id "alpaca-sip-m4v2-acq-v1" (the preassigned identifier, never a fingerprint).
+acquisition_id contract.ACQUISITION_ID, "alpaca-sip-m4v2-acq-v2" (the preassigned identifier, never a fingerprint).
 Order: rows sorted by (timestamp_utc, interval_id) within the symbol's file; a (symbol, timestamp)
 appearing in two intervals is refused (the frozen calendar's windows do not overlap).
 Writer: pyarrow, contract.PARQUET_WRITER (format 2.6, data page v1, uncompressed, no dictionary, no

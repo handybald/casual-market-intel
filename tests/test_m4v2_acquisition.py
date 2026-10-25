@@ -991,9 +991,10 @@ def test_non_circular_fingerprint(tmp_path, universe):
 
 
 def test_acquisition_id_is_preassigned_constant():
-    assert C.ACQUISITION_ID == "alpaca-sip-m4v2-acq-v1"
-    assert C.RAW_DIR == "data/raw/alpaca-sip-m4v2-acq-v1" and C.INTERIM_DIR == "data/interim/alpaca-sip-m4v2-acq-v1"
-    assert C.DESCRIPTOR_PATH == "metadata/datasets/alpaca-sip-m4v2-acq-v1.json"
+    assert C.ACQUISITION_ID == "alpaca-sip-m4v2-acq-v2"                 # recovery amendment 01 (R3, R5)
+    assert C.RAW_DIR == "data/raw/alpaca-sip-m4v2-acq-v2" and C.INTERIM_DIR == "data/interim/alpaca-sip-m4v2-acq-v2"
+    assert C.DESCRIPTOR_PATH == "metadata/datasets/alpaca-sip-m4v2-acq-v2.json"
+    assert C.PROVENANCE_VALUES["acquisition_id"] == C.ACQUISITION_ID
 
 
 # =========================================================================================================
@@ -1052,7 +1053,7 @@ def _complete_record():
     rec.update(authorized=True, cluster_list_sha256="a" * 64, planned_interval_table_sha256="b" * 64,
                configuration_sha256="c" * 64, acquisition_code_sha256="d" * 64, acquisition_test_sha256="e" * 64,
                third_party_versions={k: "1" for k in AUTH.VERSION_KEYS},
-               documentation_snapshots=[dict(d) for d in C.MILESTONE2_DOCUMENTATION_EVIDENCE],
+               documentation_snapshots=[dict(d) for d in C.BOUND_DOCUMENTATION_EVIDENCE],
                stage_a_manifest_sha256="f" * 64, approved_by="owner", approval_date="2026-11-01", expires_on="2026-11-10", statement="synthetic test")
     return rec
 
@@ -1073,6 +1074,11 @@ def test_record_field_checks_fail_closed():
         ({"acquisition_code_sha256": None}, "authorization_schema"),
         ({"documentation_snapshots": []}, "documentation_evidence"),
         ({"documentation_snapshots": [dict(d) for d in C.DOCUMENTATION_EVIDENCE]}, "documentation_evidence"),
+        ({"documentation_snapshots": [dict(d) for d in C.MILESTONE2_DOCUMENTATION_EVIDENCE]}, "documentation_evidence"),
+        ({"acquisition_id": "alpaca-sip-m4v2-acq-v1"}, "acquisition_id_mismatch"),
+        ({"output_paths": {"raw_dir": "data/raw/alpaca-sip-m4v2-acq-v1",
+                           "interim_dir": "data/interim/alpaca-sip-m4v2-acq-v1",
+                           "descriptor": "metadata/datasets/alpaca-sip-m4v2-acq-v1.json"}}, "output_paths_mismatch"),
         ({"stage_a_manifest_sha256": "F" * 64}, "authorization_schema"),
         ({"expires_on": "2026-11-30"}, "authorization_schema"),
         ({"expires_on": "2026-11-01"}, "authorization_expired"),
@@ -1634,7 +1640,7 @@ def _real_stage_a(u):
     sa = synthetic_stage_a(u)
     sa["authorization"] = {"path": C.AUTHORIZATION_PATH, "sha256": "3" * 64, "commit": "4" * 40,
                            "approved_by": "synthetic owner", "approval_date": "2027-01-10", "expires_on": "2027-01-20",
-                           "documentation_snapshots": [dict(d) for d in C.MILESTONE2_DOCUMENTATION_EVIDENCE],
+                           "documentation_snapshots": [dict(d) for d in C.BOUND_DOCUMENTATION_EVIDENCE],
                            "stage_a_tag": C.STAGE_A_TAG, "stage_a_manifest_sha256": "5" * 64}
     sa["third_party_versions"] = {"dist:synthetic": "1"}
     return sa
@@ -1833,7 +1839,7 @@ def test_authorization_extra_root_or_nested_fields_refused():
     cases = [good + b"another_root_key: 1\n",
              _record_yaml(methodology=dict(AUTH.expected_methodology(), extra="x")),
              _record_yaml(limits=dict(C.LIMITS, extra_limit=1)),
-             _record_yaml(documentation_snapshots=[dict(d, note="x") for d in C.MILESTONE2_DOCUMENTATION_EVIDENCE])]
+             _record_yaml(documentation_snapshots=[dict(d, note="x") for d in C.BOUND_DOCUMENTATION_EVIDENCE])]
     for data in cases:
         with pytest.raises(AcquisitionRefused) as e:
             AUTH.parse_record(data)
@@ -1910,7 +1916,9 @@ def _gate_fixture(tmp_path, monkeypatch, universe):
     (tmp_path / C.CONFIGURATION_PATH).write_bytes(json_bytes(C.configuration()))
     monkeypatch.setattr(AUTH, "_committed", lambda repo, rel: None)
     monkeypatch.setattr(AUTH, "check_methodology", lambda repo: None)
-    monkeypatch.setattr(AUTH, "_git", lambda repo, *a: subprocess.CompletedProcess(a, 0, "", ""))
+    monkeypatch.setattr(AUTH, "check_recovery_amendment", lambda repo: None)
+    monkeypatch.setattr(AUTH, "_git", lambda repo, *a: subprocess.CompletedProcess(            # a resolvable HEAD
+        a, 0, "7" * 40 + "\n" if a[:1] == ("rev-parse",) else "", ""))
     class _Universe:                                       # the synthetic intervals, bound to the frozen calendar id
         intervals = universe.intervals
 
@@ -2438,13 +2446,18 @@ def test_stage_a_manifest_is_deterministic_and_regenerates():
 
 def test_stage_a_manifest_content_and_non_circularity():
     m = json.loads((REPO / C.STAGE_A_MANIFEST).read_bytes())
-    assert m["acquisition_id"] == "alpaca-sip-m4v2-acq-v1" and m["stage_a_tag"] == C.STAGE_A_TAG
+    assert m["acquisition_id"] == "alpaca-sip-m4v2-acq-v2" and m["stage_a_tag"] == C.STAGE_A_TAG
+    assert m["stage_a_manifest_version"] == 3 and m["stage_a_version"] == 3 and m["supersedes"] == C.STAGE_A_SUPERSEDES
+    am = m["recovery_amendment"]
+    assert {k: am[k] for k in C.RECOVERY_AMENDMENT} == C.RECOVERY_AMENDMENT and am["tag_commit"] == am["commit"]
+    assert len(am["tag_object"]) == 40 and am["tag_object"] != am["commit"]           # an annotated tag object
     assert m["universe"]["cluster_list"]["rows"] == 250 and m["universe"]["planned_intervals"]["rows"] == 500
     assert m["universe"]["calendar"]["sha256"] == C.CALENDAR_SHA256
     assert m["stage_b"]["final_dataset_fingerprint"] is None
     assert m["methodology"]["documents"] == C.METHODOLOGY_DOCUMENTS
     assert all(v["commit"] == C.METHODOLOGY_COMMIT for v in m["methodology"]["tags"].values())
     assert m["documentation"]["milestone_2"] == [dict(d) for d in C.MILESTONE2_DOCUMENTATION_EVIDENCE]
+    assert m["documentation"]["stage_a_v3"] == [dict(d) for d in C.BOUND_DOCUMENTATION_EVIDENCE]
     assert set(m["runtime"]["distributions"]) == set(C.DEPENDENCY_DISTRIBUTIONS)
     assert m["runtime"]["supported"]["python_major_minor"] == "3.12" and m["runtime"]["openssl"].startswith("OpenSSL ")
     digest = sha256_bytes((REPO / C.STAGE_A_MANIFEST).read_bytes())
@@ -2797,15 +2810,16 @@ def test_r1_engine_with_supervised_worker_waits_for_header_R(tmp_path, universe,
     assert int(sup[1]["mono_at_us"]) - int(sup[0]["mono_end_us"]) >= 3_000_000
 
 
-def test_stage_a_v1_is_immutable_and_superseded():
-    v1 = C.STAGE_A_SUPERSEDES
-    assert C.STAGE_A_VERSION == 2 and C.STAGE_A_TAG != v1["tag"] and C.STAGE_A_MANIFEST != v1["manifest"]
-    assert sha256_bytes((REPO / v1["manifest"]).read_bytes()) == v1["manifest_sha256"]
-    if _tag_exists(v1["tag"]):
-        out = subprocess.run(["git", "rev-parse", f"{v1['tag']}^{{commit}}"], cwd=REPO, capture_output=True, text=True)
-        assert out.stdout.strip() == v1["commit"]
-        blob = subprocess.run(["git", "show", f"{v1['tag']}:{v1['manifest']}"], cwd=REPO, capture_output=True).stdout
-        assert sha256_bytes(blob) == v1["manifest_sha256"]
+@pytest.mark.parametrize("old", [C.STAGE_A_V1, C.STAGE_A_SUPERSEDES], ids=["stage_a_v1", "stage_a_v2"])
+def test_earlier_stage_a_versions_are_immutable_and_superseded(old):
+    assert C.STAGE_A_VERSION == 3 and C.STAGE_A_TAG != old["tag"] and C.STAGE_A_MANIFEST != old["manifest"]
+    assert C.STAGE_A_SUPERSEDES["tag"] == "m4-v2-acquisition-stage-a-v2"
+    assert sha256_bytes((REPO / old["manifest"]).read_bytes()) == old["manifest_sha256"]
+    if _tag_exists(old["tag"]):
+        out = subprocess.run(["git", "rev-parse", f"{old['tag']}^{{commit}}"], cwd=REPO, capture_output=True, text=True)
+        assert out.stdout.strip() == old["commit"]
+        blob = subprocess.run(["git", "show", f"{old['tag']}:{old['manifest']}"], cwd=REPO, capture_output=True).stdout
+        assert sha256_bytes(blob) == old["manifest_sha256"]
 
 
 # =========================================================================================================
@@ -2997,3 +3011,642 @@ def test_r2_verifier_checks_ack_provenance(tmp_path, universe):
     ev = V.evaluate(lay, universe, synthetic_stage_a(universe), synthetic_stage_a(universe), manifest(tmp_path)["run"],
                     "synthetic", True)
     assert "incomplete ACK write was not aborted" in ev.failures["supervision_consistent"]
+
+
+# =========================================================================================================
+# D13-RECOVERY-A. Stage-A v3: the replacement acquisition alpaca-sip-m4v2-acq-v2 (recovery amendment 01)
+# =========================================================================================================
+V1_ID = "alpaca-sip-m4v2-acq-v1"
+V1_PATHS = (f"data/raw/{V1_ID}", f"data/interim/{V1_ID}", f"metadata/datasets/{V1_ID}.json")
+V1_AUTHORIZATION = "config/m4v2_acquisition_authorization_v1.yaml"
+V1_AUTHORIZATION_COMMIT = "01f5dc7edcbf181c6d68555bfbaa3e5f7cd06ef2"
+V2_CONFIGURATION = "config/m4v2_acquisition_v1.json"                  # the Stage-A v2 configuration, kept unchanged
+V2_CONFIGURATION_SHA256 = "358627b9ca6a1eb5124a43b93ec96ba8fe1b658935e1476e7332a8f295cd61b5"
+
+
+def test_v3_namespaces_and_control_records_are_new_distinct_and_absent():
+    new = (C.RAW_DIR, C.INTERIM_DIR, C.DESCRIPTOR_PATH, C.AUTHORIZATION_PATH, C.STAGE_B_RECORD_PATH, C.CONFIGURATION_PATH,
+           C.STAGE_A_MANIFEST)
+    old = V1_PATHS + (V1_AUTHORIZATION, "config/m4v2_stage_b_verification_v1.yaml", V2_CONFIGURATION,
+                      C.STAGE_A_SUPERSEDES["manifest"], C.STAGE_A_V1["manifest"])
+    assert not set(new) & set(old) and all(V1_ID not in p for p in new)
+    assert AUTH.OUTPUT_PATHS == {"raw_dir": C.RAW_DIR, "interim_dir": C.INTERIM_DIR, "descriptor": C.DESCRIPTOR_PATH}
+    for rel in (C.RAW_DIR, C.INTERIM_DIR, C.DESCRIPTOR_PATH, C.AUTHORIZATION_PATH, C.STAGE_B_RECORD_PATH):
+        assert not os.path.lexists(REPO / rel), rel                   # nothing of acq-v2 exists before its run
+
+
+def test_v3_configuration_changes_identity_and_versioning_only():
+    """Amendment R7: v3 differs from the Stage-A v2 configuration only in identity, versioning and binding values."""
+    v2_bytes = (REPO / V2_CONFIGURATION).read_bytes()
+    assert sha256_bytes(v2_bytes) == V2_CONFIGURATION_SHA256          # the v2 configuration file is untouched
+    v2, v3 = json.loads(v2_bytes), C.configuration()
+    assert set(v3) - set(v2) == {"recovery_amendment", "documentation_evidence_stage_a_v3"} and set(v2) <= set(v3)
+    identity = {"acquisition_id", "storage", "stage_a", "provenance_values"}
+    for k in set(v2) - identity:
+        assert v3[k] == v2[k], k                                        # limits, request, rules, schemas, runtime...
+    paths = ("raw_dir", "interim_dir", "descriptor", "acquisition_id")
+    for k in ("storage", "provenance_values"):
+        assert {x: y for x, y in v3[k].items() if x not in paths} == {x: y for x, y in v2[k].items() if x not in paths}
+    assert v3["stage_a"]["supersedes"]["manifest_sha256"] == "4e2ac248c4aa96d942e4338f2af8c56a8425b0a00cc8370771316ddc702f75c3"
+    assert v3["limits"] == v2["limits"] and v3["limits"]["global_attempt_budget"] == 1500
+    assert v3["recovery_amendment"] == C.RECOVERY_AMENDMENT
+    assert v3["documentation_evidence_milestone_2"] == v2["documentation_evidence_milestone_2"]
+
+
+def test_v3_collection_plan_identical_to_stage_a_v2():
+    m2 = json.loads((REPO / C.STAGE_A_SUPERSEDES["manifest"]).read_bytes())
+    u = m2["universe"]
+    for k in ("cluster_list", "planned_intervals"):
+        assert sha256_bytes((REPO / u[k]["path"]).read_bytes()) == u[k]["sha256"]
+    assert (u["cluster_list"]["rows"], u["planned_intervals"]["rows"]) == (250, 500)
+    assert u["calendar"]["sha256"] == C.CALENDAR_SHA256 and u["symbols"] == list(C.SYMBOLS)
+    assert u["offsets"] == [C.OFFSET_FIRST, C.OFFSET_LAST] == [-35, 34]
+    assert (C.CLUSTER_LIST, C.PLANNED_INTERVALS) == (u["cluster_list"]["path"], u["planned_intervals"]["path"])
+    if HAVE_CALENDAR:
+        fu = U.frozen_universe(REPO)
+        ident = fu.identities()
+        assert ident["cluster_list_sha256"] == u["cluster_list"]["sha256"]
+        assert ident["planned_interval_table_sha256"] == u["planned_intervals"]["sha256"]
+        assert len(fu.session_clusters) == 250 and len(fu.intervals) == 500
+
+
+def _v1_record_bytes():
+    out = subprocess.run(["git", "show", f"{V1_AUTHORIZATION_COMMIT}:{V1_AUTHORIZATION}"], cwd=REPO, capture_output=True)
+    return out.stdout if out.returncode == 0 else None
+
+
+def _rewrite_record(path, **changes):
+    import yaml
+    rec = yaml.safe_load(path.read_bytes())
+    rec[AUTH.AUTH_KEY].update(changes)
+    path.write_bytes(yaml.safe_dump(rec).encode())
+
+
+def test_acq_v1_authorization_cannot_authorize_acq_v2(tmp_path, monkeypatch, universe):
+    data = _v1_record_bytes()
+    if data is None:
+        pytest.skip("the consumed acq-v1 authorization commit is not present")
+    rec = AUTH.parse_record(data)                                       # well formed under the unchanged schema
+    with pytest.raises(AcquisitionRefused) as e:                        # on its own approval date
+        AUTH.check_record_fields(rec, dt.date.fromisoformat(rec["approval_date"]))
+    assert e.value.code == "acquisition_id_mismatch"
+    path = _gate_fixture(tmp_path, monkeypatch, universe)              # every other check passes ...
+    monkeypatch.setattr(AUTH, "_today", lambda: dt.date.fromisoformat(rec["approval_date"]))
+    monkeypatch.setattr(AUTH, "runtime_problems", lambda: [])
+    _forbid_everything_real(monkeypatch)
+    path.write_bytes(data)                                              # ... and the v1 record sits at the v2 path
+    v3_docs = [dict(d) for d in C.BOUND_DOCUMENTATION_EVIDENCE]
+    steps = [({}, "acquisition_id_mismatch"),                           # each v3 identity is bound on its own
+             ({"acquisition_id": C.ACQUISITION_ID}, "output_paths_mismatch"),
+             ({"output_paths": dict(AUTH.OUTPUT_PATHS)}, "documentation_evidence"),
+             ({"documentation_snapshots": v3_docs}, "configuration_mismatch")]
+    for change, code in steps:
+        _rewrite_record(path, **change)
+        with pytest.raises(AcquisitionRefused) as e:
+            RUN.run_real_acquisition(path, tmp_path)
+        assert e.value.code == code, change
+    assert not (tmp_path / "data").exists() and not (tmp_path / "metadata").exists()
+    if (REPO / V1_AUTHORIZATION).is_file():                            # at its own path: never the v3 location
+        with pytest.raises(AcquisitionRefused) as e:
+            RUN.run_real_acquisition(REPO / V1_AUTHORIZATION, REPO)
+        assert e.value.code == "authorization_location"
+
+
+def test_v3_gate_refuses_wrong_configuration_or_documentation(tmp_path, monkeypatch, universe):
+    path = _gate_fixture(tmp_path, monkeypatch, universe)
+    monkeypatch.setattr(AUTH, "runtime_problems", lambda: [])
+    _forbid_everything_real(monkeypatch)
+    AUTH.authorize_real(path, tmp_path)                                 # the fixture itself passes
+    good = path.read_bytes()
+    for change, code in (({"configuration_sha256": V2_CONFIGURATION_SHA256}, "configuration_mismatch"),
+                         ({"documentation_snapshots": [dict(d) for d in C.MILESTONE2_DOCUMENTATION_EVIDENCE]},
+                          "documentation_evidence")):
+        path.write_bytes(good)
+        _rewrite_record(path, **change)
+        with pytest.raises(AcquisitionRefused) as e:
+            AUTH.authorize_real(path, tmp_path)
+        assert e.value.code == code
+
+
+def test_v3_gate_refuses_a_missing_amendment_before_credentials(tmp_path, monkeypatch, universe):
+    real_check = AUTH.check_recovery_amendment
+    path = _gate_fixture(tmp_path, monkeypatch, universe)
+    monkeypatch.setattr(AUTH, "runtime_problems", lambda: [])
+    monkeypatch.setattr(AUTH, "check_recovery_amendment", real_check)  # the stubbed git reports no tag
+    _forbid_everything_real(monkeypatch)
+    with pytest.raises(AcquisitionRefused) as e:
+        RUN.run_real_acquisition(path, tmp_path)
+    assert e.value.code == "amendment_tag_missing" and not (tmp_path / "data").exists()
+
+
+def _git_in(repo, *args):
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="t",
+               GIT_COMMITTER_EMAIL="t@example.invalid", GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")
+    return subprocess.run(["git", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *args], cwd=repo, env=env,
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def amendment_repo(tmp_path, monkeypatch):
+    """A throwaway git repository holding a synthetic amendment, an annotated tag on it and a later commit."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git_in(repo, "init", "-q", "-b", "main")
+    doc = repo / C.RECOVERY_AMENDMENT["path"]
+    doc.parent.mkdir(parents=True)
+    doc.write_bytes(b"synthetic amendment\n")
+    _git_in(repo, "add", ".")
+    _git_in(repo, "commit", "-q", "-m", "amendment")
+    commit = _git_in(repo, "rev-parse", "HEAD")
+    _git_in(repo, "tag", "-a", C.RECOVERY_AMENDMENT["tag"], "-m", "synthetic")
+    (repo / "later.txt").write_text("later\n")
+    _git_in(repo, "add", ".")
+    _git_in(repo, "commit", "-q", "-m", "later")
+    monkeypatch.setattr(C, "RECOVERY_AMENDMENT", dict(C.RECOVERY_AMENDMENT, commit=commit,
+                                                      sha256=sha256_bytes(b"synthetic amendment\n")))
+    return repo
+
+
+def test_recovery_amendment_binding_passes_on_exact_identity(amendment_repo):
+    AUTH.check_recovery_amendment(amendment_repo)
+
+
+def test_recovery_amendment_mismatches_are_refused(amendment_repo, monkeypatch):
+    repo, am, tag = amendment_repo, C.RECOVERY_AMENDMENT, C.RECOVERY_AMENDMENT["tag"]
+    doc = repo / am["path"]
+
+    def refused(code):
+        with pytest.raises(AcquisitionRefused) as e:
+            AUTH.check_recovery_amendment(repo)
+        assert e.value.code == code
+
+    monkeypatch.setattr(C, "RECOVERY_AMENDMENT", dict(am, sha256="0" * 64))
+    refused("amendment_document_mismatch")                              # wrong bound document digest
+    monkeypatch.setattr(C, "RECOVERY_AMENDMENT", am)
+    doc.write_bytes(b"edited amendment\n")
+    refused("amendment_document_mismatch")                              # modified in the working tree
+    doc.write_bytes(b"synthetic amendment\n")
+    _git_in(repo, "tag", "-f", "-a", tag, "-m", "moved", "HEAD")
+    refused("amendment_tag_moved")                                      # annotated tag moved to another commit
+    _git_in(repo, "tag", "-d", tag)
+    _git_in(repo, "tag", tag, am["commit"])
+    refused("amendment_tag_missing")                                    # lightweight tag
+    _git_in(repo, "tag", "-d", tag)
+    refused("amendment_tag_missing")                                    # no tag
+    _git_in(repo, "tag", "-a", tag, "-m", "synthetic", am["commit"])
+    AUTH.check_recovery_amendment(repo)
+    _git_in(repo, "checkout", "-q", "--orphan", "unrelated")
+    _git_in(repo, "commit", "-q", "-m", "unrelated history")
+    refused("amendment_not_ancestor")                                   # HEAD does not contain the amendment
+
+
+@pytest.mark.skipif(not _tag_exists(C.RECOVERY_AMENDMENT["tag"]), reason="recovery amendment tag not present")
+def test_recovery_amendment_bound_in_this_repository():
+    AUTH.check_recovery_amendment(REPO)
+    obj = subprocess.run(["git", "cat-file", "-p", f"refs/tags/{C.RECOVERY_AMENDMENT['tag']}"], cwd=REPO,
+                         capture_output=True, text=True).stdout
+    assert f"object {C.RECOVERY_AMENDMENT['commit']}" in obj and "type commit" in obj
+    assert sha256_bytes((REPO / C.RECOVERY_AMENDMENT["path"]).read_bytes()) == C.RECOVERY_AMENDMENT["sha256"]
+    for rel, sha in C.METHODOLOGY_DOCUMENTS.items():                   # the original methodology is untouched
+        assert sha256_bytes((REPO / rel).read_bytes()) == sha
+    AUTH.check_methodology(REPO)
+
+
+@pytest.mark.skipif(not SUPPORTED_RUNTIME, reason="byte-identical Stage-A regeneration needs the supported runtime")
+def test_check_stage_a_refuses_v2_manifest_digest_and_foreign_tag_content(monkeypatch):
+    data = (REPO / C.STAGE_A_MANIFEST).read_bytes()
+    v2 = (REPO / C.STAGE_A_SUPERSEDES["manifest"]).read_bytes()
+    tagged = {"bytes": data}
+
+    def fake_git(repo, *args):                                          # a v3 tag exists and is an ancestor
+        out = {"cat-file": "tag\n", "rev-parse": "7" * 40 + "\n"}.get(args[0], "")
+        return subprocess.CompletedProcess(args, 0, out, "")
+
+    class _Sub:                                                         # `git show <tag>:<manifest>`
+        @staticmethod
+        def run(cmd, **kw):
+            return subprocess.CompletedProcess(cmd, 0, tagged["bytes"], b"")
+    monkeypatch.setattr(AUTH, "_git", fake_git)
+    monkeypatch.setattr(AUTH, "subprocess", _Sub)
+    assert AUTH.check_stage_a(REPO, {"stage_a_manifest_sha256": sha256_bytes(data)}) == sha256_bytes(data)
+    with pytest.raises(AcquisitionRefused) as e:                        # a record bound to the v2 manifest
+        AUTH.check_stage_a(REPO, {"stage_a_manifest_sha256": C.STAGE_A_SUPERSEDES["manifest_sha256"]})
+    assert e.value.code == "stage_a_mismatch" and sha256_bytes(v2) == C.STAGE_A_SUPERSEDES["manifest_sha256"]
+    tagged["bytes"] = v2                                                # the tag holds a different manifest
+    with pytest.raises(AcquisitionRefused) as e:
+        AUTH.check_stage_a(REPO, {"stage_a_manifest_sha256": sha256_bytes(data)})
+    assert e.value.code == "stage_a_mismatch"
+
+
+def test_v3_run_writes_only_its_own_namespace_and_leaves_acq_v1_untouched(tmp_path, universe):
+    before = {}
+    for rel in V1_PATHS[:2]:
+        f = tmp_path / rel / "evidence.bin"
+        f.parent.mkdir(parents=True)
+        f.write_bytes(os.urandom(64))
+        before[f] = f.read_bytes()
+    desc = tmp_path / V1_PATHS[2]
+    desc.parent.mkdir(parents=True)
+    desc.write_bytes(b"{}")
+    before[desc] = b"{}"
+    res, _, _ = run(tmp_path, universe)
+    assert res.verdict == C.VERIFIED
+    assert all(p.read_bytes() == b for p, b in before.items())
+    assert sorted(p.name for p in (tmp_path / "data/raw").iterdir()) == sorted([V1_ID, C.ACQUISITION_ID])
+    assert sorted(p.name for p in (tmp_path / "data/interim").iterdir()) == sorted([V1_ID, C.ACQUISITION_ID])
+    assert sorted(p.name for p in (tmp_path / "metadata/datasets").iterdir()) == sorted(
+        [f"{V1_ID}.json", f"{C.ACQUISITION_ID}.json"])
+    assert [p.name for p in (tmp_path / V1_PATHS[0]).iterdir()] == ["evidence.bin"]
+
+
+def test_stage_b_verifies_only_the_new_snapshot_identity(tmp_path, universe):
+    ver = _real_snapshot(tmp_path, universe)
+    assert ver.acquisition_id == C.ACQUISITION_ID
+    lay = Layout(tmp_path)
+    m = json.loads(lay.manifest.read_bytes())
+    m["acquisition_id"] = V1_ID                                         # an acq-v1 identity never verifies under v3
+    lay.manifest.write_bytes(json_bytes(m))
+    with pytest.raises(SnapshotNotVerified) as e:
+        S.verify_snapshot(tmp_path, universe, _real_stage_a(universe))
+    assert e.value.code == "manifest_schema"
+    with pytest.raises(AcquisitionRefused) as e:                        # nor can a Stage-B record bind it
+        _bind(ver, acquisition_id=V1_ID)
+    assert e.value.code == "stage_b_identity_mismatch"
+
+
+@pytest.mark.skipif(not (REPO / V1_PATHS[1] / C.MANIFEST).is_file(), reason="acq-v1 audit evidence not present locally")
+def test_acq_v1_audit_manifest_can_never_verify_under_v3(tmp_path, universe):
+    """The real acq-v1 manifest (metadata only; read, never modified) is refused by the v3 verifier."""
+    src = REPO / V1_PATHS[1] / C.MANIFEST
+    digest = sha256_bytes(src.read_bytes())
+    lay = Layout(tmp_path)
+    lay.interim_dir.mkdir(parents=True)
+    lay.manifest.write_bytes(src.read_bytes())                         # a copy placed in a tmp v3 namespace
+    with pytest.raises(SnapshotNotVerified) as e:
+        S.verify_snapshot(tmp_path, universe, _real_stage_a(universe))
+    assert e.value.code == "manifest_schema"
+    assert json.loads(src.read_bytes())["verification"]["verdict"] == C.NOT_VERIFIED
+    assert sha256_bytes(src.read_bytes()) == digest
+
+
+# =========================================================================================================
+# D13-RECOVERY-C. Ancestry invariant: recovery amendment -> Stage-A v3 -> authorization HEAD
+# =========================================================================================================
+_AMENDMENT_DOC = b"synthetic recovery amendment\n"
+_SYNTHETIC_STAGE_A_MANIFEST = b'{"synthetic": "stage-a v3 manifest"}\n'
+
+
+def _history_gate(tmp_path, monkeypatch, universe, shape):
+    """A throwaway git repository with real commits and annotated tags in the given history shape, checked by the
+    PRODUCTION gate with real git. Only identities unrelated to git history are stubbed (universe, provenance,
+    runtime, methodology tags, Stage-A manifest regeneration).
+      linear:   base -> A (amendment) -> S (Stage-A v3) -> H (authorization)
+      later:    linear, then a further authorization-only commit
+      fork:     base -> A on one branch, base -> S on another, merged, then H   (the Codex counterexample)
+      reversed: base -> S -> A -> H                                             (Stage-A does not descend from A)"""
+    import yaml
+    from src.research.m4v2_acquisition import provenance as PV
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git_in(repo, "init", "-q", "-b", "main")
+    (repo / "README").write_text("base\n")
+    _git_in(repo, "add", ".")
+    _git_in(repo, "commit", "-q", "-m", "base")
+    ids = {"base": _git_in(repo, "rev-parse", "HEAD")}
+
+    def commit(name, files, tag=None):
+        for rel, data in files.items():
+            (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+            (repo / rel).write_bytes(data)
+        _git_in(repo, "add", ".")
+        _git_in(repo, "commit", "-q", "-m", name)
+        ids[name] = _git_in(repo, "rev-parse", "HEAD")
+        if tag:
+            _git_in(repo, "tag", "-a", tag, "-m", name)
+
+    amend = lambda: commit("A", {C.RECOVERY_AMENDMENT["path"]: _AMENDMENT_DOC}, C.RECOVERY_AMENDMENT["tag"])
+    stage = lambda: commit("S", {C.STAGE_A_MANIFEST: _SYNTHETIC_STAGE_A_MANIFEST}, C.STAGE_A_TAG)
+    if shape in ("linear", "later"):
+        amend()
+        stage()
+    elif shape == "fork":
+        _git_in(repo, "checkout", "-q", "-b", "amendment-branch")
+        amend()
+        _git_in(repo, "checkout", "-q", "main")
+        stage()
+        _git_in(repo, "merge", "-q", "--no-ff", "-m", "merge", "amendment-branch")
+        ids["M"] = _git_in(repo, "rev-parse", "HEAD")
+    elif shape == "reversed":
+        stage()
+        amend()
+    monkeypatch.setattr(C, "RECOVERY_AMENDMENT", dict(C.RECOVERY_AMENDMENT, commit=ids["A"],
+                                                      sha256=sha256_bytes(_AMENDMENT_DOC)))
+    ident = universe.identities()
+    versions = PV.third_party_versions()
+    rec = _complete_record()
+    rec.update(cluster_list_sha256=ident["cluster_list_sha256"], planned_interval_table_sha256=ident["planned_interval_table_sha256"],
+               configuration_sha256=sha256_bytes(json_bytes(C.configuration())), third_party_versions=versions,
+               stage_a_manifest_sha256=sha256_bytes(_SYNTHETIC_STAGE_A_MANIFEST),
+               approval_date=AUTH._today().isoformat(), expires_on=AUTH._today().isoformat())
+    commit("H", {C.AUTHORIZATION_PATH: yaml.safe_dump({AUTH.AUTH_KEY: rec}).encode(),
+                 C.CONFIGURATION_PATH: json_bytes(C.configuration())})
+    if shape == "later":
+        commit("H2", {"notes/authorization-note.txt": b"later authorization-only commit\n"})
+
+    real_committed = AUTH._committed
+    git_checked = {C.AUTHORIZATION_PATH, C.CONFIGURATION_PATH, C.RECOVERY_AMENDMENT["path"]}
+    monkeypatch.setattr(AUTH, "_committed", lambda r, rel: real_committed(r, rel) if rel in git_checked else None)
+    monkeypatch.setattr(AUTH, "check_methodology", lambda r: None)
+    monkeypatch.setattr(SA, "stage_a_manifest_bytes", lambda r: _SYNTHETIC_STAGE_A_MANIFEST)
+
+    class _Universe:
+        intervals = universe.intervals
+
+        def identities(self):
+            return dict(ident, calendar_sha256=C.CALENDAR_SHA256)
+    monkeypatch.setattr(AUTH, "frozen_universe", lambda r: _Universe())
+    monkeypatch.setattr(AUTH, "check_spec_files", lambda r, u: None)
+    monkeypatch.setattr(AUTH, "acquisition_files", lambda r: [])
+    monkeypatch.setattr(AUTH, "provenance_record", lambda r: {
+        "acquisition_code": {"aggregate_sha256": rec["acquisition_code_sha256"]},
+        "acquisition_tests": {"aggregate_sha256": rec["acquisition_test_sha256"]}, "third_party_versions": versions})
+    monkeypatch.setattr(AUTH, "runtime_problems", lambda: [])
+    return repo, ids
+
+
+def _is_ancestor(repo, a, b):
+    return subprocess.run(["git", "merge-base", "--is-ancestor", a, b], cwd=repo, capture_output=True).returncode == 0
+
+
+def _gate_refuses(repo, monkeypatch, code):
+    _forbid_everything_real(monkeypatch)                                # no credentials, worker, transport, DNS
+    with pytest.raises(AcquisitionRefused) as e:
+        RUN.run_real_acquisition(repo / C.AUTHORIZATION_PATH, repo)
+    assert e.value.code == code
+    for rel in (C.RAW_DIR, C.INTERIM_DIR, C.DESCRIPTOR_PATH):
+        assert not os.path.lexists(repo / rel), rel                    # no output created
+
+
+@pytest.mark.parametrize("shape", ["linear", "later"])
+def test_ancestry_linear_history_accepted(tmp_path, monkeypatch, universe, shape):
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, shape)
+    assert _is_ancestor(repo, ids["A"], ids["S"]) and _is_ancestor(repo, ids["S"], "HEAD")
+    assert AUTH.check_amendment_precedes_stage_a(repo) == ids["S"]
+    auth = AUTH.authorize_real(repo / C.AUTHORIZATION_PATH, repo)
+    assert AUTH.grant_is_valid(auth["grant"])
+    assert auth["stage_a"]["authorization"]["commit"] == _git_in(repo, "rev-parse", "HEAD") != ids["S"]
+
+
+def test_ancestry_fork_and_merge_counterexample_refused(tmp_path, monkeypatch, universe):
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "fork")
+    # the Codex counterexample: both are ancestors of HEAD, but the amendment is not an ancestor of Stage-A v3
+    assert _is_ancestor(repo, ids["A"], "HEAD") and _is_ancestor(repo, ids["S"], "HEAD")
+    assert not _is_ancestor(repo, ids["A"], ids["S"]) and _is_ancestor(repo, ids["M"], "HEAD")
+    AUTH.check_recovery_amendment(repo)                                 # every other amendment identity is valid
+    _gate_refuses(repo, monkeypatch, "amendment_not_in_stage_a")
+
+
+def test_ancestry_stage_a_not_descending_from_amendment_refused(tmp_path, monkeypatch, universe):
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "reversed")
+    assert _is_ancestor(repo, ids["S"], ids["A"]) and not _is_ancestor(repo, ids["A"], ids["S"])
+    _gate_refuses(repo, monkeypatch, "amendment_not_in_stage_a")
+
+
+@pytest.mark.parametrize("which", ["base", "S", "unknown"])
+def test_ancestry_wrong_amendment_commit_refused(tmp_path, monkeypatch, universe, which):
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "linear")
+    wrong = ids.get(which, "9" * 40)
+    monkeypatch.setattr(C, "RECOVERY_AMENDMENT", dict(C.RECOVERY_AMENDMENT, commit=wrong))
+    _gate_refuses(repo, monkeypatch, "amendment_tag_moved")            # the amendment tag points elsewhere
+
+
+def test_ancestry_check_alone_refuses_a_non_ancestor_or_unknown_commit(tmp_path, monkeypatch, universe):
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "fork")
+    with pytest.raises(AcquisitionRefused) as e:
+        AUTH.check_amendment_precedes_stage_a(repo)
+    assert e.value.code == "amendment_not_in_stage_a"
+    for bad, code in (("9" * 40, "amendment_ancestry_undetermined"), ("A" * 40, "amendment_not_in_stage_a"),
+                      ("--all", "amendment_not_in_stage_a"), (None, "amendment_not_in_stage_a")):
+        monkeypatch.setattr(C, "RECOVERY_AMENDMENT", dict(C.RECOVERY_AMENDMENT, commit=bad))
+        with pytest.raises(AcquisitionRefused) as e:
+            AUTH.check_amendment_precedes_stage_a(repo)
+        assert e.value.code == code, bad
+
+
+@pytest.mark.parametrize("change,code", [
+    ("delete", "stage_a_tag_missing"),
+    ("lightweight", "stage_a_tag_missing"),
+    ("on_base", "amendment_not_in_stage_a"),                             # annotated, ancestor of HEAD, before A
+    ("on_amendment", "stage_a_mismatch"),                                # descends from A but holds no manifest
+])
+def test_ancestry_missing_or_incorrect_stage_a_tag_refused(tmp_path, monkeypatch, universe, change, code):
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "linear")
+    _git_in(repo, "tag", "-d", C.STAGE_A_TAG)
+    if change == "lightweight":
+        _git_in(repo, "tag", C.STAGE_A_TAG, ids["S"])
+    elif change == "on_base":
+        _git_in(repo, "tag", "-a", C.STAGE_A_TAG, "-m", "moved", ids["base"])
+    elif change == "on_amendment":
+        _git_in(repo, "tag", "-a", C.STAGE_A_TAG, "-m", "moved", ids["A"])
+    _gate_refuses(repo, monkeypatch, code)
+
+
+@pytest.mark.parametrize("failure,code", [
+    ("merge_base_128", "amendment_ancestry_undetermined"),
+    ("merge_base_1", "amendment_not_in_stage_a"),
+    ("rev_parse_fails", "stage_a_tag_missing"),
+    ("rev_parse_garbage", "stage_a_tag_missing"),
+])
+def test_ancestry_git_failures_refused(tmp_path, monkeypatch, universe, failure, code):
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "linear")
+    real_git = AUTH._git
+
+    def failing_git(r, *args):
+        if args[:3] == ("merge-base", "--is-ancestor", C.RECOVERY_AMENDMENT["commit"]) and args[3] != "HEAD":
+            if failure == "merge_base_128":
+                return subprocess.CompletedProcess(args, 128, "", "fatal: synthetic failure")
+            if failure == "merge_base_1":
+                return subprocess.CompletedProcess(args, 1, "", "")
+        if args[:3] == ("rev-parse", "--verify", "--quiet"):
+            if failure == "rev_parse_fails":
+                return subprocess.CompletedProcess(args, 1, "", "")
+            if failure == "rev_parse_garbage":
+                return subprocess.CompletedProcess(args, 0, "not-a-commit\n", "")
+        return real_git(r, *args)
+    monkeypatch.setattr(AUTH, "_git", failing_git)
+    _gate_refuses(repo, monkeypatch, code)
+
+
+@pytest.mark.parametrize("exc", [FileNotFoundError("synthetic"), PermissionError("synthetic"), ValueError("synthetic")])
+def test_ancestry_git_execution_error_refused(tmp_path, monkeypatch, universe, exc):
+    """git cannot run for the amendment -> Stage-A ancestry query: refused, never read as a result."""
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "linear")
+    real_run = subprocess.run
+    hits = []
+
+    def fail_ancestry(cmd, **kwargs):
+        if cmd == ["git", "merge-base", "--is-ancestor", ids["A"], ids["S"]]:
+            hits.append(cmd)
+            raise exc
+        return real_run(cmd, **kwargs)
+    monkeypatch.setattr(AUTH.subprocess, "run", fail_ancestry)
+    grants = len(AUTH._ISSUED)
+    _gate_refuses(repo, monkeypatch, "git_unavailable")
+    assert hits and len(AUTH._ISSUED) == grants
+
+
+def test_git_helper_never_turns_an_execution_error_into_a_result(tmp_path):
+    with pytest.raises(AcquisitionRefused) as e:                        # cwd missing: OSError -> refused, not 127
+        AUTH._git(tmp_path / "does-not-exist", "status", "--porcelain", "--untracked-files=no")
+    assert e.value.code == "git_unavailable"
+
+
+# =========================================================================================================
+# D13-RECOVERY-D. Working-tree check: an empty `git status` output means clean ONLY after a zero exit status
+# =========================================================================================================
+_STATUS_CMD = ["git", "status", "--porcelain", "--untracked-files=no"]
+
+
+def _trap_network(monkeypatch):
+    import socket
+
+    def boom(*a, **k):
+        raise AssertionError("DNS or socket touched before authorization")
+    _forbid_everything_real(monkeypatch)                                # credentials, worker, transport
+    monkeypatch.setattr(socket, "getaddrinfo", boom)
+    monkeypatch.setattr(socket, "create_connection", boom)
+    monkeypatch.setattr(socket.socket, "connect", boom)
+
+
+def _make_dirty(repo):
+    (repo / "README").write_text("modified tracked file\n")             # tracked, outside every stubbed identity
+
+
+def _refused_without_grant(repo, monkeypatch, code):
+    grants = len(AUTH._ISSUED)
+    _trap_network(monkeypatch)
+    _gate_refuses(repo, monkeypatch, code)
+    assert len(AUTH._ISSUED) == grants                                  # no grant issued
+
+
+def test_codex_git_status_fail_open_counterexample_refused(tmp_path, monkeypatch, universe):
+    """Codex's reproduction, through the production path: a dirty tracked tree, and `git status` cannot run."""
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "linear")
+    _make_dirty(repo)
+    _refused_without_grant(repo, monkeypatch, "working_tree_dirty")     # CONTROL
+    real_run = subprocess.run
+    fault_hits = []
+
+    def fail_status(cmd, **kwargs):
+        if cmd == ["git", "status", "--porcelain", "--untracked-files=no"]:
+            fault_hits.append(cmd)
+            raise FileNotFoundError("synthetic Git execution failure")
+        return real_run(cmd, **kwargs)
+    monkeypatch.setattr(AUTH.subprocess, "run", fail_status)
+    _refused_without_grant(repo, monkeypatch, "git_unavailable")        # FAULT: refused, previously a grant
+    assert len(fault_hits) == 1
+
+
+def _status_result(returncode, stdout):
+    real_run = subprocess.run
+
+    def fake(cmd, **kwargs):
+        if cmd == _STATUS_CMD:
+            return subprocess.CompletedProcess(cmd, returncode, stdout, "fatal: synthetic")
+        return real_run(cmd, **kwargs)
+    return fake
+
+
+def _status_raises(exc):
+    real_run = subprocess.run
+
+    def fake(cmd, **kwargs):
+        if cmd == _STATUS_CMD:
+            raise exc
+        return real_run(cmd, **kwargs)
+    return fake
+
+
+def test_working_tree_clean_and_successful_status_accepted(tmp_path, monkeypatch, universe):
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "linear")
+    _trap_network(monkeypatch)
+    auth = AUTH.authorize_real(repo / C.AUTHORIZATION_PATH, repo)
+    assert AUTH.grant_is_valid(auth["grant"])
+
+
+@pytest.mark.parametrize("case,code", [
+    ("dirty", "working_tree_dirty"),
+    ("raises_file_not_found", "git_unavailable"),
+    ("raises_permission_error", "git_unavailable"),
+    ("raises_too_many_files", "git_unavailable"),
+    ("exit_128_empty", "working_tree_unverified"),
+    ("exit_1_empty", "working_tree_unverified"),
+    ("exit_128_nonempty", "working_tree_unverified"),
+])
+def test_working_tree_check_fails_closed(tmp_path, monkeypatch, universe, case, code):
+    import errno
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "linear")
+    fakes = {"raises_file_not_found": _status_raises(FileNotFoundError("synthetic")),
+             "raises_permission_error": _status_raises(PermissionError("synthetic")),
+             "raises_too_many_files": _status_raises(OSError(errno.EMFILE, "synthetic")),
+             "exit_128_empty": _status_result(128, ""), "exit_1_empty": _status_result(1, ""),
+             "exit_128_nonempty": _status_result(128, " M README\n")}
+    if case == "dirty":
+        _make_dirty(repo)
+    else:
+        monkeypatch.setattr(AUTH.subprocess, "run", fakes[case])        # the tree itself is clean
+    _refused_without_grant(repo, monkeypatch, code)
+
+
+@pytest.mark.parametrize("mode", ["raises", "nonzero_empty"])
+def test_no_gate_git_call_failure_can_yield_a_grant(tmp_path, monkeypatch, universe, mode):
+    """Every git invocation the gate makes on a passing history is failed in turn (git cannot run, or it exits
+    nonzero with empty output): each must refuse and none may issue a grant."""
+    repo, ids = _history_gate(tmp_path, monkeypatch, universe, "linear")
+    _trap_network(monkeypatch)
+    real_run = subprocess.run
+    calls = []
+
+    def record(cmd, **kwargs):
+        if cmd[:1] == ["git"]:
+            calls.append(list(cmd))
+        return real_run(cmd, **kwargs)
+    monkeypatch.setattr(AUTH.subprocess, "run", record)
+    assert AUTH.grant_is_valid(AUTH.authorize_real(repo / C.AUTHORIZATION_PATH, repo)["grant"])
+    assert _STATUS_CMD in calls and len(calls) >= 10
+    for k in range(len(calls)):
+        seen = []
+
+        def fail_kth(cmd, **kwargs):
+            if cmd[:1] == ["git"]:
+                seen.append(cmd)
+                if len(seen) == k + 1:
+                    if mode == "raises":
+                        raise FileNotFoundError("synthetic Git execution failure")
+                    empty = b"" if not kwargs.get("text") else ""
+                    return subprocess.CompletedProcess(cmd, 128, empty, empty)
+            return real_run(cmd, **kwargs)
+        monkeypatch.setattr(AUTH.subprocess, "run", fail_kth)
+        grants = len(AUTH._ISSUED)
+        with pytest.raises((AcquisitionRefused, OSError)) as e:
+            RUN.run_real_acquisition(repo / C.AUTHORIZATION_PATH, repo)
+        assert len(AUTH._ISSUED) == grants, calls[k]
+        if mode == "nonzero_empty" or calls[k][1] not in ("show", "ls-files", "diff"):
+            assert isinstance(e.value, AcquisitionRefused), calls[k]    # _git callers always refuse
+        for rel in (C.RAW_DIR, C.INTERIM_DIR, C.DESCRIPTOR_PATH):
+            assert not os.path.lexists(repo / rel)
+
+
+def test_ancestry_check_adds_no_circular_stage_a_dependency():
+    """The Stage-A manifest never depends on the (future) Stage-A tag or commit: it regenerates offline before the
+    tag exists, while the gate stays unavailable until the tag exists and descends from the amendment."""
+    data = SA.stage_a_manifest_bytes(REPO)
+    assert data == SA.stage_a_manifest_bytes(REPO)
+    m = json.loads(data)
+    assert m["stage_a_tag"] == C.STAGE_A_TAG and "stage_a_commit" not in data.decode()
+    if not _tag_exists(C.STAGE_A_TAG):
+        with pytest.raises(AcquisitionRefused) as e:
+            AUTH.check_amendment_precedes_stage_a(REPO)
+        assert e.value.code == "stage_a_tag_missing"
+    else:
+        assert AUTH.check_amendment_precedes_stage_a(REPO)

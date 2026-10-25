@@ -11,7 +11,7 @@ parsing, normalization, verification, acquisition and transport modules (asserte
 
 TRUST ROOT: the snapshot's own fingerprint proves only internal consistency (an attacker can rewrite and
 rehash everything). Admission therefore requires an EXTERNALLY TRUSTED expected fingerprint from the
-separately bound Stage-B verification record `config/m4v2_stage_b_verification_v1.yaml`
+separately bound Stage-B verification record `config/m4v2_stage_b_verification_v2.yaml`
 (STAGE_B_RECORD_PATH): created only AFTER the acquisition and a passed snapshot.verify_snapshot, reviewed,
 set to `bound: true` and committed by the owner. Nothing here infers it from the snapshot, and nothing in
 Stage A requires it in advance. `load_trusted_stage_b` reads it only when committed and unmodified.
@@ -54,7 +54,7 @@ STAGE_A_SCHEMA = {
     "acquisition_test_sha256": Y.hex64, "third_party_versions": Y.MapOf(Y.text),
     "authorization": {"path": str, "sha256": Y.hex64, "commit": Y.hex40, "approved_by": Y.text,
                       "approval_date": Y.iso_date, "expires_on": Y.iso_date,
-                      "documentation_snapshots": Y.ListOf(_DOC, length=len(C.MILESTONE2_DOCUMENTATION_EVIDENCE)),
+                      "documentation_snapshots": Y.ListOf(_DOC, length=len(C.BOUND_DOCUMENTATION_EVIDENCE)),
                       "stage_a_tag": str, "stage_a_manifest_sha256": Y.hex64},
 }
 STAGE_B_SCHEMA = {

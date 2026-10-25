@@ -2,21 +2,28 @@
 
 No such authorization exists and this package never writes one. A real run is refused -- before any
 credential is read, any transport is constructed or any request is sent -- unless the record:
-  * is exactly `config/m4v2_acquisition_authorization_v1.yaml`, symlink-free, tracked and unmodified,
+  * is exactly `config/m4v2_acquisition_authorization_v2.yaml` (contract.AUTHORIZATION_PATH; the consumed acq-v1
+    record `..._v1.yaml` is never accepted), symlink-free, tracked and unmodified,
     with EXACTLY the fields of AUTH_FIELDS under the root key `m4v2_acquisition_authorization`;
   * says `authorized: true`, the acquisition scope and the preassigned acquisition_id;
   * binds the frozen methodology (commit, both annotated tags pointing at it, both document hashes);
+  * runs under the acquisition recovery amendment 01, bound separately (check_recovery_amendment: its annotated
+    tag points at the bound commit, an ancestor of HEAD; the document has the bound SHA-256 at that commit and in
+    the working tree; the record binds it through `configuration_sha256`, whose configuration carries it);
   * binds the Stage-A identities, each recomputed now and compared: calendar, cluster list, planned-
     interval table (also equal to the committed spec files), configuration (the committed configuration
     file must equal the contract's canonical configuration), acquisition code and test aggregates
     (from the committed, unmodified tree, with no untracked file in scope) and third-party versions;
   * binds the endpoint, `feed: sip`, the symbols, every operational limit, the credential variable NAMES
     (never values) and the output paths, all equal to the contract;
-  * binds the milestone-2 documentation evidence EXACTLY as frozen at Stage A
-    (contract.MILESTONE2_DOCUMENTATION_EVIDENCE: the three URLs, retrieval times and digests);
+  * binds the documentation evidence EXACTLY as frozen at Stage A
+    (contract.BOUND_DOCUMENTATION_EVIDENCE, the Stage-A v3 re-verification: three URLs, retrieval times, digests);
   * binds the frozen Stage-A manifest (`stage_a_manifest_sha256`): the committed manifest must equal its
     regeneration from the current tree and runtime and the manifest at the annotated tag
-    `m4-v2-acquisition-stage-a-v1`, whose commit must be an ancestor of HEAD (check_stage_a);
+    contract.STAGE_A_TAG (`m4-v2-acquisition-stage-a-v3`), whose commit must be an ancestor of HEAD and must
+    itself descend from the recovery amendment commit: amendment -> Stage-A v3 -> HEAD (check_stage_a,
+    check_amendment_precedes_stage_a). Any git execution error (git_unavailable), unresolved reference or
+    nonzero status refuses; an empty git output counts as "nothing found" only after a zero exit status;
   * has an approver, an approval date, an expiry at most MAX_VALIDITY_DAYS later and a statement.
 The output namespaces must not exist (outputs are never overwritten), so a record permits at most one
 acquisition unless its outputs are deliberately removed -- procedural, not a security boundary.
@@ -60,6 +67,7 @@ OUTPUT_PATHS = {"raw_dir": C.RAW_DIR, "interim_dir": C.INTERIM_DIR, "descriptor"
 SCOPE_PATHS = ("src/research/m4v2_acquisition", "scripts/run_m4v2_acquisition.py", *TEST_FILES, C.SPEC_DIR,
                C.CONFIGURATION_PATH)
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
+_HEX40 = re.compile(r"^[0-9a-f]{40}$")
 _UTC = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
 DOC_SNAPSHOT_SCHEMA = {"url": str, "retrieved_utc": Y.utc_seconds, "sha256": Y.hex64}
 AUTH_SCHEMA = {
@@ -70,7 +78,7 @@ AUTH_SCHEMA = {
     "third_party_versions": Y.MapOf(Y.text, keys=VERSION_KEYS),
     "endpoint": str, "feed": str, "symbols": Y.ListOf(str), "limits": Y.MapOf(int, keys=C.LIMITS),
     "credential_env_vars": Y.ListOf(str), "output_paths": Y.MapOf(str, keys=("raw_dir", "interim_dir", "descriptor")),
-    "documentation_snapshots": Y.ListOf(DOC_SNAPSHOT_SCHEMA, length=len(C.MILESTONE2_DOCUMENTATION_EVIDENCE)),
+    "documentation_snapshots": Y.ListOf(DOC_SNAPSHOT_SCHEMA, length=len(C.BOUND_DOCUMENTATION_EVIDENCE)),
     "stage_a_manifest_sha256": Y.hex64,
     "approved_by": Y.text, "approval_date": Y.iso_date, "expires_on": Y.iso_date, "statement": Y.text,
 }
@@ -115,7 +123,13 @@ def _today() -> dt.date:
 
 
 def _git(repo: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=str(repo), capture_output=True, text=True)
+    """Read-only git query. A git execution error (OSError, ValueError) refuses at once (git_unavailable): it is
+    never converted into a result, so an empty stdout always comes from a git process that ran. Each caller
+    still judges the exit status itself before interpreting stdout."""
+    try:
+        return subprocess.run(["git", *args], cwd=str(repo), capture_output=True, text=True)
+    except (OSError, ValueError) as e:
+        _refuse("git_unavailable", f"git {args[0] if args else ''} could not be executed: {type(e).__name__}")
 
 
 def _committed(repo: Path, rel: str) -> None:
@@ -201,8 +215,8 @@ def check_record_fields(rec: dict, today: dt.date) -> None:
         _refuse("documentation_evidence", "documentation_snapshots must list the three documented pages")
     for d in docs:
         _hex64(d["sha256"], "documentation sha256")
-    if docs != [dict(d) for d in C.MILESTONE2_DOCUMENTATION_EVIDENCE]:
-        _refuse("documentation_evidence", "documentation_snapshots must equal the milestone-2 evidence bound at Stage A")
+    if docs != [dict(d) for d in C.BOUND_DOCUMENTATION_EVIDENCE]:
+        _refuse("documentation_evidence", "documentation_snapshots must equal the documentation evidence bound at Stage A")
     _hex64(rec["stage_a_manifest_sha256"], "stage_a_manifest_sha256")
     v = rec["third_party_versions"]
     if type(v) is not dict or tuple(sorted(v)) != VERSION_KEYS or not all(type(x) is str and x.strip() for x in v.values()):
@@ -232,10 +246,51 @@ def check_methodology(repo: Path) -> None:
             _refuse("methodology_document_mismatch", f"{rel} differs in the working tree")
 
 
+def check_recovery_amendment(repo: Path) -> None:
+    """The acquisition recovery amendment, bound separately from the unchanged methodology: an annotated tag
+    pointing at the bound commit, which is an ancestor of HEAD, and the document with the bound SHA-256 at that
+    commit and (tracked, unmodified) in the working tree."""
+    am = C.RECOVERY_AMENDMENT
+    if _git(repo, "cat-file", "-t", f"refs/tags/{am['tag']}").stdout.strip() != "tag":
+        _refuse("amendment_tag_missing", f"{am['tag']} is not an annotated tag")
+    if _git(repo, "rev-parse", f"{am['tag']}^{{commit}}").stdout.strip() != am["commit"]:
+        _refuse("amendment_tag_moved", f"{am['tag']} does not point at the bound amendment commit")
+    if _git(repo, "merge-base", "--is-ancestor", am["commit"], "HEAD").returncode != 0:
+        _refuse("amendment_not_ancestor", "the recovery amendment commit is not an ancestor of HEAD")
+    blob = subprocess.run(["git", "show", f"{am['commit']}:{am['path']}"], cwd=str(repo), capture_output=True)
+    if blob.returncode != 0 or sha256_bytes(blob.stdout) != am["sha256"]:
+        _refuse("amendment_document_mismatch", am["path"])
+    p = repo / am["path"]
+    if not p.is_file() or p.is_symlink() or sha256_bytes(p.read_bytes()) != am["sha256"]:
+        _refuse("amendment_document_mismatch", f"{am['path']} differs in the working tree")
+    _committed(repo, am["path"])
+
+
+def check_amendment_precedes_stage_a(repo: Path) -> str:
+    """Recovery amendment -> Stage-A v3: the bound amendment commit must be an ancestor of the commit of the
+    annotated Stage-A tag (both being ancestors of HEAD is not enough: a fork-and-merge history satisfies that).
+    Returns the Stage-A commit. Exit status 0 is required; 1 (not an ancestor), any other status, an unresolved
+    reference or a git execution error refuses."""
+    amendment = C.RECOVERY_AMENDMENT["commit"]
+    if type(amendment) is not str or not _HEX40.match(amendment):
+        _refuse("amendment_not_in_stage_a", "the bound recovery amendment commit is malformed")
+    res = _git(repo, "rev-parse", "--verify", "--quiet", f"refs/tags/{C.STAGE_A_TAG}^{{commit}}")
+    stage_a_commit = res.stdout.strip()
+    if res.returncode != 0 or not _HEX40.match(stage_a_commit):
+        _refuse("stage_a_tag_missing", f"{C.STAGE_A_TAG} does not resolve to a commit")
+    anc = _git(repo, "merge-base", "--is-ancestor", amendment, stage_a_commit)
+    if anc.returncode == 1:
+        _refuse("amendment_not_in_stage_a", f"the recovery amendment is not an ancestor of {C.STAGE_A_TAG}")
+    if anc.returncode != 0:
+        _refuse("amendment_ancestry_undetermined", (anc.stderr or "").strip()[:200])
+    return stage_a_commit
+
+
 def check_stage_a(repo: Path, rec: dict) -> str:
     """The frozen Stage-A identities: the committed Stage-A manifest must equal its regeneration from the
     current tree and runtime, equal the manifest at the annotated Stage-A tag (whose commit is an ancestor of
-    HEAD), and carry the digest bound by the record. Returns the manifest SHA-256."""
+    HEAD and descends from the recovery amendment commit), and carry the digest bound by the record. Returns the
+    manifest SHA-256."""
     from .stage_a import stage_a_manifest_bytes
     p = repo / C.STAGE_A_MANIFEST
     if not p.is_file() or p.is_symlink():
@@ -247,6 +302,7 @@ def check_stage_a(repo: Path, rec: dict) -> str:
         _refuse("stage_a_tag_missing", f"{C.STAGE_A_TAG} is not an annotated tag")
     if _git(repo, "merge-base", "--is-ancestor", f"{C.STAGE_A_TAG}^{{commit}}", "HEAD").returncode != 0:
         _refuse("stage_a_tag_moved", f"{C.STAGE_A_TAG} is not an ancestor of HEAD")
+    check_amendment_precedes_stage_a(repo)                    # amendment -> Stage-A v3 -> HEAD
     tagged = subprocess.run(["git", "show", f"{C.STAGE_A_TAG}:{C.STAGE_A_MANIFEST}"], cwd=str(repo), capture_output=True)
     if tagged.returncode != 0 or tagged.stdout != data:
         _refuse("stage_a_mismatch", f"the Stage-A manifest differs from the one frozen at {C.STAGE_A_TAG}")
@@ -272,12 +328,19 @@ def authorize_real(auth_path, repo_root) -> Dict[str, object]:
     rec = parse_record(data)
     check_record_fields(rec, today)
     check_methodology(repo)
+    check_recovery_amendment(repo)
     for rel in acquisition_files(repo) + [t for t in TEST_FILES] + [C.CONFIGURATION_PATH, C.CLUSTER_LIST,
                                                                     C.PLANNED_INTERVALS]:
         _committed(repo, rel)
-    if _git(repo, "ls-files", "--others", "--exclude-standard", "--", *SCOPE_PATHS).stdout.strip():
+    untracked = _git(repo, "ls-files", "--others", "--exclude-standard", "--", *SCOPE_PATHS)
+    if untracked.returncode != 0:                                       # empty output means nothing only on success
+        _refuse("untracked_code", "untracked files in the acquisition scope could not be listed")
+    if untracked.stdout.strip():
         _refuse("untracked_code", "untracked files exist in the acquisition scope")
-    if _git(repo, "status", "--porcelain", "--untracked-files=no").stdout.strip():
+    status = _git(repo, "status", "--porcelain", "--untracked-files=no")
+    if status.returncode != 0:                                          # empty output means clean only on success
+        _refuse("working_tree_unverified", "git status did not complete successfully")
+    if status.stdout.strip():
         _refuse("working_tree_dirty")
     config = (repo / C.CONFIGURATION_PATH).read_bytes()
     if config != json_bytes(C.configuration()) or sha256_bytes(config) != rec["configuration_sha256"]:
@@ -302,10 +365,13 @@ def authorize_real(auth_path, repo_root) -> Dict[str, object]:
     for rel in OUTPUT_PATHS.values():
         if os.path.lexists(repo / rel):
             _refuse("output_exists", f"{rel} already exists")
+    head = _git(repo, "rev-parse", "--verify", "HEAD")
+    if head.returncode != 0 or not _HEX40.match(head.stdout.strip()):
+        _refuse("head_unresolved", "the authorization commit (HEAD) does not resolve")
     stage_a = stage_a_identities(ident, sha256_bytes(config), prov["acquisition_code"]["aggregate_sha256"],
                                  prov["acquisition_tests"]["aggregate_sha256"], prov["third_party_versions"])
     stage_a["authorization"] = {"path": C.AUTHORIZATION_PATH, "sha256": sha256_bytes(data),
-                                "commit": _git(repo, "rev-parse", "HEAD").stdout.strip(),
+                                "commit": head.stdout.strip(),
                                 "approved_by": rec["approved_by"],
                                 "approval_date": _date(rec["approval_date"], "approval_date").isoformat(),
                                 "expires_on": _date(rec["expires_on"], "expires_on").isoformat(),
@@ -334,6 +400,6 @@ def expected_record_template() -> dict:
         "acquisition_test_sha256": None, "third_party_versions": None, "endpoint": C.ENDPOINT,
         "feed": C.FIXED_QUERY["feed"], "symbols": list(C.SYMBOLS), "limits": dict(C.LIMITS),
         "credential_env_vars": list(C.CREDENTIAL_ENV_VARS), "output_paths": dict(OUTPUT_PATHS),
-        "documentation_snapshots": [dict(d) for d in C.MILESTONE2_DOCUMENTATION_EVIDENCE],
+        "documentation_snapshots": [dict(d) for d in C.BOUND_DOCUMENTATION_EVIDENCE],
         "stage_a_manifest_sha256": None, "approved_by": None, "approval_date": None, "expires_on": None,
         "statement": None}}

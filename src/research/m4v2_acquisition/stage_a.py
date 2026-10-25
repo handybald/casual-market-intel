@@ -2,13 +2,15 @@
 
 `stage_a_manifest(repo)` binds, in one canonical JSON document (serialize.json_bytes):
   * the frozen scientific methodology (commit, both annotated tags with their tag objects, document SHA-256);
+  * the acquisition recovery amendment 01 (path, SHA-256, annotated tag with its tag object, commit), bound
+    separately from the unchanged methodology;
   * the preassigned acquisition_id and scope, and the contract version;
   * the release-cluster universe: calendar SHA-256, cluster list and planned-interval table (path, SHA-256,
     row counts) and the expected counts;
   * the acquisition configuration, code and test identities (file lists, per-file SHA-256, aggregates);
   * the runtime: CPython version, linked OpenSSL, platform system/machine, every bound distribution with its
     exact version and the SHA-256 of its installed RECORD, and the pinned requirements file;
-  * the D10 and milestone-2 documentation evidence;
+  * the D10, milestone-2 and Stage-A v3 documentation evidence;
   * the exact provenance and output schemas (column lists and their canonical CSV-header SHA-256), the
     normalized schema, the Parquet writer settings, the verification checks and record schemas;
   * the implementation-decisions record.
@@ -31,7 +33,7 @@ from .identity import DESCRIPTOR_SCHEMA_VERSION
 from .provenance import TEST_FILES, provenance_record
 from .serialize import csv_line, json_bytes, sha256_bytes
 
-STAGE_A_MANIFEST_VERSION = 2
+STAGE_A_MANIFEST_VERSION = 3
 
 
 def _file(repo: Path, rel: str) -> Dict[str, object]:
@@ -77,6 +79,9 @@ def stage_a_manifest(repo_root) -> Dict[str, object]:
                          "commit": _git_out(repo, "rev-parse", f"{t}^{{commit}}")} for t in C.METHODOLOGY_TAGS},
             "documents": dict(C.METHODOLOGY_DOCUMENTS),
         },
+        "recovery_amendment": dict(C.RECOVERY_AMENDMENT,
+                                   tag_object=_git_out(repo, "rev-parse", f"refs/tags/{C.RECOVERY_AMENDMENT['tag']}"),
+                                   tag_commit=_git_out(repo, "rev-parse", f"{C.RECOVERY_AMENDMENT['tag']}^{{commit}}")),
         "universe": {
             "calendar": {"path": C.CALENDAR_PATH, "sha256": C.CALENDAR_SHA256},
             "cluster_list": dict(_file(repo, C.CLUSTER_LIST), rows=spec_rows[C.CLUSTER_LIST]),
@@ -100,8 +105,12 @@ def stage_a_manifest(repo_root) -> Dict[str, object]:
         },
         "documentation": {"d10": [dict(d) for d in C.DOCUMENTATION_EVIDENCE],
                           "milestone_2": [dict(d) for d in C.MILESTONE2_DOCUMENTATION_EVIDENCE],
+                          "stage_a_v3": [dict(d) for d in C.STAGE_A_V3_DOCUMENTATION_EVIDENCE],
                           "comparison": "no semantic change: visible text identical except relative age labels; "
-                                        "raw differences are documentation-platform metadata only"},
+                                        "raw differences are documentation-platform metadata only",
+                          "comparison_stage_a_v3": "against milestone 2: visible text identical except one relative "
+                                                   "age label; every relied-on P4.10 term count identical; raw "
+                                                   "differences are documentation-platform metadata only"},
         "schemas": {
             "attempt_log": _csv_schema(C.ATTEMPT_LOG_HEADER),
             "attempt_supervision": _csv_schema(C.SUPERVISION_HEADER),

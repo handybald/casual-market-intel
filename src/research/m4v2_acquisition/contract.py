@@ -11,7 +11,9 @@ from __future__ import annotations
 from typing import Dict, Tuple
 
 CONTRACT_VERSION = 1
-ACQUISITION_ID = "alpaca-sip-m4v2-acq-v1"          # preassigned (P4.8); independent of every data hash
+# Preassigned (P4.8); independent of every data hash. Recovery amendment 01 (R1-R5) replaces the interrupted,
+# NOT VERIFIED "alpaca-sip-m4v2-acq-v1" (retained for audit, never reused) with this single fresh acquisition.
+ACQUISITION_ID = "alpaca-sip-m4v2-acq-v2"
 ACQUISITION_SCOPE = "m4-v2-alternative-c-acquisition-v1"
 
 # --- frozen methodology (milestone 1) ---------------------------------------------------------------------
@@ -22,6 +24,17 @@ METHODOLOGY_DOCUMENTS: Dict[str, str] = {
         "46d80841a0635a42eb46c82be0640c93a9bfe20ed36de79128a48fa0f7b0c329",
     "docs/research/m4_v2_methodology_protocol.md":
         "e35bd6be7a1848346416ae13ee0173c46ca2366b0af6d0c1da9d7f2abb997617",
+}
+
+# --- acquisition recovery amendment 01 (append-only, versioning only) -----------------------------------------
+# Owner-approved (M4-v2-D13-RECOVERY-A). Bound separately from the frozen methodology above, which is unchanged:
+# the annotated tag must point at RECOVERY_AMENDMENT["commit"], and the document must have the bound SHA-256
+# both at that commit and in the working tree (authorization.check_recovery_amendment).
+RECOVERY_AMENDMENT: Dict[str, str] = {
+    "path": "docs/research/m4_v2_acquisition_recovery_amendment_01.md",
+    "sha256": "648e395a7647f9de94d83fed56a4591de62950de360a08d4439a3ae862ac299a",
+    "tag": "m4-v2-acquisition-recovery-amendment-01",
+    "commit": "201baad12ab96b90fb60c743503599bba9ea6ebf",
 }
 
 # --- release-cluster universe (P4.1) ------------------------------------------------------------------------
@@ -151,9 +164,11 @@ RAW_BODY_FILE = "{symbol}/{cluster_key}/p{page_index}_a{attempt_index}.json"   #
 SPEC_DIR = "metadata/research/m4v2_acquisition_v1"
 CLUSTER_LIST = f"{SPEC_DIR}/clusters.csv"
 PLANNED_INTERVALS = f"{SPEC_DIR}/planned_intervals.csv"
-CONFIGURATION_PATH = "config/m4v2_acquisition_v1.json"
-AUTHORIZATION_PATH = "config/m4v2_acquisition_authorization_v1.yaml"   # does not exist; never written here
-STAGE_B_RECORD_PATH = "config/m4v2_stage_b_verification_v1.yaml"      # does not exist; written after Stage B only
+# Stage-A v3 control records (amendment R5). The acq-v1 configuration and authorization files stay unchanged and
+# cannot authorize this acquisition.
+CONFIGURATION_PATH = "config/m4v2_acquisition_v2.json"
+AUTHORIZATION_PATH = "config/m4v2_acquisition_authorization_v2.yaml"   # does not exist; never written here
+STAGE_B_RECORD_PATH = "config/m4v2_stage_b_verification_v2.yaml"      # does not exist; written after Stage B only
 MAX_VALIDITY_DAYS = 14
 
 # --- hard attempt deadline (P4.3 "30 s total"; P4.9 item 11) ------------------------------------------------
@@ -211,18 +226,43 @@ MILESTONE2_DOCUMENTATION_EVIDENCE: Tuple[Dict[str, str], ...] = (
      "sha256": "2de71b50943a1db11761eb30ae38ddd41ad49999afdf1e05db9a0ebb7a7580da"},
 )
 
+# --- Stage-A v3 documentation evidence (P4.8 re-verification before the Stage-A v3 freeze; amendment R8) ---------
+# Re-fetched 2026-10-25 (M4-v2-D13-RECOVERY-A) from the public documentation host only. Against milestone 2 the raw
+# bytes differ only by documentation-platform metadata (ReadMe release 5.931.1 -> 5.934.0, site configuration flags,
+# platform "sha" entries, chunk ids, CDN beacon) and one relative "N days ago" label; the visible text and every
+# relied-on semantic of P4.10 are unchanged. Snapshots kept locally (git-ignored) in
+# data/reports/m4v2_acquisition/documentation_v3/. An execution authorization must carry exactly these entries.
+STAGE_A_V3_DOCUMENTATION_EVIDENCE: Tuple[Dict[str, str], ...] = (
+    {"url": "https://docs.alpaca.markets/us/reference/stockbars", "retrieved_utc": "2026-10-25T18:38:01Z",
+     "sha256": "b5936c24de54254b3e13f217f6f7f069ff52f3bdc0fbb48e14c68bff451812bf"},
+    {"url": "https://docs.alpaca.markets/us/docs/about-market-data-api", "retrieved_utc": "2026-10-25T18:38:02Z",
+     "sha256": "92e982118db815c8f176aba35782ce8ce6464dc9a0e1c5f795e900febc8b958b"},
+    {"url": "https://docs.alpaca.markets/us/docs/market-data-faq", "retrieved_utc": "2026-10-25T18:38:04Z",
+     "sha256": "1a1459f5ef2286b954d0c1909b4b60a371ec03cbb4e61bf7cf7f64829a99d987"},
+)
+BOUND_DOCUMENTATION_EVIDENCE = STAGE_A_V3_DOCUMENTATION_EVIDENCE   # what an execution authorization must carry
+
 # --- Stage-A freeze (milestone 2) ------------------------------------------------------------------------------
 # Stage-A v1 (commit d8a3163fbe0b7267e689087e3e4415f6f27808ed, tag m4-v2-acquisition-stage-a-v1) is immutable and
-# SUPERSEDED (M4-v2-D12-C-R1: header evidence received before a body failure was discarded). An execution
-# authorization can only bind Stage-A v2, which does not exist until its separately approved freeze.
-STAGE_A_VERSION = 2
-STAGE_A_TAG = "m4-v2-acquisition-stage-a-v2"
-STAGE_A_MANIFEST = f"{SPEC_DIR}/stage_a_manifest_v2.json"         # deterministic; regenerated by the gate
+# SUPERSEDED (M4-v2-D12-C-R1: header evidence received before a body failure was discarded). Stage-A v2 (commit
+# 658711494fb44bae0fe8b3daf925a2ad13ac8593, tag m4-v2-acquisition-stage-a-v2) is immutable and SUPERSEDED for new
+# executions by recovery amendment 01: its single authorized acquisition, alpaca-sip-m4v2-acq-v1, was consumed.
+# Stage-A v3 changes identity and versioning values only. An execution authorization can only bind Stage-A v3,
+# which does not exist until its separately approved freeze.
+STAGE_A_VERSION = 3
+STAGE_A_TAG = "m4-v2-acquisition-stage-a-v3"
+STAGE_A_MANIFEST = f"{SPEC_DIR}/stage_a_manifest_v3.json"         # deterministic; regenerated by the gate
 STAGE_A_SUPERSEDES: Dict[str, str] = {
+    "tag": "m4-v2-acquisition-stage-a-v2", "commit": "658711494fb44bae0fe8b3daf925a2ad13ac8593",
+    "manifest": f"{SPEC_DIR}/stage_a_manifest_v2.json",
+    "manifest_sha256": "4e2ac248c4aa96d942e4338f2af8c56a8425b0a00cc8370771316ddc702f75c3",
+    "reason": "its single authorized acquisition alpaca-sip-m4v2-acq-v1 was consumed and is NOT VERIFIED "
+              "(host sleep); recovery amendment 01 assigns the fresh acquisition alpaca-sip-m4v2-acq-v2",
+}
+STAGE_A_V1: Dict[str, str] = {                    # immutable, superseded by v2 (audit reference only)
     "tag": "m4-v2-acquisition-stage-a-v1", "commit": "d8a3163fbe0b7267e689087e3e4415f6f27808ed",
     "manifest": f"{SPEC_DIR}/stage_a_manifest.json",
     "manifest_sha256": "735f59e8033ec9fad92eb8571652d0db547a12b506aa616067f0797506e4ff71",
-    "reason": "header evidence received before a body timeout, truncation or worker termination was discarded",
 }
 RUNTIME_REQUIREMENTS = f"{SPEC_DIR}/requirements-py312.txt"        # exact pins of the supported environment
 IMPLEMENTATION_DECISIONS = "docs/research/m4_v2_acquisition_implementation_decisions.md"
@@ -328,6 +368,8 @@ def configuration() -> Dict[str, object]:
         "parquet_writer": dict(PARQUET_WRITER),
         "documentation_evidence": [dict(d) for d in DOCUMENTATION_EVIDENCE],
         "documentation_evidence_milestone_2": [dict(d) for d in MILESTONE2_DOCUMENTATION_EVIDENCE],
+        "documentation_evidence_stage_a_v3": [dict(d) for d in STAGE_A_V3_DOCUMENTATION_EVIDENCE],
+        "recovery_amendment": dict(RECOVERY_AMENDMENT),
         "stage_a": {"version": STAGE_A_VERSION, "tag": STAGE_A_TAG, "manifest": STAGE_A_MANIFEST,
                     "runtime_requirements": RUNTIME_REQUIREMENTS, "supersedes": dict(STAGE_A_SUPERSEDES)},
     }

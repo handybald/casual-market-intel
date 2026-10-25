@@ -980,3 +980,106 @@ Three defects found in R1, all reproduced before correction:
 - New abort reasons: `header_evidence_undetermined` and
   `header_ack_incomplete`.
 - The Stage-A v2 manifest records the failure phases and the ACK line magic.
+
+## Q. Stage-A v3: replacement acquisition identity (M4-v2-D13-RECOVERY-A)
+
+### Q.1 Basis
+
+- Stage-A v2's single authorized acquisition, `alpaca-sip-m4v2-acq-v1`,
+  was consumed. It was interrupted by host clamshell sleep and is
+  NOT VERIFIED.
+- Recovery amendment 01 (`docs/research/m4_v2_acquisition_recovery_amendment_01.md`,
+  tag `m4-v2-acquisition-recovery-amendment-01`) permits exactly one fresh
+  acquisition, `alpaca-sip-m4v2-acq-v2`. Every acq-v1 artifact is
+  retained, excluded and never reused.
+- Stage-A v3 changes identity, versioning and binding values only. Worker
+  supervision, IPC, timeouts, retries, response evidence, rate limiting,
+  pagination, normalization, serialization, verification and inventory
+  admission are unchanged.
+
+### Q.2 Changes
+
+| Item | Stage-A v2 | Stage-A v3 |
+|---|---|---|
+| `ACQUISITION_ID` | `alpaca-sip-m4v2-acq-v1` | `alpaca-sip-m4v2-acq-v2` |
+| Output namespaces | `data/raw/…-acq-v1/`, `data/interim/…-acq-v1/`, `metadata/datasets/…-acq-v1.json` | the same names with `-acq-v2` |
+| Configuration file | `config/m4v2_acquisition_v1.json` (kept unchanged) | `config/m4v2_acquisition_v2.json` |
+| Authorization record | `config/m4v2_acquisition_authorization_v1.yaml` (consumed; kept unchanged) | `config/m4v2_acquisition_authorization_v2.yaml` (does not exist) |
+| Stage-B record | `config/m4v2_stage_b_verification_v1.yaml` (never created) | `config/m4v2_stage_b_verification_v2.yaml` (does not exist) |
+| Stage A | v2, tag `m4-v2-acquisition-stage-a-v2`, `stage_a_manifest_v2.json` | v3, tag `m4-v2-acquisition-stage-a-v3` (not yet created), `stage_a_manifest_v3.json`; `supersedes` = v2 |
+| Amendment binding | none | `contract.RECOVERY_AMENDMENT`: commit, annotated tag and document SHA-256, in the configuration and the manifest (which also records the tag object), checked by `authorization.check_recovery_amendment` |
+| Documentation evidence required by an authorization | `MILESTONE2_DOCUMENTATION_EVIDENCE` | `BOUND_DOCUMENTATION_EVIDENCE` = `STAGE_A_V3_DOCUMENTATION_EVIDENCE` (Q.3); the D10 and milestone-2 entries stay recorded |
+| Stage-A manifest version | 2 | 3 (adds `recovery_amendment` and `documentation.stage_a_v3`) |
+
+**Unchanged.**
+
+- The frozen methodology binding: commit `39be98f`, both tags and both
+  document hashes, still required in every record.
+- The 23 authorization fields and their schema.
+- The calendar, the cluster list, the 500-row planned-interval table and
+  the spec directory.
+- Every limit, including the budget of 1,500.
+- The runtime and the 18 pinned distributions.
+- The snapshot-manifest, interval-record, attempt-log, supervision,
+  evidence and descriptor schemas.
+
+### Q.3 Documentation re-verification (Stage-A v3)
+
+- **Retrieval.** On 2026-10-25, only the three P4.10 pages were fetched,
+  from `docs.alpaca.markets`, unauthenticated. No API host was contacted.
+  Snapshots are kept locally (git-ignored) in
+  `data/reports/m4v2_acquisition/documentation_v3/`.
+- **Against milestone 2:**
+  - Visible text is identical, except for one relative age label
+    ("16 days ago" → "19 days ago").
+  - All relied-on P4.10 terms have identical occurrence counts.
+  - The remaining raw differences are documentation-platform metadata
+    only: ReadMe release 5.931.1 → 5.934.0, site configuration flags,
+    platform `sha` entries, chunk ids and the CDN beacon.
+- **Finding.** No semantic change, and no conflict with the frozen contract.
+
+### Q.4 Gate consequences
+
+- A record for acq-v1 cannot authorize acq-v2. The gate accepts only the v2
+  path, and the record's `acquisition_id`, output paths, configuration,
+  code and test identities, documentation evidence and Stage-A manifest
+  must all equal the v3 values.
+- A missing, moved or non-annotated amendment tag is refused. So is an
+  amendment commit that is not an ancestor of HEAD, or a document with a
+  different SHA-256 at that commit or in the working tree.
+- **Ancestry invariant: amendment → Stage-A v3 → authorization HEAD**
+  (M4-v2-D13-RECOVERY-C).
+  - Both commits being ancestors of HEAD is not sufficient. A
+    fork-and-merge history satisfies it, with the amendment and Stage A on
+    separate branches merged before the authorization commit.
+  - `check_stage_a` therefore also calls `check_amendment_precedes_stage_a`.
+    It resolves `refs/tags/m4-v2-acquisition-stage-a-v3^{commit}` to a full
+    commit id, then requires
+    `git merge-base --is-ancestor <amendment commit> <Stage-A commit>` to
+    exit with status 0.
+  - Status 1 is refused as `amendment_not_in_stage_a`, and so is a
+    malformed amendment commit id. Any other status is refused as
+    `amendment_ancestry_undetermined`. An unresolved tag is refused as
+    `stage_a_tag_missing`.
+  - HEAD may be any descendant of the Stage-A commit; it need not equal it.
+  - A git execution error during the ancestry query is refused as
+    `git_unavailable` (see the next item).
+  - The Stage-A manifest contains neither the Stage-A tag's commit nor any
+    freeze commit. So it still regenerates offline before the tag exists,
+    and the gate stays unavailable until the tag exists and satisfies the
+    invariant.
+- **Git failures never read as "nothing found"** (M4-v2-D13-RECOVERY-D).
+  - The gate's git helper refuses a git execution error (`OSError`,
+    `ValueError`) at once as `git_unavailable`. It never converts one into
+    a result, so an empty output always comes from a git process that ran.
+  - The working-tree check requires `git status --porcelain
+    --untracked-files=no` to exit with status 0 before its output is read.
+    An empty output is evidence of a clean tree only then. Any other status
+    is refused as `working_tree_unverified`, and a non-empty output as
+    `working_tree_dirty`.
+  - The same applies to the untracked-file listing of the acquisition scope
+    (`untracked_code`) and to resolving HEAD for the grant
+    (`head_unresolved`).
+  - Command-specific statuses are unchanged: `git merge-base --is-ancestor`
+    exit 0 means ancestor, 1 means not an ancestor, anything else is
+    indeterminate, and only 0 is accepted.

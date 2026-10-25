@@ -1,17 +1,17 @@
 """Write-once artifact storage (Appendix P4.7; P4.9 item 6).
 
 Layout below a root directory (the repository root for a real run; a temporary directory for
-synthetic runs):
-    data/raw/alpaca-sip-m4v2-acq-v1/{symbol}/{cluster_key}/p{page_index}_a{attempt_index}.json  exact bodies
-    data/raw/alpaca-sip-m4v2-acq-v1/attempt_log.csv          one row per budget reservation, appended and fsynced
-    data/raw/alpaca-sip-m4v2-acq-v1/attempt_supervision.csv  the same rows: dispatch, monotonic timing, worker
-    data/raw/alpaca-sip-m4v2-acq-v1/response_evidence.csv    rate-header evidence of every received response
-    data/raw/alpaca-sip-m4v2-acq-v1/interval_record.csv      one row per planned interval
-    data/interim/alpaca-sip-m4v2-acq-v1/{symbol}.parquet     normalized COMPLETE intervals
-    data/interim/alpaca-sip-m4v2-acq-v1/inventory_projection.csv   timestamps + provenance only (no prices)
-    data/interim/alpaca-sip-m4v2-acq-v1/snapshot_manifest.json
-    data/interim/alpaca-sip-m4v2-acq-v1/fingerprint_binding.json   (VERIFIED only)
-    metadata/datasets/alpaca-sip-m4v2-acq-v1.json            dataset descriptor (VERIFIED only)
+synthetic runs), with <id> = contract.ACQUISITION_ID (alpaca-sip-m4v2-acq-v2):
+    data/raw/<id>/{symbol}/{cluster_key}/p{page_index}_a{attempt_index}.json  exact bodies
+    data/raw/<id>/attempt_log.csv          one row per budget reservation, appended and fsynced
+    data/raw/<id>/attempt_supervision.csv  the same rows: dispatch, monotonic timing, worker
+    data/raw/<id>/response_evidence.csv    rate-header evidence of every received response
+    data/raw/<id>/interval_record.csv      one row per planned interval
+    data/interim/<id>/{symbol}.parquet     normalized COMPLETE intervals
+    data/interim/<id>/inventory_projection.csv   timestamps + provenance only (no prices)
+    data/interim/<id>/snapshot_manifest.json
+    data/interim/<id>/fingerprint_binding.json   (VERIFIED only)
+    metadata/datasets/<id>.json                          dataset descriptor (VERIFIED only)
 Every file is created with O_EXCL ("xb") and fsynced; nothing is ever overwritten. A run refuses to
 start if the raw or interim namespace or the descriptor already exists. Raw bodies and the attempt log
 are written as the acquisition proceeds, so an interrupted run leaves its partial evidence behind.

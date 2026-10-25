@@ -1,0 +1,334 @@
+{
+  "acquisition_id": "alpaca-sip-m4v2-acq-v2",
+  "acquisition_scope": "m4-v2-alternative-c-acquisition-v1",
+  "attempt_deadline": {
+    "isolation": "one subprocess per HTTP attempt, own process group, minimal environment, python -I",
+    "launch_timeout_s": 10.0,
+    "max_meta_bytes": 16384,
+    "max_request_frame_bytes": 65536,
+    "reap_timeout_s": 5.0,
+    "self_deadline_margin_s": 1.0,
+    "startup": "pre-launched inert worker: launched and ready BEFORE the attempt; network only after the start command, which is sent after the 30 s deadline has started",
+    "term_grace_s": 0.5
+  },
+  "contract_version": 1,
+  "documentation_evidence": [
+    {
+      "retrieved_utc": "2026-10-18T13:45:50Z",
+      "sha256": "336443bcf78c966fc00d9811260aad5cf9520eb3153ef6ee2eeae30c713bce52",
+      "url": "https://docs.alpaca.markets/us/reference/stockbars"
+    },
+    {
+      "retrieved_utc": "2026-10-18T13:45:51Z",
+      "sha256": "9f792c0aa33fff438f2b29ea8950b48c03d1532080855370bb684da928b7fc47",
+      "url": "https://docs.alpaca.markets/us/docs/about-market-data-api"
+    },
+    {
+      "retrieved_utc": "2026-10-18T13:45:52Z",
+      "sha256": "8905c274d7f172c680518d6ac44c1180fd741dca786c2926f50678264be32c08",
+      "url": "https://docs.alpaca.markets/us/docs/market-data-faq"
+    }
+  ],
+  "documentation_evidence_milestone_2": [
+    {
+      "retrieved_utc": "2026-10-22T17:53:22Z",
+      "sha256": "f29ae7738731a1c5f32639dbe44704858c9e5f1aacd6eb4e97002b444a615000",
+      "url": "https://docs.alpaca.markets/us/reference/stockbars"
+    },
+    {
+      "retrieved_utc": "2026-10-22T17:53:23Z",
+      "sha256": "35f19d9a6c58079ffaad845bb3332eef5d7926a46344a9a59ccf12ad531dd98e",
+      "url": "https://docs.alpaca.markets/us/docs/about-market-data-api"
+    },
+    {
+      "retrieved_utc": "2026-10-22T17:53:26Z",
+      "sha256": "2de71b50943a1db11761eb30ae38ddd41ad49999afdf1e05db9a0ebb7a7580da",
+      "url": "https://docs.alpaca.markets/us/docs/market-data-faq"
+    }
+  ],
+  "documentation_evidence_stage_a_v3": [
+    {
+      "retrieved_utc": "2026-10-25T18:38:01Z",
+      "sha256": "b5936c24de54254b3e13f217f6f7f069ff52f3bdc0fbb48e14c68bff451812bf",
+      "url": "https://docs.alpaca.markets/us/reference/stockbars"
+    },
+    {
+      "retrieved_utc": "2026-10-25T18:38:02Z",
+      "sha256": "92e982118db815c8f176aba35782ce8ce6464dc9a0e1c5f795e900febc8b958b",
+      "url": "https://docs.alpaca.markets/us/docs/about-market-data-api"
+    },
+    {
+      "retrieved_utc": "2026-10-25T18:38:04Z",
+      "sha256": "1a1459f5ef2286b954d0c1909b4b60a371ec03cbb4e61bf7cf7f64829a99d987",
+      "url": "https://docs.alpaca.markets/us/docs/market-data-faq"
+    }
+  ],
+  "http_status": {
+    "abort": "every other non-200 status, including 400, 401, 403",
+    "retry": [
+      408,
+      429,
+      500,
+      502,
+      503,
+      504
+    ]
+  },
+  "limits": {
+    "attempt_timeout_s": 30,
+    "backoff_base_s": 2,
+    "backoff_factor": 4,
+    "concurrency": 1,
+    "global_attempt_budget": 1500,
+    "max_additional_retries_per_page": 2,
+    "max_attempts_per_minute": 60,
+    "max_pages_per_interval": 3,
+    "max_response_bytes": 2097152,
+    "max_starts_in_rolling_window": 60,
+    "max_wait_s": 60,
+    "min_start_spacing_ms": 1000,
+    "rate_limit_reset_margin_s": 1,
+    "rolling_window_s": 60
+  },
+  "methodology": {
+    "commit": "39be98fbf3653a6537b386ca95c4f0b8250f8682",
+    "documents": {
+      "docs/research/m4_v2_methodology_protocol.md": "e35bd6be7a1848346416ae13ee0173c46ca2366b0af6d0c1da9d7f2abb997617",
+      "docs/research/m4_v2_research_problem_definition.md": "46d80841a0635a42eb46c82be0640c93a9bfe20ed36de79128a48fa0f7b0c329"
+    },
+    "tags": [
+      "m4-v2-problem-definition",
+      "m4-v2-methodology-protocol"
+    ]
+  },
+  "normalized_columns": [
+    [
+      "timestamp_utc",
+      "timestamp[ns, tz=UTC]"
+    ],
+    [
+      "symbol",
+      "string"
+    ],
+    [
+      "open",
+      "double"
+    ],
+    [
+      "high",
+      "double"
+    ],
+    [
+      "low",
+      "double"
+    ],
+    [
+      "close",
+      "double"
+    ],
+    [
+      "volume",
+      "int64"
+    ],
+    [
+      "vwap",
+      "double"
+    ],
+    [
+      "transactions",
+      "int64"
+    ],
+    [
+      "source",
+      "string"
+    ],
+    [
+      "feed",
+      "string"
+    ],
+    [
+      "adjustment",
+      "string"
+    ],
+    [
+      "timeframe",
+      "string"
+    ],
+    [
+      "interval_id",
+      "string"
+    ],
+    [
+      "raw_page_sha256",
+      "string"
+    ],
+    [
+      "acquisition_id",
+      "string"
+    ]
+  ],
+  "parquet_writer": {
+    "coerce_timestamps": null,
+    "compression": "NONE",
+    "data_page_version": "1.0",
+    "library": "pyarrow",
+    "pandas_metadata": false,
+    "row_group_size": 1048576,
+    "store_schema": false,
+    "use_deprecated_int96_timestamps": false,
+    "use_dictionary": false,
+    "version": "2.6",
+    "write_page_checksum": false,
+    "write_page_index": false,
+    "write_statistics": false
+  },
+  "provenance_values": {
+    "acquisition_id": "alpaca-sip-m4v2-acq-v2",
+    "adjustment": "raw",
+    "feed": "sip",
+    "source": "alpaca",
+    "timeframe": "1Min"
+  },
+  "recovery_amendment": {
+    "commit": "201baad12ab96b90fb60c743503599bba9ea6ebf",
+    "path": "docs/research/m4_v2_acquisition_recovery_amendment_01.md",
+    "sha256": "648e395a7647f9de94d83fed56a4591de62950de360a08d4439a3ae862ac299a",
+    "tag": "m4-v2-acquisition-recovery-amendment-01"
+  },
+  "request": {
+    "asof": "not sent",
+    "end_offset_min_inclusive": 34,
+    "endpoint": "GET https://data.alpaca.markets/v2/stocks/bars",
+    "fixed_query": {
+      "adjustment": "raw",
+      "currency": "USD",
+      "feed": "sip",
+      "limit": "1000",
+      "sort": "asc",
+      "timeframe": "1Min"
+    },
+    "query_order": [
+      "symbols",
+      "timeframe",
+      "start",
+      "end",
+      "limit",
+      "adjustment",
+      "feed",
+      "sort",
+      "currency",
+      "page_token"
+    ],
+    "start_offset_min": -35
+  },
+  "runtime": {
+    "dependency_distributions": [
+      "certifi",
+      "charset-normalizer",
+      "exchange_calendars",
+      "idna",
+      "korean_lunar_calendar",
+      "numpy",
+      "pandas",
+      "pandas_market_calendars",
+      "pyarrow",
+      "pyluach",
+      "python-dateutil",
+      "pytz",
+      "PyYAML",
+      "requests",
+      "six",
+      "toolz",
+      "tzdata",
+      "urllib3"
+    ],
+    "supported": {
+      "min_openssl_version_info": [
+        1,
+        1,
+        1
+      ],
+      "python_major_minor": "3.12",
+      "ssl_library": "OpenSSL"
+    }
+  },
+  "skip_reasons": [
+    "provider_reset_wait",
+    "retry_backoff_wait"
+  ],
+  "stage_a": {
+    "manifest": "metadata/research/m4v2_acquisition_v1/stage_a_manifest_v3.json",
+    "runtime_requirements": "metadata/research/m4v2_acquisition_v1/requirements-py312.txt",
+    "supersedes": {
+      "commit": "658711494fb44bae0fe8b3daf925a2ad13ac8593",
+      "manifest": "metadata/research/m4v2_acquisition_v1/stage_a_manifest_v2.json",
+      "manifest_sha256": "4e2ac248c4aa96d942e4338f2af8c56a8425b0a00cc8370771316ddc702f75c3",
+      "reason": "its single authorized acquisition alpaca-sip-m4v2-acq-v1 was consumed and is NOT VERIFIED (host sleep); recovery amendment 01 assigns the fresh acquisition alpaca-sip-m4v2-acq-v2",
+      "tag": "m4-v2-acquisition-stage-a-v2"
+    },
+    "tag": "m4-v2-acquisition-stage-a-v3",
+    "version": 3
+  },
+  "storage": {
+    "attempt_log": "attempt_log.csv",
+    "attempt_supervision": "attempt_supervision.csv",
+    "binding_record": "fingerprint_binding.json",
+    "descriptor": "metadata/datasets/alpaca-sip-m4v2-acq-v2.json",
+    "evidence_headers": [
+      "retry-after",
+      "x-ratelimit-limit",
+      "x-ratelimit-remaining",
+      "x-ratelimit-reset"
+    ],
+    "interim_dir": "data/interim/alpaca-sip-m4v2-acq-v2",
+    "interval_record": "interval_record.csv",
+    "inventory_projection": "inventory_projection.csv",
+    "manifest": "snapshot_manifest.json",
+    "normalized_file": "{symbol}.parquet",
+    "raw_body_file": "{symbol}/{cluster_key}/p{page_index}_a{attempt_index}.json",
+    "raw_dir": "data/raw/alpaca-sip-m4v2-acq-v2",
+    "response_evidence": "response_evidence.csv"
+  },
+  "transport_classes": {
+    "attempt_timeout": "retry",
+    "connection_refused": "retry",
+    "connection_reset": "retry",
+    "connection_timeout": "retry",
+    "dns_permanent": "abort",
+    "dns_transient": "retry",
+    "dns_unclassified": "abort",
+    "tls_certificate_verification_failed": "abort",
+    "tls_error_unclassified": "abort",
+    "transport_unclassified": "abort",
+    "truncated_body": "retry"
+  },
+  "universe": {
+    "calendar_path": "data/reports/m4_inventory/v1/run-01/calendar.csv",
+    "calendar_sha256": "9456d03e436348d3a7d222dce28e8e0466904884e4ec8404ae3ce45aa65da2b1",
+    "expected": {
+      "calendar_clusters": 255,
+      "cpi_clusters": 127,
+      "first_cluster_id": "2016-01-08T13:30:00Z",
+      "intervals": 500,
+      "last_cluster_id": "2026-09-11T12:30:00Z",
+      "nfp_clusters": 128,
+      "non_session_dates": [
+        "2017-04-14",
+        "2020-04-10",
+        "2021-04-02",
+        "2023-04-07",
+        "2026-04-03"
+      ],
+      "session_clusters": 250
+    },
+    "nyse_calendar": "pandas_market_calendars 4.6.1",
+    "offsets": [
+      -35,
+      34
+    ],
+    "symbols": [
+      "QQQ",
+      "SPY"
+    ]
+  }
+}
