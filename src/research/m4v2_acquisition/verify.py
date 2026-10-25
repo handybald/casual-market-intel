@@ -305,6 +305,10 @@ class _Evaluator:
             _need(_int(nbytes) is not None and _HEX64.match(sha) is not None and status != "",
                   f"{where}: response identity incomplete")
             _need(_int(nbytes) <= C.LIMITS["max_response_bytes"], f"{where}: response above the size cap")
+        if status != "":
+            _need(re.match(r"^[1-5][0-9][0-9]$", status) is not None, f"{where}: malformed http_status")
+            if C.http_status_action(int(status)) == C.ABORT:      # status precedence: never a retry or success
+                _need(outcome == C.ATTEMPT_ABORTED, f"{where}: HTTP {status} is an abort status but was not aborted")
         if outcome == C.ATTEMPT_ACCEPTED:
             _need(status == "200" and sha != "" and reason == "", f"{where}: accepted attempt without HTTP 200 and a body")
             _need((tp == "true" and _HEX64.match(tsha) is not None) or (tp == "false" and tsha == ""),
@@ -318,10 +322,11 @@ class _Evaluator:
             elif reason == "invalid_json":
                 _need(status == "200" and sha != "", f"{where}: invalid_json without an HTTP 200 body")
             elif reason == "attempt_timeout":
-                _need((status == "") == (sha == ""), f"{where}: attempt_timeout fields inconsistent")
+                # complete response over 30 s (status and body), headers-only (status, no body) or no response
+                _need(sha == "" or status != "", f"{where}: attempt_timeout fields inconsistent")
             else:
-                _need(reason in _RETRY_TRANSPORT and status == "" and sha == "",
-                      f"{where}: retry reason is not a retryable transport class")
+                # a transport failure: before any header (no status) or after the headers (status, no body)
+                _need(reason in _RETRY_TRANSPORT and sha == "", f"{where}: retry reason is not a retryable transport class")
 
     # --- supervision ------------------------------------------------------------------------------------------
     def check_supervision(self) -> None:
@@ -343,7 +348,8 @@ class _Evaluator:
                 req = _int(s[_S["required_wait_ms"]])
                 _need(req is not None and req > C.LIMITS["max_wait_s"] * 1000, f"{where}: required wait not above 60 s")
                 _need(all(s[_S[k]] == "" for k in ("mono_end_us", "mono_released_us", "reset_set_us", "deadline_exceeded",
-                                                   "worker_mode", "worker_termination", "worker_returncode", "launch_ms")),
+                                                   "worker_mode", "worker_termination", "worker_returncode", "launch_ms",
+                                                   "header_frame", "ack_write")),
                       f"{where}: a not_started reservation carries attempt evidence")
                 if s[_S["skip_reason"]] == C.SKIP_PROVIDER_RESET:
                     _need(reset_nb is not None and abs((reset_nb - at) - req * 1000) <= 1000 + TOL_US,
@@ -365,18 +371,29 @@ class _Evaluator:
             if dl == "true":
                 _need(outcome == C.ATTEMPT_ABORTED or (outcome == C.ATTEMPT_RETRYABLE and reason == "attempt_timeout"),
                       f"{where}: an attempt over 30 s is not an attempt_timeout")
+                if a[_A["http_status"]] == "":                # no header evidence: not a proven pre-header failure
+                    _need(outcome == C.ATTEMPT_ABORTED and reason == "header_evidence_undetermined",
+                          f"{where}: an attempt beyond the deadline without header evidence was not aborted "
+                          f"(header_evidence_undetermined)")
             mode, term, rc = s[_S["worker_mode"]], s[_S["worker_termination"]], s[_S["worker_returncode"]]
             _need(mode in (C.WORKER_MODE_PROCESS, C.WORKER_MODE_IN_PROCESS), f"{where}: unknown worker mode")
             if self.mode == "real":
                 _need(mode == C.WORKER_MODE_PROCESS, f"{where}: a real-mode attempt without a supervised worker")
             if mode == C.WORKER_MODE_IN_PROCESS:
-                _need(term == "not_applicable" and rc == "" and s[_S["launch_ms"]] == "" and released == end,
-                      f"{where}: in-process evidence malformed")
-            elif outcome != C.ATTEMPT_ABORTED:
-                _need(term in C.WORKER_TERMINATIONS and re.match(r"^-?[0-9]+$", rc) is not None
-                      and _int(s[_S["launch_ms"]]) is not None, f"{where}: worker termination not confirmed")
-                if outcome == C.ATTEMPT_ACCEPTED or (outcome == C.ATTEMPT_RETRYABLE and reason != "attempt_timeout"):
-                    _need(term == "exited" and rc == "0", f"{where}: a result from a worker that did not exit cleanly")
+                _need(term == "not_applicable" and rc == "" and s[_S["launch_ms"]] == "" and released == end
+                      and s[_S["header_frame"]] == "" and s[_S["ack_write"]] == "", f"{where}: in-process evidence malformed")
+            else:
+                hf, aw = s[_S["header_frame"]], s[_S["ack_write"]]
+                _need(hf in ("accepted", "none") and (aw in ("complete", "incomplete") if hf == "accepted" else aw == ""),
+                      f"{where}: header-frame / ACK-write provenance malformed")
+                if aw == "incomplete":                        # the worker was never released into the body
+                    _need(outcome == C.ATTEMPT_ABORTED and reason == "header_ack_incomplete",
+                          f"{where}: an incomplete ACK write was not aborted (header_ack_incomplete)")
+                if outcome != C.ATTEMPT_ABORTED:
+                    _need(term in C.WORKER_TERMINATIONS and re.match(r"^-?[0-9]+$", rc) is not None
+                          and _int(s[_S["launch_ms"]]) is not None, f"{where}: worker termination not confirmed")
+                    if outcome == C.ATTEMPT_ACCEPTED or (outcome == C.ATTEMPT_RETRYABLE and reason != "attempt_timeout"):
+                        _need(term == "exited" and rc == "0", f"{where}: a result from a worker that did not exit cleanly")
             if outcome == C.ATTEMPT_ACCEPTED:
                 _need(dl == "false", f"{where}: accepted attempt beyond the deadline")
             prev_mark = released
@@ -396,17 +413,32 @@ class _Evaluator:
                    e[_E["response_sha256"]]) == (a[_A["interval_id"]], a[_A["page_index"]], a[_A["attempt_index"]],
                                                  a[_A["http_status"]], a[_A["response_sha256"]]),
                   f"{where}: response evidence does not match the attempt")
+            complete = e[_E["response_completeness"]]
+            _need(complete == (C.RESPONSE_COMPLETE if a[_A["response_sha256"]] else C.RESPONSE_HEADERS_ONLY),
+                  f"{where}: response completeness contradicts the stored body")
+            if complete == C.RESPONSE_HEADERS_ONLY:
+                _need(a[_A["attempt_outcome"]] in (C.ATTEMPT_RETRYABLE, C.ATTEMPT_ABORTED),
+                      f"{where}: an incomplete response recorded as a success")
+            if s[_S["worker_mode"]] == C.WORKER_MODE_PROCESS:
+                if complete == C.RESPONSE_HEADERS_ONLY or self.mode == "real":
+                    _need(s[_S["header_frame"]] == "accepted",
+                          f"{where}: header evidence not received through the worker protocol")
             _need(e[_E["evidence_sha256"]] == sha256_bytes(csv_line(e[:-1])), f"{where}: response evidence digest mismatch")
             hdrs = [e[_E[k]] for k in ("retry_after", "x_ratelimit_limit", "x_ratelimit_remaining", "x_ratelimit_reset")]
             _need(all(_HDR_VALUE.match(v) for v in hdrs), f"{where}: malformed header evidence")
             mono, wall = _int(e[_E["received_mono_us"]]), _int(e[_E["received_wall_us"]])
-            _need(mono is not None and wall is not None, f"{where}: receipt anchors missing")
+            hmono = _int(e[_E["headers_received_mono_us"]])
+            _need(mono is not None and wall is not None and hmono is not None, f"{where}: receipt anchors missing")
             _need(mono == _int(s[_S["mono_end_us"]]), f"{where}: receipt time differs from the supervision journal")
+            _need(_int(s[_S["mono_at_us"]]) <= hmono <= mono, f"{where}: header receipt time outside the attempt")
             started = wall_epoch(a[_A["request_started_utc"]])
             _need(abs((wall / US - started) - int(a[_A["elapsed_ms"]]) / 1000) <= WALL_TOLERANCE_S,
                   f"{where}: receipt wall time differs from the attempt timing")
             vals = tuple(None if v in ("", "invalid") else int(v) for v in hdrs)
             self.ev_by_row[i] = (int(a[_A["http_status"]]), mono, wall, vals)
+        for i, s in enumerate(self.sup):                     # every accepted header frame was persisted
+            if s[_S["header_frame"]] == "accepted":
+                _need(i in self.ev_by_row, f"row {i + 1}: accepted header evidence missing from response_evidence")
 
     def _r_us(self, i: int) -> int:
         """R (P4.4) of row i's failed response, recomputed from its header evidence at the receipt anchor."""

@@ -7,6 +7,7 @@
     "max_meta_bytes": 16384,
     "max_request_frame_bytes": 65536,
     "reap_timeout_s": 5.0,
+    "self_deadline_margin_s": 1.0,
     "startup": "pre-launched inert worker: launched and ready BEFORE the attempt; network only after the start command, which is sent after the 30 s deadline has started",
     "term_grace_s": 0.5
   },
@@ -233,9 +234,17 @@
     "retry_backoff_wait"
   ],
   "stage_a": {
-    "manifest": "metadata/research/m4v2_acquisition_v1/stage_a_manifest.json",
+    "manifest": "metadata/research/m4v2_acquisition_v1/stage_a_manifest_v2.json",
     "runtime_requirements": "metadata/research/m4v2_acquisition_v1/requirements-py312.txt",
-    "tag": "m4-v2-acquisition-stage-a-v1"
+    "supersedes": {
+      "commit": "d8a3163fbe0b7267e689087e3e4415f6f27808ed",
+      "manifest": "metadata/research/m4v2_acquisition_v1/stage_a_manifest.json",
+      "manifest_sha256": "735f59e8033ec9fad92eb8571652d0db547a12b506aa616067f0797506e4ff71",
+      "reason": "header evidence received before a body timeout, truncation or worker termination was discarded",
+      "tag": "m4-v2-acquisition-stage-a-v1"
+    },
+    "tag": "m4-v2-acquisition-stage-a-v2",
+    "version": 2
   },
   "storage": {
     "attempt_log": "attempt_log.csv",

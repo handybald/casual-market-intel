@@ -74,10 +74,13 @@ from typing import Callable, List, Mapping, Optional, Tuple, Union
 from . import contract as C
 from .errors import AcquisitionRefused, TransportFailure, WorkerFault
 from .serialize import StrictJsonError, strict_json_loads
-from .transport import RESPONSE_HEADERS, HttpResponse, failure
+from .transport import RESPONSE_HEADERS, HttpResponse, PartialResponse, failure
 
-MAGIC = b"M4V2-WORKER-1\n"
-READY_MAGIC = b"M4V2-READY-1 "
+MAGIC = b"M4V2-WORKER-1\n"                     # result frame (worker -> parent, last message)
+READY_MAGIC = b"M4V2-READY-1 "                 # readiness line (one-shot readiness pipe)
+REQUEST_MAGIC = b"M4V2-START-1\n"              # start command (parent -> worker, length-framed)
+HEADERS_MAGIC = b"M4V2-HEADERS-1\n"            # header evidence (worker -> parent, at most once, before the body)
+ACK_MAGIC = b"M4V2-HEADERS-ACK-1 "             # acknowledgement of the header evidence (parent -> worker)
 _LEN_DIGITS = 10
 FRAME_HEADER_BYTES = len(MAGIC) + _LEN_DIGITS + 1
 REAL_TARGET = "src.research.m4v2_acquisition.worker:real_http_get"
@@ -91,7 +94,10 @@ _MAX_HEADER_VALUE = 1024
 _REQUEST_KEYS = frozenset({"target", "nonce", "url", "headers", "timeout_s", "max_bytes"})
 _NONCE = re.compile(r"^[0-9a-f]{32}$")
 _RESPONSE_META_KEYS = frozenset({"kind", "status", "headers", "too_large", "body_bytes"})
-_FAILURE_META_KEYS = frozenset({"kind", "transport_class"})
+_FAILURE_META_KEYS = frozenset({"kind", "transport_class", "phase"})
+PHASE_BEFORE_HEADERS = "before_headers"        # the worker reports: no response header was received
+PHASE_AFTER_HEADERS = "after_headers"          # the worker reports: headers were received (and reported)
+_HEADERS_META_KEYS = frozenset({"kind", "nonce", "status", "headers"})
 
 
 def allowed_target(target: object) -> bool:
@@ -115,6 +121,39 @@ def encode_request(target: str, nonce: str, url: str, headers: Mapping[str, str]
                       sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
 
+def request_frame(payload: bytes) -> bytes:
+    return REQUEST_MAGIC + b"%010d\n" % len(payload) + payload
+
+
+def ack_line(nonce: str) -> bytes:
+    return ACK_MAGIC + nonce.encode("ascii") + b"\n"
+
+
+def headers_frame(nonce: str, status: int, headers: Mapping[str, str]) -> bytes:
+    hdrs = {k.lower(): v for k, v in dict(headers).items() if k.lower() in RESPONSE_HEADERS}
+    m = json.dumps({"kind": "headers", "nonce": nonce, "status": status, "headers": hdrs},
+                   sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return HEADERS_MAGIC + b"%010d\n" % len(m) + m
+
+
+def _valid_headers(hdrs) -> bool:
+    return type(hdrs) is dict and all(type(k) is str and k in RESPONSE_HEADERS and type(v) is str
+                                      and len(v) <= _MAX_HEADER_VALUE for k, v in hdrs.items())
+
+
+def decode_headers_meta(meta_bytes: bytes, nonce: str) -> PartialResponse:
+    """Strict decoding of the header-evidence metadata (the bytes after the HEADERS_MAGIC length line)."""
+    try:
+        meta = strict_json_loads(meta_bytes)
+    except (UnicodeDecodeError, StrictJsonError, ValueError, RecursionError):
+        raise WorkerFault("worker_protocol_error") from None
+    if type(meta) is not dict or set(meta) != _HEADERS_META_KEYS or meta["kind"] != "headers" \
+            or meta["nonce"] != nonce or type(meta["status"]) is not int or not 100 <= meta["status"] <= 599 \
+            or not _valid_headers(meta["headers"]):
+        raise WorkerFault("worker_protocol_error")
+    return PartialResponse(meta["status"], dict(meta["headers"]))
+
+
 def encode_result(meta: dict, body: bytes = b"") -> bytes:
     m = json.dumps(meta, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     return MAGIC + b"%010d\n" % len(m) + m + body
@@ -127,12 +166,14 @@ def response_frame(resp: HttpResponse) -> bytes:
                           "body_bytes": len(body)}, body)
 
 
-def failure_frame(transport_class: str) -> bytes:
-    return encode_result({"kind": "failure", "transport_class": transport_class})
+def failure_frame(transport_class: str, phase: str = PHASE_BEFORE_HEADERS) -> bytes:
+    return encode_result({"kind": "failure", "transport_class": transport_class, "phase": phase})
 
 
-def decode_result(frame: bytes, max_bytes: int) -> Union[HttpResponse, TransportFailure]:
-    """Strict decoding of a complete worker frame. Any deviation is `worker_protocol_error`."""
+def decode_result(frame: bytes, max_bytes: int, header_accepted: bool = False) -> Union[HttpResponse, TransportFailure]:
+    """Strict decoding of a complete worker frame. Any deviation is `worker_protocol_error`. A failure frame
+    must state its phase, and the phase must agree with whether the parent accepted header evidence: only a
+    validated `before_headers` report proves a pre-header failure."""
     def bad():
         raise WorkerFault("worker_protocol_error")
 
@@ -152,7 +193,8 @@ def decode_result(frame: bytes, max_bytes: int) -> Union[HttpResponse, Transport
     if type(meta) is not dict:
         bad()
     if meta.get("kind") == "failure":
-        if set(meta) != _FAILURE_META_KEYS or body or type(meta["transport_class"]) is not str:
+        if set(meta) != _FAILURE_META_KEYS or body or type(meta["transport_class"]) is not str \
+                or meta["phase"] != (PHASE_AFTER_HEADERS if header_accepted else PHASE_BEFORE_HEADERS):
             bad()
         cls = meta["transport_class"]
         return failure(cls if cls in C.TRANSPORT_CLASSES else "transport_unclassified")
@@ -161,8 +203,7 @@ def decode_result(frame: bytes, max_bytes: int) -> Union[HttpResponse, Transport
     status, hdrs, too_large, nb = meta["status"], meta["headers"], meta["too_large"], meta["body_bytes"]
     if type(status) is not int or not 100 <= status <= 599 or type(too_large) is not bool or type(nb) is not int:
         bad()
-    if type(hdrs) is not dict or any(type(k) is not str or k not in RESPONSE_HEADERS or type(v) is not str
-                                     or len(v) > _MAX_HEADER_VALUE for k, v in hdrs.items()):
+    if not _valid_headers(hdrs):
         bad()
     if nb < 0 or nb > max_bytes or len(body) != nb or (too_large and nb != 0):
         bad()
@@ -191,18 +232,53 @@ def _write_all(fd: int, data: bytes) -> None:
         view = view[os.write(fd, view):]
 
 
-def _read_until_eof(limit: int) -> bytes:
-    fd = sys.stdin.fileno()
+def _read_exact(fd: int, n: int) -> bytes:
+    """Exactly n bytes, or WorkerFault on EOF first (blocking; bounded by the parent and the alarm)."""
     chunks: List[bytes] = []
-    size = 0
-    while True:
-        chunk = os.read(fd, 65536)
+    while n:
+        chunk = os.read(fd, n)
         if not chunk:
-            return b"".join(chunks)
-        size += len(chunk)
-        if size > limit:
-            raise WorkerFault("ipc_request_oversize")
+            raise WorkerFault("worker_protocol_error")
         chunks.append(chunk)
+        n -= len(chunk)
+    return b"".join(chunks)
+
+
+def _read_request(limit: int) -> bytes:
+    """The length-framed start command; stdin stays open for the header acknowledgement."""
+    fd = sys.stdin.fileno()
+    head = _read_exact(fd, len(REQUEST_MAGIC) + _LEN_DIGITS + 1)
+    digits = head[len(REQUEST_MAGIC):-1]
+    if not head.startswith(REQUEST_MAGIC) or head[-1:] != b"\n" or not (digits.isascii() and digits.isdigit()):
+        raise WorkerFault("worker_protocol_error")
+    n = int(digits)
+    if n > limit:
+        raise WorkerFault("ipc_request_oversize")
+    return _read_exact(fd, n)
+
+
+class _HeadersNotAcknowledged(BaseException):
+    """Raised inside the target when the parent did not acknowledge the header evidence. A BaseException, so
+    no client code can swallow it: the body is never read and the worker exits without a result frame."""
+
+
+def _header_reporter(nonce: str) -> Callable[[int, Mapping[str, str]], None]:
+    state = {"sent": False}
+
+    def on_headers(status: int, headers: Mapping[str, str]) -> None:
+        if state["sent"]:
+            raise _HeadersNotAcknowledged()                  # at most one header-evidence message
+        state["sent"] = True
+        _write_all(sys.stdout.fileno(), headers_frame(nonce, int(status), headers))
+        expected = ack_line(nonce)
+        try:
+            got = _read_exact(sys.stdin.fileno(), len(expected))
+        except WorkerFault:
+            raise _HeadersNotAcknowledged() from None
+        if got != expected:
+            raise _HeadersNotAcknowledged()                  # wrong acknowledgement: never read the body
+    on_headers.reported = lambda: state["sent"]
+    return on_headers
 
 
 def worker_main(target: str, nonce: str, ready_fd_text: str) -> None:
@@ -229,15 +305,21 @@ def worker_main(target: str, nonce: str, ready_fd_text: str) -> None:
         else:
             _write_all(ready_fd, ready_line(nonce))
             os.close(ready_fd)                            # one-shot: EOF marks the end of the message
-        spec = decode_request(_read_until_eof(int(C.WORKER["max_request_frame_bytes"])), target, nonce)
+        spec = decode_request(_read_request(int(C.WORKER["max_request_frame_bytes"])), target, nonce)
         signal.alarm(int(math.ceil(spec["timeout_s"])) + 1)   # kernel-enforced end even if the parent is gone
+        reporter = _header_reporter(nonce)
+        spec["_on_headers"] = reporter                        # local only: never part of the start command
+
+        def phase() -> str:
+            return PHASE_AFTER_HEADERS if reporter.reported() else PHASE_BEFORE_HEADERS
         try:
             resp = func(spec)
-            frame = response_frame(resp) if isinstance(resp, HttpResponse) else failure_frame("transport_unclassified")
+            frame = response_frame(resp) if isinstance(resp, HttpResponse) \
+                else failure_frame("transport_unclassified", phase())
         except TransportFailure as tf:
-            frame = failure_frame(tf.transport_class)
+            frame = failure_frame(tf.transport_class, phase())
         except Exception:  # noqa: BLE001 -- unknown failures are reported unclassified (abort)
-            frame = failure_frame("transport_unclassified")
+            frame = failure_frame("transport_unclassified", phase())
         _write_all(sys.stdout.fileno(), frame)
     except BaseException:  # noqa: BLE001 -- no frame: the parent records a protocol fault or crash (abort)
         os._exit(70)
@@ -250,7 +332,8 @@ def real_http_get(spec: dict) -> HttpResponse:
     if not url.startswith(f"{C.BASE_URL}{C.BARS_PATH}?"):
         raise failure("transport_unclassified")
     from .transport import RequestsTransport
-    return RequestsTransport().get(url, spec["headers"], spec["timeout_s"], spec["max_bytes"])
+    inner = spec["timeout_s"] - float(C.WORKER["self_deadline_margin_s"])   # reports before the parent deadline
+    return RequestsTransport(on_headers=spec["_on_headers"]).get(url, spec["headers"], inner, spec["max_bytes"])
 
 
 def _preload_http_stack() -> None:
@@ -278,6 +361,9 @@ class WorkerEvidence:
     first_signal_mono: Optional[float]
     reaped_mono: float
     reaped_wall: float              # parent wall clock at confirmed exit (cross-process ordering in tests)
+    header_frame: str = "none"      # "accepted": a complete, valid header-evidence frame was accepted
+    ack_write: Optional[str] = None # "complete" | "incomplete": whether the ACK bytes were fully written
+    headers_mono: Optional[float] = None   # parent monotonic time at which the header evidence was accepted
 
 
 def _killpg(pgid: int, sig: int) -> None:
@@ -319,6 +405,8 @@ class SupervisedTransport:
         self._ready: Optional[_Ready] = None                # a launched, inert, ready worker
         self.last_evidence: Optional[WorkerEvidence] = None
         self.history: List[WorkerEvidence] = []
+        self._hdr: Optional[PartialResponse] = None             # header evidence of the current attempt
+        self._ack_write: Optional[str] = None                   # "complete" / "incomplete" once evidence accepted
 
     @property
     def target(self) -> str:
@@ -404,55 +492,93 @@ class SupervisedTransport:
         cap = FRAME_HEADER_BYTES + int(C.WORKER["max_meta_bytes"]) + int(max_bytes)
         go = time.monotonic()                                # the attempt deadline starts before the command
         deadline = go + float(timeout_s)
+        self._hdr, self._ack_write = None, None
         try:
-            frame, state, decided = self._exchange(proc, request, deadline, cap)
+            frame, state, decided, ambiguous = self._exchange(proc, request_frame(request), deadline, cap, ready.nonce)
         except BaseException:
             self._finish_quietly(proc, ready, go)
             raise
-        self._finish(proc, ready, go, decided, deadline_exceeded=(state == "deadline"))
+        hdr = self._hdr
+        self._finish(proc, ready, go, decided, deadline_exceeded=(state == "deadline"), hdr=hdr)
         if state == "deadline":
-            raise failure("attempt_timeout")
+            if hdr is None:
+                # No COMPLETE header evidence: the worker may have received headers it never reported (or only
+                # partly). A parent deadline is not proof of a pre-header failure, so R = 0 cannot be justified.
+                raise WorkerFault("header_evidence_undetermined")
+            raise failure("attempt_timeout").with_partial(hdr)
         if state == "oversize":
-            raise WorkerFault("ipc_result_oversize")
+            raise WorkerFault("ipc_result_oversize", hdr)
         if proc.returncode != 0:
-            raise WorkerFault("worker_crashed")
-        result = decode_result(frame, int(max_bytes))
+            raise WorkerFault("worker_crashed", hdr)
+        try:
+            result = decode_result(frame, int(max_bytes), header_accepted=hdr is not None)
+        except WorkerFault as wf:
+            raise WorkerFault(wf.code, hdr) from None
         if isinstance(result, TransportFailure):
-            raise result
+            raise result.with_partial(hdr)
+        if hdr is not None and (result.status != hdr.status or dict(result.headers) != dict(hdr.headers)):
+            raise WorkerFault("worker_protocol_error", hdr)  # the result contradicts the header evidence
         return result
 
-    def _exchange(self, proc: subprocess.Popen, request: bytes, deadline: float, cap: int) -> Tuple[bytes, str, float]:
-        """Feed the start command and collect the result without ever blocking past the deadline.
-        Returns (frame, state, decided) with state "complete" (EOF and exit before the deadline), "deadline"
-        or "oversize", and `decided` the monotonic time at which the outcome was determined."""
+    def _take_headers(self, buf: bytearray, nonce: str):
+        """At the start of the worker's output: ("need", None, 0) while undecided, ("none", None, 0) if no
+        header-evidence frame comes first, or ("frame", PartialResponse, length). Malformed or oversize
+        header evidence is `worker_protocol_error`."""
+        n_magic = len(HEADERS_MAGIC)
+        if len(buf) < n_magic:
+            return ("need", None, 0) if HEADERS_MAGIC.startswith(bytes(buf)) else ("none", None, 0)
+        if not buf.startswith(HEADERS_MAGIC):
+            return "none", None, 0
+        head = n_magic + _LEN_DIGITS + 1
+        if len(buf) < head:
+            return "need", None, 0
+        digits = bytes(buf[n_magic:head - 1])
+        if buf[head - 1:head] != b"\n" or not (digits.isascii() and digits.isdigit()) \
+                or int(digits) > C.WORKER["max_meta_bytes"]:
+            raise WorkerFault("worker_protocol_error")
+        total = head + int(digits)
+        if len(buf) < total:
+            return "need", None, 0
+        return "frame", decode_headers_meta(bytes(buf[head:total]), nonce), total
+
+    def _exchange(self, proc: subprocess.Popen, request: bytes, deadline: float, cap: int,
+                  nonce: str) -> Tuple[bytes, str, float, bool]:
+        """Feed the start command, accept and acknowledge at most one header-evidence frame, and collect the
+        result, never blocking past the deadline. Returns (result frame, state, decided, ambiguous): state
+        "complete" (EOF and exit before the deadline), "deadline" or "oversize"; `decided` is the monotonic
+        time of the outcome; `ambiguous` is true when header-evidence bytes had started to arrive but no
+        complete, valid frame had been accepted. Accepted evidence is kept in self._hdr (it survives any
+        later timeout, termination or crash)."""
         out_fd, in_fd = proc.stdout.fileno(), proc.stdin.fileno()
         os.set_blocking(out_fd, False)
         os.set_blocking(in_fd, False)
-        pending = memoryview(request)
+        pending = bytearray(request)
+        stdin_open = True
         buf = bytearray()
         eof = False
+        header_phase = True
         while True:
             now = time.monotonic()
             remaining = deadline - now
             if remaining <= 0:
-                return bytes(buf), "deadline", now
+                # in the header phase, any buffered byte is a prefix of an incomplete header-evidence frame
+                return bytes(buf), "deadline", now, header_phase and len(buf) > 0
             if eof:
                 try:
                     proc.wait(timeout=min(remaining, 0.02))
-                    return bytes(buf), "complete", time.monotonic()
+                    return bytes(buf), "complete", time.monotonic(), False
                 except subprocess.TimeoutExpired:
                     continue
-            wlist = [in_fd] if pending else []
+            wlist = [in_fd] if (pending and stdin_open) else []
             readable, writable, _ = select.select([out_fd], wlist, [], min(remaining, 0.1))
-            if writable and pending:
+            if writable and pending and stdin_open:
                 try:
-                    pending = pending[os.write(in_fd, pending[:65536]):]
+                    del pending[:os.write(in_fd, bytes(pending[:65536]))]
                 except BlockingIOError:
                     pass
                 except BrokenPipeError:
-                    pending = memoryview(b"")
-                if not pending:
-                    proc.stdin.close()
+                    pending.clear()
+                    stdin_open = False
             if readable:
                 try:
                     chunk = os.read(out_fd, 65536)
@@ -460,10 +586,30 @@ class SupervisedTransport:
                     continue
                 if not chunk:
                     eof = True
-                    continue
-                buf += chunk
+                else:
+                    buf += chunk
+                if header_phase:
+                    kind, partial, length = self._take_headers(buf, nonce)
+                    if kind == "frame":
+                        self._hdr = PartialResponse(partial.status, partial.headers, time.monotonic())
+                        del buf[:length]
+                        header_phase = False
+                        # The start command was fully written before the worker could send headers, so the ACK
+                        # is the only pending output: one non-blocking write, which must complete entirely.
+                        ack = ack_line(nonce)
+                        try:
+                            written = os.write(in_fd, ack) if (stdin_open and not pending) else 0
+                        except OSError:                      # BlockingIOError, BrokenPipeError, ...
+                            written = 0
+                        self._ack_write = "complete" if written == len(ack) else "incomplete"
+                        if self._ack_write != "complete":
+                            raise WorkerFault("header_ack_incomplete", self._hdr)
+                    elif kind == "none" or eof:
+                        header_phase = False
+                if self._hdr is not None and buf.startswith(HEADERS_MAGIC):
+                    raise WorkerFault("worker_protocol_error", self._hdr)   # a second header-evidence frame
                 if len(buf) > cap:
-                    return bytes(buf), "oversize", time.monotonic()
+                    return bytes(buf), "oversize", time.monotonic(), False
 
     # --- termination ------------------------------------------------------------------------------------------------
     def _wait(self, proc: subprocess.Popen, timeout_s: float) -> bool:
@@ -521,17 +667,18 @@ class SupervisedTransport:
             if ready is None:
                 self._stop(proc)
             else:
-                self._finish(proc, ready, go, time.monotonic(), deadline_exceeded=False)
+                self._finish(proc, ready, go, time.monotonic(), deadline_exceeded=False, hdr=getattr(self, "_hdr", None))
         except WorkerFault:
             pass
 
     def _finish(self, proc: subprocess.Popen, ready: _Ready, go: float, decided: float,
-                deadline_exceeded: bool) -> WorkerEvidence:
+                deadline_exceeded: bool, hdr: Optional[PartialResponse] = None) -> WorkerEvidence:
         termination, first_signal = self._stop(proc)
         reaped = time.monotonic()
         ev = WorkerEvidence(C.WORKER_MODE_PROCESS, termination, proc.returncode, deadline_exceeded, ready.launch_s,
                             max(0.0, reaped - decided), ready.spawned_mono, go, decided, first_signal, reaped,
-                            time.time())
+                            time.time(), "accepted" if hdr is not None else "none",
+                            self._ack_write if hdr is not None else None, None if hdr is None else hdr.received_mono)
         self.last_evidence = ev
         self.history.append(ev)
         return ev

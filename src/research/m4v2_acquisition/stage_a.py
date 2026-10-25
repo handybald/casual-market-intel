@@ -31,7 +31,7 @@ from .identity import DESCRIPTOR_SCHEMA_VERSION
 from .provenance import TEST_FILES, provenance_record
 from .serialize import csv_line, json_bytes, sha256_bytes
 
-STAGE_A_MANIFEST_VERSION = 1
+STAGE_A_MANIFEST_VERSION = 2
 
 
 def _file(repo: Path, rel: str) -> Dict[str, object]:
@@ -65,7 +65,9 @@ def stage_a_manifest(repo_root) -> Dict[str, object]:
     spec_rows = {C.CLUSTER_LIST: 250, C.PLANNED_INTERVALS: 500}
     return {
         "stage_a_manifest_version": STAGE_A_MANIFEST_VERSION,
+        "stage_a_version": C.STAGE_A_VERSION,
         "stage_a_tag": C.STAGE_A_TAG,
+        "supersedes": dict(C.STAGE_A_SUPERSEDES),
         "acquisition_id": C.ACQUISITION_ID,
         "acquisition_scope": C.ACQUISITION_SCOPE,
         "contract_version": C.CONTRACT_VERSION,
@@ -103,7 +105,11 @@ def stage_a_manifest(repo_root) -> Dict[str, object]:
         "schemas": {
             "attempt_log": _csv_schema(C.ATTEMPT_LOG_HEADER),
             "attempt_supervision": _csv_schema(C.SUPERVISION_HEADER),
-            "response_evidence": dict(_csv_schema(C.RESPONSE_EVIDENCE_HEADER), headers=list(C.EVIDENCE_HEADERS)),
+            "response_evidence": dict(_csv_schema(C.RESPONSE_EVIDENCE_HEADER), headers=list(C.EVIDENCE_HEADERS),
+                                      completeness=[C.RESPONSE_COMPLETE, C.RESPONSE_HEADERS_ONLY]),
+            "worker_ipc": {"result": "M4V2-WORKER-1", "readiness": "M4V2-READY-1", "start": "M4V2-START-1",
+                           "headers": "M4V2-HEADERS-1", "headers_ack_line": "M4V2-HEADERS-ACK-1",
+                           "failure_phases": ["before_headers", "after_headers"]},
             "interval_record": _csv_schema(C.INTERVAL_RECORD_HEADER),
             "inventory_projection": _csv_schema(C.PROJECTION_HEADER),
             "cluster_list": _csv_schema(C.CLUSTER_LIST_HEADER),

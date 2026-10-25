@@ -1166,21 +1166,28 @@ def _go(t, url, headers, timeout_s, max_bytes):
     return t.get(url, headers, timeout_s, max_bytes)
 
 
-def _timed_get(t, d, timeout_s):
+def _timed_get(t, d, timeout_s, expect=TransportFailure):
     import time
     t.prepare()
     t0 = time.monotonic()
-    with pytest.raises(TransportFailure) as e:
+    with pytest.raises(expect) as e:
         t.get(BARS_URL, {"X-Synthetic-Dir": str(d)}, timeout_s, MAXB)
     return e.value, time.monotonic() - t0
+
+
+def _undetermined(t, d, timeout_s):
+    """A parent deadline without complete header evidence: never a proven pre-header timeout (R2)."""
+    err, elapsed = _timed_get(t, d, timeout_s, expect=WorkerFault)
+    assert err.code == "header_evidence_undetermined" and err.partial is None
+    assert t.last_evidence.deadline_exceeded and t.last_evidence.header_frame == "none"
+    return err, elapsed
 
 
 @pytest.mark.parametrize("target,marker", [("blocking_dns", "dns_blocked"), ("slow_headers", "request_received"),
                                            ("stalled_body", "headers_sent"), ("endless_small_chunks", "chunks_sent")])
 def test_deadline_terminates_blocked_worker(tmp_path, target, marker):
     t = _sup(target)
-    err, elapsed = _timed_get(t, tmp_path, 1.5)
-    assert err.transport_class == "attempt_timeout" and err.action == C.RETRY
+    err, elapsed = _undetermined(t, tmp_path, 1.5)
     assert 1.5 <= elapsed < 1.5 + C.WORKER["term_grace_s"] + 0.5
     assert any(e["event"] == marker for e in _events(tmp_path))     # the worker really reached the blocking point
     ev = t.last_evidence
@@ -1191,16 +1198,15 @@ def test_deadline_terminates_blocked_worker(tmp_path, target, marker):
 def test_full_30_second_deadline_on_blocked_resolver(tmp_path):
     """The frozen value itself: DNS that never returns is cut off at 30 s, not later."""
     t = _sup("blocking_dns")
-    err, elapsed = _timed_get(t, tmp_path, float(C.LIMITS["attempt_timeout_s"]))
-    assert err.transport_class == "attempt_timeout"
+    err, elapsed = _undetermined(t, tmp_path, float(C.LIMITS["attempt_timeout_s"]))
     assert 30.0 <= elapsed < 31.0 and t.last_evidence.termination == "sigterm"
 
 
 def test_non_cooperative_worker_is_killed(tmp_path):
     t = _sup("ignore_sigterm")
-    err, elapsed = _timed_get(t, tmp_path, 1.0)
+    err, elapsed = _undetermined(t, tmp_path, 1.0)
     pid = _events(tmp_path)[0]["pid"]
-    assert err.transport_class == "attempt_timeout" and t.last_evidence.termination == "sigkill"
+    assert t.last_evidence.termination == "sigkill"
     assert t.last_evidence.returncode == -9 and _gone(pid, 0.5)
     assert elapsed < 1.0 + C.WORKER["term_grace_s"] + 0.5
 
@@ -1224,15 +1230,13 @@ def test_worker_termination_failure_aborts_and_blocks_further_attempts(tmp_path)
 
 def test_no_background_request_leakage(tmp_path):
     t = _sup("grandchild")
-    err, _ = _timed_get(t, tmp_path, 1.5)
+    _undetermined(t, tmp_path, 1.5)
     ev = [e for e in _events(tmp_path) if e["event"] == "grandchild"][0]
-    assert err.transport_class == "attempt_timeout"
     assert _gone(ev["pid"]) and _gone(ev["child_pid"])               # the whole process group is gone
 
 
-def test_complete_frame_from_a_lingering_worker_is_a_timeout(tmp_path):
-    err, _ = _timed_get(_sup("exit_late"), tmp_path, 1.0)
-    assert err.transport_class == "attempt_timeout"
+def test_complete_frame_from_a_lingering_worker_is_never_accepted(tmp_path):
+    _undetermined(_sup("exit_late"), tmp_path, 1.0)
 
 
 @pytest.mark.parametrize("target,code", [("oversize_ipc", "ipc_result_oversize"), ("garbage_frame", "worker_protocol_error"),
@@ -1319,7 +1323,7 @@ def test_engine_with_supervised_workers_never_overlaps(tmp_path, universe, monke
     ivs = list(universe.intervals[:2])
     d = tmp_path / "w"
     d.mkdir()
-    _write_scenario(d, {A.request_url(A.canonical_query(ivs[0], None)): ["block", "ok"]})
+    _write_scenario(d, {A.request_url(A.canonical_query(ivs[0], None)): ["headers_stall:1", "ok"]})
     t = _sup("scripted")
     lay = Layout(tmp_path / "out")
     out = A.Acquisition(ivs, t, lay, {"X-Synthetic-Dir": str(d)}, time.monotonic, time.time, time.sleep).run()
@@ -2003,10 +2007,10 @@ def test_delayed_process_launch_cannot_delay_the_deadline(tmp_path, monkeypatch)
     t0 = time.monotonic()
     t.prepare()
     assert time.monotonic() - t0 >= 0.30                         # the delay is spent before the attempt
-    with pytest.raises(TransportFailure) as e:
+    with pytest.raises(WorkerFault) as e:
         t.get(BARS_URL, {}, 0.05, MAXB)
     ev = t.last_evidence
-    assert e.value.transport_class == "attempt_timeout" and ev.deadline_exceeded
+    assert e.value.code == "header_evidence_undetermined" and ev.deadline_exceeded
     assert 0.05 <= ev.first_signal_mono - ev.go_mono < 0.15 and ev.launch_s >= 0.30
     assert ev.decided_mono - ev.go_mono < 0.15 and _gone(spy.pids[0])
 
@@ -2078,8 +2082,8 @@ def test_orphaned_worker_terminates_itself_at_its_deadline(tmp_path):
     t = _sup("blocking_dns")
     t.prepare()
     r = t._ready
-    os.write(r.proc.stdin.fileno(), W.encode_request(t.target, r.nonce, BARS_URL, {"X-Synthetic-Dir": str(tmp_path)},
-                                                     1.0, MAXB))
+    os.write(r.proc.stdin.fileno(), W.request_frame(W.encode_request(t.target, r.nonce, BARS_URL,
+                                                                     {"X-Synthetic-Dir": str(tmp_path)}, 1.0, MAXB)))
     r.proc.stdin.close()                                         # no supervision from here on
     assert r.proc.wait(5) == -_signal.SIGALRM
     assert any(e["event"] == "dns_blocked" for e in _events(tmp_path))
@@ -2104,8 +2108,8 @@ def test_wrong_start_command_ends_the_worker_without_activity(tmp_path):
     t = _sup("scripted")
     t.prepare()
     r = t._ready
-    os.write(r.proc.stdin.fileno(), W.encode_request(t.target, "f" * 32, BARS_URL, {"X-Synthetic-Dir": str(tmp_path)},
-                                                     5.0, MAXB))
+    os.write(r.proc.stdin.fileno(), W.request_frame(W.encode_request(t.target, "f" * 32, BARS_URL,
+                                                                     {"X-Synthetic-Dir": str(tmp_path)}, 5.0, MAXB)))
     r.proc.stdin.close()
     assert r.proc.wait(5) == 70 and _events(tmp_path) == []
     r.proc.stdout.close()
@@ -2126,7 +2130,8 @@ def test_timeout_cleanup_is_reported_separately_and_never_a_success(tmp_path, un
     t = _sup("ignore_sigterm")
     A.Acquisition([universe.intervals[0]], t, Layout(tmp_path), {}, time.monotonic, time.time, time.sleep).run()
     sup, row = supervision(tmp_path)[0], attempts(tmp_path)[0]
-    assert row[C.ATTEMPT_LOG_HEADER.index("retry_reason")] == "attempt_timeout"
+    assert row[C.ATTEMPT_LOG_HEADER.index("retry_reason")] == "header_evidence_undetermined"
+    assert row[C.ATTEMPT_LOG_HEADER.index("attempt_outcome")] == "aborted"             # never a success or retry
     assert sup["worker_termination"] == "sigkill" and sup["deadline_exceeded"] == "true"
     execution = int(sup["mono_end_us"]) - int(sup["mono_at_us"])
     cleanup = int(sup["mono_released_us"]) - int(sup["mono_end_us"])
@@ -2274,8 +2279,15 @@ def test_strict_ipc_accepts_the_exact_schema():
     r = W.decode_result(_frame(b'{"body_bytes":2,"headers":{"retry-after":"40"},"kind":"response","status":503,'
                                b'"too_large":false}', b"{}"), MAXB)
     assert (r.status, r.body, dict(r.headers)) == (503, b"{}", {"retry-after": "40"})
-    f = W.decode_result(_frame(b'{"kind":"failure","transport_class":"connection_reset"}'), MAXB)
+    f = W.decode_result(_frame(b'{"kind":"failure","phase":"before_headers","transport_class":"connection_reset"}'),
+                        MAXB)
     assert f.transport_class == "connection_reset"
+    for meta, accepted in ((b'{"kind":"failure","transport_class":"connection_reset"}', False),
+                           (b'{"kind":"failure","phase":"after_headers","transport_class":"attempt_timeout"}', False),
+                           (b'{"kind":"failure","phase":"before_headers","transport_class":"attempt_timeout"}', True),
+                           (b'{"kind":"failure","phase":"sometime","transport_class":"attempt_timeout"}', False)):
+        with pytest.raises(WorkerFault):                             # the phase must match the header state
+            W.decode_result(_frame(meta), MAXB, header_accepted=accepted)
 
 
 def test_duplicate_status_from_a_worker_aborts_the_acquisition(tmp_path, universe):
@@ -2502,3 +2514,486 @@ def test_timed_out_response_retry_too_early_is_not_verified(tmp_path, universe, 
     monkeypatch.setattr(A, "retry_r_s", lambda *a, **k: 0.0)
     res, _, _ = run(tmp_path, universe, clock=clk, script={(iv0.interval_id, 1, 1): late_503})
     assert res.verdict == C.NOT_VERIFIED and "required backoff" in res.failures["rate_compliance"]
+
+
+# =========================================================================================================
+# D12-C-R1. Response headers received before a body failure are preserved, persisted and enforced
+# =========================================================================================================
+from tests._m4v2_acquisition_fakes import ProcessEvidenceFake, tfail_after_headers  # noqa: E402
+
+
+def _late(cls="attempt_timeout", code=503, **h):
+    return tfail_after_headers(cls, code, **(h or {"retry_after": "40"}))
+
+
+def test_r1_503_retry_after_40_body_timeout_with_2s_retry_is_not_verified(tmp_path, universe, iv0, monkeypatch):
+    """Scenario 1 (Codex counterexample): headers 503 + Retry-After: 40, the body times out, the engine is made
+    to retry after 2 s: the verifier recomputes R = 40 from the persisted header evidence and refuses."""
+    monkeypatch.setattr(A, "retry_r_s", lambda *a, **k: 0.0)         # fault injection: the engine ignores R
+    res, fake, _ = run(tmp_path, universe, script={(iv0.interval_id, 1, 1): _late()})
+    m = [c["mono"] for c in fake.calls if c["interval"] == iv0]
+    assert 2.0 <= m[1] - (m[0] + 0.05) < 3.0
+    row = rows_of(tmp_path, iv0.interval_id)[0]
+    assert (row["retry_reason"], row["http_status"], row["response_sha256"]) == ("attempt_timeout", "503", "")
+    e = evidence(tmp_path)[0]
+    assert (e["response_completeness"], e["retry_after"], e["response_sha256"]) == ("headers_only", "40", "")
+    assert res.verdict == C.NOT_VERIFIED and "required backoff" in res.failures["rate_compliance"]
+
+
+def test_r1_same_response_with_compliant_wait_is_verified(tmp_path, universe, iv0):
+    """Scenario 2: the engine itself now takes R = 40 from the received headers."""
+    res, fake, _ = run(tmp_path, universe, script={(iv0.interval_id, 1, 1): _late()})
+    m = [c["mono"] for c in fake.calls if c["interval"] == iv0]
+    assert m[1] - (m[0] + 0.05) >= 40.0 - 1e-6 and res.verdict == C.VERIFIED
+    S.verify_snapshot(tmp_path, universe, synthetic_stage_a(universe))
+    assert [r["attempt_outcome"] for r in rows_of(tmp_path, iv0.interval_id)] == ["retryable_failure", "accepted"]
+
+
+@pytest.mark.parametrize("cls", ["truncated_body", "connection_reset"])
+def test_r1_other_failures_after_headers_keep_R(tmp_path, universe, iv0, cls):
+    res, fake, _ = run(tmp_path, universe, script={(iv0.interval_id, 1, 1): _late(cls)})
+    m = [c["mono"] for c in fake.calls if c["interval"] == iv0]
+    assert m[1] - (m[0] + 0.05) >= 40.0 - 1e-6 and res.verdict == C.VERIFIED
+    assert rows_of(tmp_path, iv0.interval_id)[0]["retry_reason"] == cls
+
+
+def test_r1_failure_before_headers_is_distinguished(tmp_path, universe, iv0):
+    """Scenario 7: no response header was received: R = 0 is correct, no evidence row exists."""
+    res, fake, _ = run(tmp_path, universe, script={(iv0.interval_id, 1, 1): tfail("connection_refused")})
+    m = [c["mono"] for c in fake.calls if c["interval"] == iv0]
+    assert 2.0 <= m[1] - (m[0] + 0.05) < 3.0 and res.verdict == C.VERIFIED
+    assert rows_of(tmp_path, iv0.interval_id)[0]["http_status"] == "" and evidence(tmp_path) == [
+        e for e in evidence(tmp_path) if e["interval_id"] != iv0.interval_id or e["attempt_index"] != "1"]
+
+
+def test_r1_429_reset_with_body_timeout_keeps_the_provider_deadline(tmp_path, universe, iv0):
+    """Scenario 8: a 429 with Remaining 0 and Reset ~600 s ahead, then the body times out."""
+    from tests._m4v2_acquisition_fakes import WALL_START
+    res, fake, _ = run(tmp_path, universe, script={(iv0.interval_id, 1, 1): _late(
+        "attempt_timeout", 429, x_ratelimit_remaining="0", x_ratelimit_reset=str(int(WALL_START) + 600))})
+    assert len(fake.calls) == 1 and res.verdict == C.NOT_VERIFIED
+    e = evidence(tmp_path)
+    assert len(e) == 1 and (e[0]["http_status"], e[0]["response_completeness"]) == ("429", "headers_only")
+    sup = supervision(tmp_path)
+    assert sup[0]["reset_set_us"] != "" and {s["dispatch"] for s in sup[1:]} == {"not_started"}
+    checks = manifest(tmp_path)["verification"]["checks"]
+    assert checks["rate_compliance"] and checks["response_evidence"] and checks["attempt_log_consistent"]
+
+
+def _headers_only_snapshot(tmp_path, universe, iv0):
+    return _verified(tmp_path, universe, script={(iv0.interval_id, 1, 1): _late()})
+
+
+def _redigest(row):
+    row["evidence_sha256"] = sha256_bytes((",".join(row[k] for k in C.RESPONSE_EVIDENCE_HEADER[:-1]) + "\n").encode())
+    return row
+
+
+def _rewrite_evidence(lay, change):
+    lines = lay.response_evidence.read_bytes().split(b"\n")
+    row = dict(zip(C.RESPONSE_EVIDENCE_HEADER, lines[1].decode().split(",")))
+    change(row)
+    lines[1] = ",".join(_redigest(row)[k] for k in C.RESPONSE_EVIDENCE_HEADER).encode()
+    lay.response_evidence.write_bytes(b"\n".join(lines))
+
+
+def test_r1_tampered_header_evidence_refused(tmp_path, universe, iv0):
+    """Scenario 9: header evidence tampered with after acquisition."""
+    lay = _headers_only_snapshot(tmp_path, universe, iv0)
+    original = lay.response_evidence.read_bytes()
+    _edit_row(lay.response_evidence, C.RESPONSE_EVIDENCE_HEADER, lambda r: r["retry_after"] == "40", retry_after="1")
+    _refused(tmp_path, universe, "response_evidence")                 # row digest
+    lay.response_evidence.write_bytes(original)
+    _rewrite_evidence(lay, lambda r: r.update(retry_after="1"))     # re-digested: R=1 would permit the 40 s wait...
+    with pytest.raises(SnapshotNotVerified) as e:
+        S.verify_snapshot(tmp_path, universe, synthetic_stage_a(universe))
+    assert e.value.code == "manifest_mismatch"                        # ...but the file digest is bound
+
+
+@pytest.mark.parametrize("change,check", [
+    (lambda r: r.update(response_completeness="complete"), "response_evidence"),          # forged completion
+    (lambda r: r.update(headers_received_mono_us=str(int(r["received_mono_us"]) + 5)), "response_evidence"),
+    (lambda r: r.update(headers_received_mono_us=""), "response_evidence"),              # anchor removed
+    (lambda r: r.update(attempt_index="2"), "response_evidence"),                         # wrong association
+    (lambda r: r.update(received_wall_us=str(int(r["received_wall_us"]) + 3_600_000_000)), "response_evidence"),
+    (lambda r: r.update(http_status="200"), "response_evidence"),
+])
+def test_r1_contradictory_or_fabricated_evidence_refused(tmp_path, universe, iv0, change, check):
+    lay = _headers_only_snapshot(tmp_path, universe, iv0)
+    _rewrite_evidence(lay, change)
+    _refused(tmp_path, universe, check)
+
+
+def test_r1_missing_header_evidence_refused(tmp_path, universe, iv0):
+    lay = _headers_only_snapshot(tmp_path, universe, iv0)
+    lines = lay.response_evidence.read_bytes().split(b"\n")
+    lay.response_evidence.write_bytes(b"\n".join(lines[:1] + lines[2:]))
+    _refused(tmp_path, universe, "response_evidence")
+
+
+def test_r1_post_header_failure_relabelled_as_pre_header_refused(tmp_path, universe, iv0):
+    lay = _headers_only_snapshot(tmp_path, universe, iv0)
+    _edit_row(lay.attempt_log, C.ATTEMPT_LOG_HEADER, lambda r: r["http_status"] == "503", http_status="")
+    _refused(tmp_path, universe, "response_evidence")
+
+
+def test_r1_timeout_relabelled_as_success_refused(tmp_path, universe, iv0):
+    lay = _headers_only_snapshot(tmp_path, universe, iv0)
+    _edit_row(lay.attempt_log, C.ATTEMPT_LOG_HEADER, lambda r: r["http_status"] == "503",
+              retry_reason="", attempt_outcome="accepted", http_status="200")
+    _refused(tmp_path, universe, "attempt_log_consistent")
+
+
+def test_r1_header_evidence_must_match_the_supervision_journal(tmp_path, universe, iv0):
+    clk = FakeClock()
+    fake = ProcessEvidenceFake(universe, clk, script={(iv0.interval_id, 1, 1): _late()})
+    res = RUN.run_acquisition(tmp_path, universe, fake, {}, synthetic_stage_a(universe), "synthetic", clk.clock, clk.wall,
+                              clk.sleep)
+    assert res.verdict == C.VERIFIED
+    sup = supervision(tmp_path)
+    assert (sup[0]["header_frame"], sup[0]["ack_write"], sup[0]["worker_mode"]) == ("accepted", "complete", "process")
+    _edit_row(Layout(tmp_path).supervision, C.SUPERVISION_HEADER, lambda r: r["interval_id"] == iv0.interval_id
+              and r["attempt_index"] == "1", header_frame="none", ack_write="")
+    _refused(tmp_path, universe, "response_evidence")
+
+
+def test_r1_requests_transport_keeps_headers_on_ordinary_body_timeout():
+    """Path 1 in process: requests delivers 503 + Retry-After: 40, then the body read times out."""
+    resp = _FakeResp(503, [b'{"mes', socket.timeout("timed out")], {"Retry-After": "40", "Set-Cookie": "SECRET"})
+    t, _ = _rt(resp)
+    with pytest.raises(TransportFailure) as e:
+        t.get("u", {}, 30.0, 100)
+    assert e.value.transport_class == "attempt_timeout"
+    assert (e.value.partial.status, dict(e.value.partial.headers)) == (503, {"retry-after": "40"}) and resp.closed
+
+
+def test_r1_requests_transport_never_reads_the_body_without_acknowledgement():
+    class Refused(BaseException):
+        pass
+
+    def on_headers(status, headers):
+        raise Refused()
+    resp = _FakeResp(503, [AssertionError("the body was read")], {"Retry-After": "40"})
+    sess = _FakeSession(resp)
+    t = T.RequestsTransport(session_factory=lambda: sess, clock=lambda: 0.0, on_headers=on_headers)
+    with pytest.raises(Refused):
+        t.get("u", {}, 30.0, 100)
+    assert resp.raw.chunks and resp.closed                         # nothing consumed
+
+
+@pytest.mark.parametrize("target,deadline", [("real_503_headers_then_stall", 1.5),
+                                             ("real_503_headers_then_body_timeout", 5.0),
+                                             ("headers_then_stall", 1.5)])
+def test_r1_supervised_worker_preserves_headers(tmp_path, target, deadline):
+    """Scenario 3 and path 2: real requests/urllib3 inside the worker (local socketpair) and a direct target;
+    the parent hard deadline (or the transport's own body timeout) ends the attempt; the evidence survives."""
+    t = _sup(target)
+    err, _ = _timed_get(t, tmp_path, deadline)
+    assert err.transport_class == "attempt_timeout" and err.partial is not None
+    assert (err.partial.status, err.partial.headers.get("retry-after")) == (503, "40")
+    assert "set-cookie" not in err.partial.headers
+    assert (t.last_evidence.header_frame, t.last_evidence.ack_write) == ("accepted", "complete")
+    assert t.last_evidence.headers_mono is not None
+    assert t._alive is None
+
+
+def test_r1_worker_crash_after_headers_keeps_evidence():
+    """Scenario 4."""
+    t = _sup("headers_then_crash")
+    with pytest.raises(WorkerFault) as e:
+        _go(t, BARS_URL, {}, 5.0, MAXB)
+    assert e.value.code == "worker_crashed" and e.value.partial.status == 503
+    assert e.value.partial.headers["retry-after"] == "40" and t.last_evidence.header_frame == "accepted"
+
+
+@pytest.mark.parametrize("target,code", [("headers_frame_duplicate_status", "worker_protocol_error"),
+                                         ("headers_frame_wrong_nonce", "worker_protocol_error"),
+                                         ("headers_frame_extra_field", "worker_protocol_error"),
+                                         ("headers_frame_truncated_then_stall", "header_evidence_undetermined"),
+                                         ("headers_then_contradicting_result", "worker_protocol_error")])
+def test_r1_malformed_or_truncated_header_evidence_fails_closed(target, code):
+    """Scenario 5 (and a result that contradicts accepted header evidence)."""
+    t = _sup(target)
+    with pytest.raises(WorkerFault) as e:
+        _go(t, BARS_URL, {}, 1.5, MAXB)
+    assert e.value.code == code and t._alive is None
+    if target != "headers_then_contradicting_result":
+        assert e.value.partial is None
+
+
+def _drive_until_headers(t, tmp_path):
+    """Start the worker by hand and read its header-evidence frame without acknowledging it."""
+    import time
+    t.prepare()
+    r = t._ready
+    os.write(r.proc.stdin.fileno(), W.request_frame(W.encode_request(
+        t.target, r.nonce, BARS_URL, {"X-Synthetic-Dir": str(tmp_path)}, 5.0, MAXB)))
+    buf, until = b"", time.monotonic() + 5
+    while W.HEADERS_MAGIC not in buf and time.monotonic() < until:
+        buf += os.read(r.proc.stdout.fileno(), 65536)
+    assert buf.startswith(W.HEADERS_MAGIC)
+    return r
+
+
+def test_r1_no_acknowledgement_no_body(tmp_path):
+    """Scenario 6: the worker is terminated / abandoned before the acknowledgement: it never reads the body."""
+    r = _drive_until_headers(_sup("headers_then_body"), tmp_path)
+    r.proc.stdin.close()                                           # no acknowledgement ever
+    assert r.proc.wait(5) == 70 and not [e for e in _events(tmp_path) if e["event"] == "body_read"]
+    r.proc.stdout.close()
+
+
+def test_r1_wrong_acknowledgement_no_body(tmp_path):
+    r = _drive_until_headers(_sup("headers_then_body"), tmp_path)
+    os.write(r.proc.stdin.fileno(), W.ack_line("e" * 32))           # wrong nonce
+    r.proc.stdin.close()
+    assert r.proc.wait(5) == 70 and not [e for e in _events(tmp_path) if e["event"] == "body_read"]
+    r.proc.stdout.close()
+
+
+def test_r1_acknowledged_headers_then_complete_body(tmp_path):
+    t = _sup("headers_then_body")
+    resp = _go(t, BARS_URL, {"X-Synthetic-Dir": str(tmp_path)}, 5.0, MAXB)
+    assert resp.status == 503 and (t.last_evidence.header_frame, t.last_evidence.ack_write) == ("accepted", "complete")
+    assert [e["event"] for e in _events(tmp_path)] == ["body_read"]
+
+
+def test_r1_supervised_parent_deadline_without_header_evidence_is_undetermined(tmp_path):
+    """Through a worker, a blocked resolver reaches the parent deadline: no header evidence, but that does not
+    PROVE a pre-header failure (R2): header_evidence_undetermined."""
+    _undetermined(_sup("blocking_dns"), tmp_path, 1.0)
+
+
+def test_r1_429_reset_headers_survive_the_hard_deadline():
+    import time
+    t = _sup("headers_429_reset_then_stall")
+    t.prepare()
+    with pytest.raises(TransportFailure) as e:
+        t.get(BARS_URL, {}, 1.0, MAXB)
+    p = e.value.partial
+    assert p.status == 429 and p.headers["x-ratelimit-remaining"] == "0"
+    assert int(p.headers["x-ratelimit-reset"]) > time.time() + 500
+
+
+def test_r1_engine_with_supervised_worker_waits_for_header_R(tmp_path, universe, monkeypatch):
+    """End to end: worker receives 503 + Retry-After: 3, the body stalls, the 2 s deadline fires; the
+    engine persists headers-only evidence (acknowledged) and waits >= 3 s before the retry."""
+    import time
+    monkeypatch.setitem(C.LIMITS, "attempt_timeout_s", 2)
+    iv = universe.intervals[0]
+    d = tmp_path / "w"
+    d.mkdir()
+    _write_scenario(d, {A.request_url(A.canonical_query(iv, None)): ["headers_stall:3", "ok"]})
+    lay = Layout(tmp_path / "out")
+    out = A.Acquisition([iv], _sup("scripted"), lay, {"X-Synthetic-Dir": str(d)}, time.monotonic, time.time,
+                        time.sleep).run()
+    assert out.results[0].status == C.COMPLETE
+    rows, sup, ev = attempts(tmp_path / "out"), supervision(tmp_path / "out"), evidence(tmp_path / "out")
+    a0 = dict(zip(C.ATTEMPT_LOG_HEADER, rows[0]))
+    assert (a0["retry_reason"], a0["http_status"], a0["response_sha256"]) == ("attempt_timeout", "503", "")
+    assert (ev[0]["response_completeness"], ev[0]["retry_after"]) == ("headers_only", "3")
+    assert (sup[0]["header_frame"], sup[0]["ack_write"]) == ("accepted", "complete")
+    assert int(ev[0]["headers_received_mono_us"]) <= int(ev[0]["received_mono_us"])
+    assert int(sup[1]["mono_at_us"]) - int(sup[0]["mono_end_us"]) >= 3_000_000
+
+
+def test_stage_a_v1_is_immutable_and_superseded():
+    v1 = C.STAGE_A_SUPERSEDES
+    assert C.STAGE_A_VERSION == 2 and C.STAGE_A_TAG != v1["tag"] and C.STAGE_A_MANIFEST != v1["manifest"]
+    assert sha256_bytes((REPO / v1["manifest"]).read_bytes()) == v1["manifest_sha256"]
+    if _tag_exists(v1["tag"]):
+        out = subprocess.run(["git", "rev-parse", f"{v1['tag']}^{{commit}}"], cwd=REPO, capture_output=True, text=True)
+        assert out.stdout.strip() == v1["commit"]
+        blob = subprocess.run(["git", "show", f"{v1['tag']}:{v1['manifest']}"], cwd=REPO, capture_output=True).stdout
+        assert sha256_bytes(blob) == v1["manifest_sha256"]
+
+
+# =========================================================================================================
+# D12-C-R2. Ambiguous header state fails closed; abort statuses take precedence; truthful ACK provenance
+# =========================================================================================================
+def test_r2_headers_received_but_not_reported_is_undetermined(tmp_path):
+    """Codex counterexample 1: requests received 503 + Retry-After: 40, the worker paused before writing ANY
+    header-evidence byte, the parent deadline fired. Not a proven pre-header failure: abort, no R = 0 retry."""
+    t = _sup("real_503_received_then_pause_before_ipc")
+    _undetermined(t, tmp_path, 1.5)
+    assert [e["status"] for e in _events(tmp_path) if e["event"] == "headers_received_not_reported"] == [503]
+    assert t._alive is None
+
+
+def test_r2_undetermined_event_aborts_the_engine(tmp_path, universe, monkeypatch):
+    import time
+    monkeypatch.setitem(C.LIMITS, "attempt_timeout_s", 2)
+    t = _sup("real_503_received_then_pause_before_ipc")
+    out = A.Acquisition(list(universe.intervals[:2]), t, Layout(tmp_path), {"X-Synthetic-Dir": str(tmp_path)},
+                        time.monotonic, time.time, time.sleep).run()
+    assert out.abort == {"code": "header_evidence_undetermined", "interval_id": universe.intervals[0].interval_id}
+    rows = [dict(zip(C.ATTEMPT_LOG_HEADER, r)) for r in attempts(tmp_path)]
+    assert [(r["retry_reason"], r["attempt_outcome"], r["http_status"]) for r in rows] == [
+        ("header_evidence_undetermined", "aborted", "")]
+    assert [r.failure_reason for r in out.results] == ["aborted", "aborted"]
+
+
+def _overrun_without_headers(clk):
+    def action(call):
+        clk.advance(31.0)                      # beyond the deadline, and no header evidence
+        return tfail("attempt_timeout")
+    return action
+
+
+def test_r2_undetermined_snapshot_is_not_verified(tmp_path, universe, iv0):
+    clk = FakeClock()
+    res, fake, _ = run(tmp_path, universe, clock=clk, script={(iv0.interval_id, 1, 1): _overrun_without_headers(clk)})
+    assert res.verdict == C.NOT_VERIFIED and len(fake.calls) == 1
+    assert manifest(tmp_path)["run"]["abort"]["code"] == "header_evidence_undetermined"
+    assert manifest(tmp_path)["verification"]["checks"]["supervision_consistent"]
+
+
+def test_r2_forged_continuation_after_undetermined_event_is_rejected(tmp_path, universe, iv0, monkeypatch):
+    """Fault injection: an engine that (wrongly) retries after an over-deadline attempt without header
+    evidence. The verifier independently rejects the continuation."""
+    clk = FakeClock()
+    monkeypatch.setattr(A.Acquisition, "_evidence_undetermined", lambda self, timed_out: False)
+    res, fake, _ = run(tmp_path, universe, clock=clk, script={(iv0.interval_id, 1, 1): _overrun_without_headers(clk)})
+    assert len(fake.calls) == 501 and res.verdict == C.NOT_VERIFIED
+    assert "header_evidence_undetermined" in res.failures["supervision_consistent"]
+
+
+def test_r2_genuine_reported_pre_header_timeout_is_retryable(tmp_path):
+    """Scenario 2: the worker's own (shorter) timeout fires before any header and is REPORTED in a failure
+    frame (phase before_headers) before the parent deadline: a validated pre-header failure, retry allowed."""
+    t = _sup("real_slow_headers_reported_timeout")
+    err, elapsed = _timed_get(t, tmp_path, 5.0)
+    assert (err.transport_class, err.action, err.partial) == ("attempt_timeout", C.RETRY, None)
+    ev = t.last_evidence
+    assert not ev.deadline_exceeded and ev.header_frame == "none" and ev.termination == "exited" and elapsed < 3.0
+
+
+def test_r2_reported_pre_header_failures_retry_in_the_engine(tmp_path, universe, iv0):
+    res, fake, _ = run(tmp_path, universe, script={(iv0.interval_id, 1, 1): tfail("connection_timeout")})
+    assert res.verdict == C.VERIFIED and [r["attempt_outcome"] for r in rows_of(tmp_path, iv0.interval_id)] == [
+        "retryable_failure", "accepted"]
+
+
+def test_r2_real_target_reports_before_the_parent_deadline():
+    assert C.WORKER["self_deadline_margin_s"] == 1.0 and C.LIMITS["attempt_timeout_s"] == 30
+    src = (REPO / "src/research/m4v2_acquisition/worker.py").read_text()
+    assert 'inner = spec["timeout_s"] - float(C.WORKER["self_deadline_margin_s"])' in src
+
+
+@pytest.mark.parametrize("code,cls", [(401, "attempt_timeout"), (403, "attempt_timeout"), (400, "truncated_body"),
+                                      (400, "connection_reset"), (404, "attempt_timeout"), (301, "attempt_timeout")])
+def test_r2_abort_status_then_body_failure_aborts(tmp_path, universe, iv0, code, cls):
+    """Scenarios 3-5: a known abort status remains an abort whatever happens to the body."""
+    res, fake, _ = run(tmp_path, universe, script={(iv0.interval_id, 1, 1): tfail_after_headers(cls, code)})
+    assert len(fake.calls) == 1 and res.verdict == C.NOT_VERIFIED                 # no retry, no next interval
+    row = rows_of(tmp_path, iv0.interval_id)[0]
+    assert (row["retry_reason"], row["attempt_outcome"], row["http_status"]) == (f"http_{code}", "aborted", str(code))
+    e = evidence(tmp_path)[0]
+    assert (e["interval_id"], e["attempt_index"], e["http_status"], e["response_completeness"]) == (
+        iv0.interval_id, "1", str(code), "headers_only")
+    assert manifest(tmp_path)["run"]["abort"] == {"code": f"http_{code}", "interval_id": iv0.interval_id}
+
+
+def test_r2_abort_status_takes_precedence_over_a_late_complete_response(tmp_path, universe, iv0):
+    clk = FakeClock()
+
+    def late_401(call):
+        clk.advance(31.0)
+        return status(401)
+    res, fake, _ = run(tmp_path, universe, clock=clk, script={(iv0.interval_id, 1, 1): late_401})
+    assert len(fake.calls) == 1 and rows_of(tmp_path, iv0.interval_id)[0]["retry_reason"] == "http_401"
+
+
+@pytest.mark.parametrize("code", [408, 429, 500, 502, 503, 504])
+def test_r2_retryable_statuses_after_headers_still_retry(tmp_path, universe, iv0, code):
+    res, fake, _ = run(tmp_path, universe, script={(iv0.interval_id, 1, 1): tfail_after_headers(
+        "attempt_timeout", code, retry_after="3")})
+    assert res.verdict == C.VERIFIED and sum(c["interval"] == iv0 for c in fake.calls) == 2
+
+
+@pytest.mark.parametrize("target,code", [("headers_401_then_stall", 401), ("headers_403_then_stall", 403)])
+def test_r2_abort_status_then_parent_deadline_aborts(tmp_path, universe, monkeypatch, target, code):
+    """Scenario 6: 401/403 headers acknowledged, then the parent hard deadline: abort, no retry."""
+    import time
+    monkeypatch.setitem(C.LIMITS, "attempt_timeout_s", 1)
+    t = _sup(target)
+    out = A.Acquisition(list(universe.intervals[:2]), t, Layout(tmp_path), {}, time.monotonic, time.time,
+                        time.sleep).run()
+    assert out.abort == {"code": f"http_{code}", "interval_id": universe.intervals[0].interval_id}
+    assert len(attempts(tmp_path)) == 1 and len(t.history) == 1
+    sup = supervision(tmp_path)[0]
+    assert (sup["header_frame"], sup["ack_write"], sup["deadline_exceeded"]) == ("accepted", "complete", "true")
+
+
+def test_r2_forged_retry_after_abort_status_is_rejected(tmp_path, universe, iv0):
+    """Scenario 7: a record relabelling an abort status as a retryable timeout is refused."""
+    lay = _headers_only_snapshot(tmp_path, universe, iv0)
+    _edit_row(lay.attempt_log, C.ATTEMPT_LOG_HEADER, lambda r: r["http_status"] == "503", http_status="401")
+    _rewrite_evidence(lay, lambda r: r.update(http_status="401"))
+    _refused(tmp_path, universe, "attempt_log_consistent")
+
+
+def _ack_write_fails(monkeypatch, mode="blocking"):
+    real_write = W.os.write
+
+    def write(fd, data):
+        if bytes(data[:len(W.ACK_MAGIC)]) == W.ACK_MAGIC:
+            if mode == "blocking":
+                raise BlockingIOError()
+            return 1                                                # a short write
+        return real_write(fd, data)
+    monkeypatch.setattr(W.os, "write", write)
+
+
+@pytest.mark.parametrize("mode", ["blocking", "short"])
+def test_r2_ack_write_failure_is_never_recorded_as_delivered(tmp_path, monkeypatch, mode):
+    """Scenarios 8-9: header frame accepted (A) but the ACK write failed (not B): abort, evidence kept, the
+    worker never processes the body, and the provenance says exactly that."""
+    _ack_write_fails(monkeypatch, mode)
+    t = _sup("headers_then_body")
+    t.prepare()
+    with pytest.raises(WorkerFault) as e:
+        t.get(BARS_URL, {"X-Synthetic-Dir": str(tmp_path)}, 5.0, MAXB)
+    monkeypatch.undo()
+    assert e.value.code == "header_ack_incomplete" and e.value.partial.status == 503
+    assert (t.last_evidence.header_frame, t.last_evidence.ack_write) == ("accepted", "incomplete")
+    assert not [x for x in _events(tmp_path) if x["event"] == "body_read"] and t._alive is None
+
+
+def test_r2_ack_write_failure_aborts_the_engine_with_truthful_provenance(tmp_path, universe, monkeypatch):
+    import time
+    _ack_write_fails(monkeypatch)
+    out = A.Acquisition(list(universe.intervals[:2]), _sup("headers_then_body"), Layout(tmp_path), {},
+                        time.monotonic, time.time, time.sleep).run()
+    monkeypatch.undo()
+    assert out.abort["code"] == "header_ack_incomplete"
+    sup, row, ev = supervision(tmp_path)[0], dict(zip(C.ATTEMPT_LOG_HEADER, attempts(tmp_path)[0])), evidence(tmp_path)
+    assert (sup["header_frame"], sup["ack_write"]) == ("accepted", "incomplete")
+    assert (row["retry_reason"], row["attempt_outcome"], row["http_status"]) == ("header_ack_incomplete", "aborted", "503")
+    assert len(ev) == 1 and ev[0]["response_completeness"] == "headers_only" and ev[0]["retry_after"] == "40"
+
+
+class _AckIncompleteFake(ProcessEvidenceFake):
+    """In-process stand-in for a supervised worker whose ACK write failed on one attempt."""
+    def get(self, url, headers, timeout_s, max_bytes):
+        from tests._m4v2_acquisition_fakes import _Evidence
+        from src.research.m4v2_acquisition.transport import PartialResponse
+        if not self.calls:
+            self.calls.append({"interval": None, "mono": self.clock.mono})
+            self.last_evidence = _Evidence(True, "incomplete")
+            raise WorkerFault("header_ack_incomplete", PartialResponse(503, {"retry-after": "40"}))
+        return super().get(url, headers, timeout_s, max_bytes)
+
+
+def test_r2_verifier_checks_ack_provenance(tmp_path, universe):
+    clk = FakeClock()
+    res = RUN.run_acquisition(tmp_path, universe, _AckIncompleteFake(universe, clk), {}, synthetic_stage_a(universe),
+                              "synthetic", clk.clock, clk.wall, clk.sleep)
+    assert res.verdict == C.NOT_VERIFIED and manifest(tmp_path)["run"]["abort"]["code"] == "header_ack_incomplete"
+    assert manifest(tmp_path)["verification"]["checks"]["supervision_consistent"]
+    lay = Layout(tmp_path)                                           # forge it into a retryable timeout
+    _edit_row(lay.attempt_log, C.ATTEMPT_LOG_HEADER, lambda r: r["retry_reason"] == "header_ack_incomplete",
+              retry_reason="attempt_timeout", attempt_outcome="retryable_failure")
+    ev = V.evaluate(lay, universe, synthetic_stage_a(universe), synthetic_stage_a(universe), manifest(tmp_path)["run"],
+                    "synthetic", True)
+    assert "incomplete ACK write was not aborted" in ev.failures["supervision_consistent"]

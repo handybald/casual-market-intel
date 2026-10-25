@@ -67,6 +67,16 @@ _PERMANENT_EAI = tuple(getattr(socket, n) for n in ("EAI_NONAME", "EAI_FAIL", "E
 
 
 @dataclass(frozen=True)
+class PartialResponse:
+    """A response whose status line and headers were received but whose body did not complete (timeout,
+    truncation, reset, worker termination). Never a success: it only carries the header evidence (P4.4 R and
+    provider reset) to the engine. `received_mono` is the supervisor's monotonic receipt time, if known."""
+    status: int
+    headers: Mapping[str, str] = field(default_factory=dict)   # lower-case names, RESPONSE_HEADERS only
+    received_mono: Optional[float] = None
+
+
+@dataclass(frozen=True)
 class HttpResponse:
     status: int
     body: bytes                                  # empty when too_large
@@ -142,10 +152,15 @@ class RequestsTransport:
     worker targets whose resolver and sockets are local stubs."""
 
     def __init__(self, session_factory: Optional[Callable[[], object]] = None,
-                 clock: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], float] = time.monotonic,
+                 on_headers: Optional[Callable[[int, Mapping[str, str]], None]] = None):
+        """`on_headers(status, headers)` is called after the status line and headers are received and BEFORE any
+        body byte is read (the worker uses it to hand the header evidence to the parent and wait for its
+        acknowledgement). Anything it raises propagates; the body is then never read."""
         import requests
         import urllib3
         self._urllib3 = urllib3
+        self._on_headers = on_headers
         session = session_factory() if session_factory is not None else requests.Session()
         session.trust_env = False                      # no proxies, .netrc or env CA bundles
         self._session = session
@@ -165,6 +180,17 @@ class RequestsTransport:
             raise classify_transport_exception(exc) from None
         try:
             names = {k.lower(): v for k, v in resp.headers.items() if k.lower() in RESPONSE_HEADERS}
+            partial = PartialResponse(int(resp.status_code), dict(names))
+        except Exception as exc:  # noqa: BLE001
+            resp.close()
+            raise classify_transport_exception(exc) from None
+        if self._on_headers is not None:
+            try:
+                self._on_headers(partial.status, dict(partial.headers))   # before the body; may refuse
+            except BaseException:
+                resp.close()
+                raise
+        try:
             chunks, size = [], 0
             for chunk in self._stream(resp, deadline):
                 size += len(chunk)
@@ -178,10 +204,10 @@ class RequestsTransport:
             if self._clock() > deadline:
                 raise failure("attempt_timeout")
             return HttpResponse(resp.status_code, body, names)
-        except TransportFailure:
-            raise
+        except TransportFailure as tf:
+            raise tf.with_partial(partial) from None          # the received headers are never discarded
         except Exception as exc:  # noqa: BLE001
-            raise classify_transport_exception(exc) from None
+            raise classify_transport_exception(exc).with_partial(partial) from None
         finally:
             try:
                 resp.close()

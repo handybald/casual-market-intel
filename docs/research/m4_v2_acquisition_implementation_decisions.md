@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **STAGE A FROZEN** (M4-v2-D12-C) by the annotated tag `m4-v2-acquisition-stage-a-v1`. Its identities are in `metadata/research/m4v2_acquisition_v1/stage_a_manifest.json`. Real acquisition is NOT authorized. |
+| Status | **STAGE A v1 FROZEN AND SUPERSEDED.** v1 (commit `d8a3163…`, tag `m4-v2-acquisition-stage-a-v1`, `stage_a_manifest.json`) is immutable. Its header-evidence defect is corrected in M4-v2-D12-C-R1 (§O). **STAGE A v2 NOT YET FROZEN:** it will be tagged `m4-v2-acquisition-stage-a-v2` with `stage_a_manifest_v2.json` after separate approval. Real acquisition is NOT authorized. |
 | Governing contract | `docs/research/m4_v2_methodology_protocol.md`, Appendix P4 (frozen by tag `m4-v2-methodology-protocol` → `39be98fbf3653a6537b386ca95c4f0b8250f8682`) |
 | Package | `src/research/m4v2_acquisition/` (CLI `scripts/run_m4v2_acquisition.py`) |
 | Supported runtime | CPython 3.12 linked against OpenSSL (prepared: Python 3.12.15, OpenSSL 3.5.9; §F). The Python 3.9.6 / LibreSSL 2.8.3 interpreter is refused for real execution. |
@@ -654,14 +654,14 @@ and in the Stage-A manifest, and is covered by the code fingerprint.
 | Worker preparation | Pre-launched inert worker; readiness ≤ 10 s on a one-shot pipe: exact `M4V2-READY-1 <nonce>\n` then EOF | §E.1, `contract.WORKER` |
 | Termination | SIGTERM to the process group, SIGKILL after 0.5 s, exit and empty group confirmed within 5 s, else abort; per-worker `alarm(ceil(timeout)+1)` | §E, §E.1 |
 | Process isolation | One process per attempt, own session and group, `python -I`, environment `PATH=/usr/bin:/bin`, stderr discarded, no shared descriptor except stdin/stdout and the readiness pipe | `worker` |
-| IPC schemas | Start command: exact keys `target, nonce, url, headers, timeout_s, max_bytes`. Result frame: magic + 10-digit length + strict JSON meta (`kind, status, headers, too_large, body_bytes` or `kind, transport_class`) + body. Strict JSON throughout. | §L |
+| IPC schemas | Start command: length-framed (v2), exact keys `target, nonce, url, headers, timeout_s, max_bytes`. Header evidence (v2): framed `kind, nonce, status, headers`, acknowledged by an exact nonce line before any body byte. Result frame: magic + 10-digit length + strict JSON meta (`kind, status, headers, too_large, body_bytes` or `kind, transport_class`) + body. Strict JSON throughout. | §L, §O |
 | JSON numeric parsing (responses) | o, h, l, c, vw: JSON number, correctly rounded binary64, finite, integers exactly representable; v, n: JSON integer literal in int64; NaN/Infinity invalid JSON; duplicate keys a schema violation | §A item 3, `parse` |
 | Parquet writer | pyarrow 21.0.0; format 2.6; data page 1.0; no compression, dictionary, statistics, page index or checksums; one row group; no Arrow schema or pandas metadata | §A item 1 |
 | Outputs | Raw: bodies, `attempt_log.csv`, `attempt_supervision.csv`, `response_evidence.csv`, `interval_record.csv`. Interim: `{QQQ,SPY}.parquet`, `inventory_projection.csv`, `snapshot_manifest.json`, `fingerprint_binding.json` (VERIFIED only). Descriptor: `metadata/datasets/alpaca-sip-m4v2-acq-v1.json` (VERIFIED only). All write-once. | §A item 6, `store` |
 | Canonical serialization | §A item 8; listed in the Stage-A manifest under `serialization` | `serialize` |
 | Clocks and tolerances | Monotonic: pacing, deadlines, durations. Wall: `request_started_utc`, run bounds, reset conversion. Verifier tolerances: 2 µs monotonic; ±1 ms for `elapsed_ms`; 5 s wall versus monotonic | §A item 10, §G |
-| Header evidence | `retry-after`, `x-ratelimit-limit`, `x-ratelimit-remaining`, `x-ratelimit-reset`; each `""`, a canonical integer or `invalid` | §K |
-| Supervision journal | `contract.SUPERVISION_HEADER` (16 columns) | §G |
+| Header evidence | `retry-after`, `x-ratelimit-limit`, `x-ratelimit-remaining`, `x-ratelimit-reset`; each `""`, a canonical integer or `invalid`; v2 adds `response_completeness` and `headers_received_mono_us` | §K, §O |
+| Supervision journal | `contract.SUPERVISION_HEADER` (18 columns in v2: `header_frame` and `ack_write` added, §O, §P) | §G, §O, §P |
 | Inventory projection | `interval_id, cluster_id, symbol, timestamp_utc, page_index, raw_page_sha256` | §H |
 | Authorization gate | §I. In addition, the record must carry the exact milestone-2 documentation evidence and `stage_a_manifest_sha256`. The gate regenerates the Stage-A manifest and requires byte equality with the committed file and with the file at `m4-v2-acquisition-stage-a-v1` (an ancestor of HEAD). | `authorization.check_stage_a` |
 | Snapshot verification | 500/500 COMPLETE plus the 16 checks of `verify.CHECKS` | §G |
@@ -777,3 +777,206 @@ is null.
 
 **It is not circular.** It is not an input of any identity it lists, and no
 listed file contains its digest.
+
+## O. Response headers preserved across body failures (M4-v2-D12-C-R1)
+
+**Defect in Stage A v1.** A real transport receives the status line and
+headers before the body. When the body then failed, the received evidence
+was discarded:
+
+- `RequestsTransport` raised a bare `attempt_timeout`, `truncated_body` or
+  classified error;
+- the supervised worker reported only the failure, and the parent's hard
+  deadline knew nothing about headers.
+
+The engine therefore used R = 0, and the verifier saw a pre-header failure.
+Reproduced for a 503 with `Retry-After: 40` and a stalled body, on both
+paths: the transport's own body timeout and the parent's hard deadline. The
+engine retried after 2.00 s and the synthetic snapshot was VERIFIED.
+
+**Transport.** `transport.PartialResponse(status, headers, received_mono)`.
+
+- Any failure after the headers (`attempt_timeout`, `truncated_body`,
+  `connection_reset`, a classified error) now carries it as
+  `TransportFailure.partial`.
+- `RequestsTransport(on_headers=…)` calls the hook after the headers and
+  before any body byte. Whatever the hook raises propagates, and the body is
+  then never read.
+
+**Worker protocol** (§L extended):
+
+1. *Start command.* Length-framed: `M4V2-START-1\n` + 10 digits + LF + strict
+   JSON. stdin therefore stays open for the acknowledgement.
+2. *Header evidence* (worker → parent, at most once, before the body).
+   `M4V2-HEADERS-1\n` + 10 digits + LF + strict JSON with exactly `kind`
+   (`"headers"`), `nonce` (the launch nonce), `status` (int 100–599) and
+   `headers` (allow-listed lower-case names, string values ≤ 1 KiB). The
+   real target sends it through the `RequestsTransport` hook.
+3. *Acknowledgement* (parent → worker). The parent validates the complete
+   frame strictly, stores the evidence and only then queues the exact line
+   `M4V2-HEADERS-ACK-1 <nonce>\n`.
+   - The worker reads exactly that line before the body.
+   - EOF, a wrong acknowledgement or a second header frame raise
+     `_HeadersNotAcknowledged`, a BaseException no client code can swallow.
+     The worker then exits (70) without reading the body.
+4. *Result.* As before.
+   - A result that contradicts accepted evidence (status or headers) is
+     `worker_protocol_error`.
+   - A malformed or wrong-nonce header frame is `worker_protocol_error`.
+   - Header bytes still in flight at the deadline (incomplete frame) are
+     `header_evidence_incomplete`, an abort. The evidence is insufficient,
+     so the run fails closed and never assumes R = 0.
+
+Accepted evidence survives a hard-deadline termination
+(`attempt_timeout` + partial), a worker crash (`worker_crashed` + partial),
+oversized IPC and later protocol faults. No thread is added, and the 30 s
+deadline is unchanged.
+
+**Engine.** A failure that carries headers is logged with its
+`http_status`, no body digest and an evidence row. It remains a failure:
+`retryable_failure` (or an abort for an abort class), never an accepted
+page. R comes from those headers, and the provider reset deadline is set
+from them. A local fault after the headers logs its evidence too. The 60 s
+maximum wait, retry and page limits and the 1,500 budget are unchanged.
+
+**Provenance schema (Stage A v2).**
+
+- `response_evidence.csv` gains `response_completeness` and
+  `headers_received_mono_us`:
+  - `response_completeness` is `complete` exactly when a body digest exists,
+    otherwise `headers_only` (no body digest is fabricated);
+  - `headers_received_mono_us` is the parent's acceptance time of the header
+    frame, mapped to the engine clock; it equals the outcome time for
+    in-process transports.
+- `attempt_supervision.csv` gains header-frame provenance, refined in R2
+  (§P) into `header_frame` and `ack_write`.
+- R and reset waits stay anchored at the attempt's outcome time
+  (`received_mono_us`, `received_wall_us`). For a reset deadline this is
+  anchor-independent; for `Retry-After` it is more conservative than the
+  header time.
+
+**The four cases.**
+
+| Case | `http_status` | Body digest | Evidence row | `headers_ack` (supervised) |
+|---|---|---|---|---|
+| Complete response | set | set | `complete` | true (real target) |
+| Headers, then the body failed | set | empty | `headers_only` | true |
+| Failure before any header | empty | empty | none | false |
+| Termination with incomplete header evidence | none (abort `header_evidence_incomplete`) | | | |
+
+**Verifier.**
+
+- `attempt_log_consistent` allows a status without a body only for
+  transport-class failures and aborts.
+- `response_evidence` requires:
+  - completeness consistent with the stored body;
+  - a `headers_only` row never on an accepted attempt;
+  - `mono_at_us ≤ headers_received_mono_us ≤ received_mono_us`;
+  - for supervised workers, `headers_ack = true` for every `headers_only`
+    row and, in real mode, for every row;
+  - an evidence row for every acknowledged header frame.
+- `rate_compliance` recomputes R and the reset deadline from every evidence
+  row, `headers_only` included.
+
+So a 503 / `Retry-After: 40` followed by a 2 s retry is NOT VERIFIED, and
+forged completion, relabelled pre-header failures, re-associated rows and
+fabricated anchors are refused.
+
+**Stage-A versioning.**
+
+- v1 stays immutable. `contract.STAGE_A_SUPERSEDES` records its tag,
+  commit, manifest path and digest.
+- The contract now targets `STAGE_A_VERSION = 2`, tag
+  `m4-v2-acquisition-stage-a-v2` and
+  `metadata/research/m4v2_acquisition_v1/stage_a_manifest_v2.json`.
+- An authorization can bind only v2, which does not exist until its
+  approved freeze.
+- The v2 manifest adds `stage_a_version`, `supersedes`, the
+  response-completeness values and the worker IPC magics.
+
+## P. Ambiguous header state, abort-status precedence and ACK provenance (M4-v2-D12-C-R2)
+
+Three defects found in R1, all reproduced before correction:
+
+1. A parent deadline with no header bytes became a retryable `attempt_timeout`
+   (R = 0), although the worker may already have received headers.
+2. A 401 followed by a body timeout was retried, and the snapshot was VERIFIED.
+3. `headers_ack = true` was recorded although the ACK write had failed.
+
+### P.1 A parent deadline is not proof of a pre-header failure
+
+- **Explicit phase.** A worker's failure frame states its phase,
+  `before_headers` or `after_headers`, taken from whether its header
+  reporter ran. The parent requires the phase to agree with whether it
+  accepted header evidence; otherwise `worker_protocol_error`. Only such a
+  validated `before_headers` report, or a pre-header failure reported by an
+  in-process transport within the deadline, counts as a proven pre-header
+  failure. It keeps the existing retry (R = 0).
+- **Parent deadline without complete header evidence.** This covers no header
+  bytes, an incomplete frame, a complete result frame from a worker that did
+  not exit, a worker that received headers but had not reported them yet, and
+  a blocked resolver. The outcome is `header_evidence_undetermined`, an
+  **abort**. The engine applies the same rule to any attempt that exceeded
+  30 s without header evidence (`Acquisition._evidence_undetermined`).
+- **Real target margin.** The real target runs its own client timeout at
+  30 s − `WORKER.self_deadline_margin_s` (1 s). An ordinary pre-header
+  timeout (slow connect, TLS or headers) is therefore reported by the worker
+  before the unchanged 30 s parent deadline and remains retryable. Only a
+  failure the worker cannot report in time (for example a resolver that
+  blocks beyond 29 s) aborts.
+- **Verifier.** A started row beyond the deadline (`deadline_exceeded`)
+  without `http_status` must be aborted with reason
+  `header_evidence_undetermined`, so a forged continuation is refused.
+  `deadline_exceeded` must agree with the monotonic duration, as before.
+
+### P.2 Abort statuses take precedence
+
+`contract.http_status_action(status)` gives `accept` for 200, RETRY for
+408/429/500/502/503/504 and ABORT for every other status (400, 401, 403,
+3xx, 404, …).
+
+- **Engine.**
+  - A response with an abort status is aborted before any timing rule,
+    even if it took longer than 30 s.
+  - A failure after headers that carry an abort status (body timeout,
+    truncation, reset or the parent deadline) is aborted with reason
+    `http_<status>`. Its headers-only evidence is still persisted.
+  - No retry is scheduled and no later interval is collected.
+- **Verifier.** Any attempt-log row whose `http_status` is an abort status
+  must be `aborted`. Relabelling it as retryable fails
+  `attempt_log_consistent`.
+- **Retryable statuses are unchanged.**
+
+### P.3 ACK provenance
+
+| Fact | Established by | Recorded as |
+|---|---|---|
+| A. A complete, valid header-evidence frame was accepted by the parent | The parent's strict decoding | `header_frame = accepted` (else `none`) |
+| B. The ACK bytes were fully written | The return value of the single `os.write` | `ack_write = complete` or `incomplete` (empty if not A) |
+| C. The worker received the ACK | Not independently established | **Not claimed** |
+
+- **One write.** The start command is fully written before the worker can
+  send headers, so the ACK is the only pending output and is written with
+  one non-blocking `os.write`.
+- **Failed write.** A `BlockingIOError`, broken pipe, other `OSError` or
+  short write is `header_ack_incomplete`, an abort. The accepted header
+  evidence is preserved (`WorkerFault.partial`, a `headers_only` evidence
+  row), and the worker, which reads exactly the ACK line before the body,
+  never processes the body.
+- **Verifier.**
+  - `header_frame` and `ack_write` must be well formed.
+  - `ack_write = incomplete` requires an abort with reason
+    `header_ack_incomplete`.
+  - Every accepted frame must have an evidence row.
+  - A supervised `headers_only` row, and every evidence row in real mode,
+    requires `header_frame = accepted`.
+
+### P.4 Schema (proposed Stage A v2)
+
+- `SUPERVISION_HEADER` replaces R1's `headers_ack` with `header_frame` and
+  `ack_write`.
+- The failure frame gains `phase`.
+- `WORKER` gains `self_deadline_margin_s`.
+- New abort reasons: `header_evidence_undetermined` and
+  `header_ack_incomplete`.
+- The Stage-A v2 manifest records the failure phases and the ACK line magic.

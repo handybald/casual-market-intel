@@ -162,9 +162,32 @@ def tfail(cls: str) -> TransportFailure:
 class _Evidence:
     mode, termination, returncode = C.WORKER_MODE_PROCESS, "exited", 0
     launch_s, cleanup_s, deadline_exceeded = 0.0, 0.0, False
+    headers_mono, go_mono = None, None
+
+    def __init__(self, accepted: bool, ack_write: str = "complete"):
+        self.header_frame = "accepted" if accepted else "none"
+        self.ack_write = ack_write if accepted else None
 
 
 class ProcessEvidenceFake(FakeAlpaca):
-    """FakeAlpaca reporting the evidence of a cleanly exited supervised worker. Used ONLY to build offline
-    'real'-mode snapshot fixtures for the inventory-boundary tests; their trust root is the bound record."""
-    last_evidence = _Evidence()
+    """FakeAlpaca reporting the evidence of a cleanly exited supervised worker (headers acknowledged whenever a
+    response, or a headers-only failure, was received). Used ONLY to build offline 'real'-mode snapshot
+    fixtures for the inventory-boundary tests; their trust root is the bound record."""
+    last_evidence = None
+
+    def get(self, url, headers, timeout_s, max_bytes):
+        self.last_evidence = _Evidence(False)
+        try:
+            resp = super().get(url, headers, timeout_s, max_bytes)
+        except TransportFailure as e:
+            self.last_evidence = _Evidence(e.partial is not None)
+            raise
+        self.last_evidence = _Evidence(True)
+        return resp
+
+
+def tfail_after_headers(cls: str, code: int, **headers) -> TransportFailure:
+    """A transport failure AFTER the status line and headers were received (body incomplete)."""
+    from src.research.m4v2_acquisition.transport import PartialResponse
+    return TransportFailure(cls, C.TRANSPORT_CLASSES[cls],
+                            PartialResponse(code, {k.replace("_", "-"): v for k, v in headers.items()}))

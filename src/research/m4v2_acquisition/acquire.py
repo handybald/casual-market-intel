@@ -59,9 +59,13 @@ def request_url(query: str) -> str:
     return f"{C.BASE_URL}{C.BARS_PATH}?{query}"
 
 
-def evidence_row(interval_id, page, attempt, status, response_sha, received_mono_us, received_wall_us, headers):
-    """A response_evidence.csv row; `evidence_sha256` = SHA-256 of the CSV line of the preceding fields."""
-    fields = (interval_id, page, attempt, status, response_sha, received_mono_us, received_wall_us) + tuple(headers)
+def evidence_row(interval_id, page, attempt, status, response_sha, headers_received_mono_us, received_mono_us,
+                 received_wall_us, headers):
+    """A response_evidence.csv row; `evidence_sha256` = SHA-256 of the CSV line of the preceding fields.
+    The completeness is "complete" exactly when a body digest exists; no body digest is ever fabricated."""
+    completeness = C.RESPONSE_COMPLETE if response_sha else C.RESPONSE_HEADERS_ONLY
+    fields = (interval_id, page, attempt, status, completeness, response_sha, headers_received_mono_us, received_mono_us,
+              received_wall_us) + tuple(headers)
     return fields + (sha256_bytes(csv_line(fields)),)
 
 
@@ -156,7 +160,7 @@ class Acquisition:
 
     def _sup_skip(self, skip_reason, required_s, at, reset_nb):
         return (C.DISPATCH_NOT_STARTED, skip_reason, int(math.ceil(required_s * 1000)), self._us(at), None, None,
-                self._us(reset_nb), None, None, None, None, None, None)
+                self._us(reset_nb), None, None, None, None, None, None, None, None)
 
     def _worker_evidence(self):
         if not hasattr(self.transport, "last_evidence"):            # an in-process (synthetic) transport
@@ -172,8 +176,13 @@ class Acquisition:
         else:
             mode, term, rc = ev.mode, ev.termination, ev.returncode
             launch = int(round(getattr(ev, "launch_s", 0.0) * 1000))
+        if mode == C.WORKER_MODE_IN_PROCESS:
+            frame, ack = None, None
+        else:
+            frame = getattr(ev, "header_frame", "none") if ev is not None else "none"
+            ack = getattr(ev, "ack_write", None) if frame == "accepted" else None
         return (C.DISPATCH_STARTED, None, None, self._us(start), self._us(end), self._us(released), self._us(reset_nb),
-                self._us(reset_set), bool(timed_out), mode, term, rc, launch)
+                self._us(reset_set), bool(timed_out), mode, term, rc, launch, frame, ack)
 
     def _times(self, start):
         """(end, wall_end, released): the HTTP outcome time (response receipt or deadline) in the engine's
@@ -183,6 +192,20 @@ class Acquisition:
         cleanup = float(getattr(ev, "cleanup_s", 0.0) or 0.0) if ev is not None else 0.0
         end = max(start, released - cleanup)
         return end, wall_released - (released - end), released
+
+    def _evidence_undetermined(self, timed_out: bool) -> bool:
+        """An attempt that ended beyond the 30 s deadline without COMPLETE header evidence: whether headers had
+        been received is not established, so no retry wait can be derived safely (abort)."""
+        return bool(timed_out)
+
+    def _headers_time(self, start, end):
+        """Monotonic receipt time of the response headers in the engine's clock: from the supervised worker's
+        accepted header evidence when available, else the outcome time (in-process transports)."""
+        ev, _ = self._worker_evidence()
+        h, go = getattr(ev, "headers_mono", None), getattr(ev, "go_mono", None)
+        if h is None or go is None:
+            return end
+        return min(end, max(start, start + (h - go)))
 
     def _store_body(self, iv, page, attempt, body: bytes) -> str:
         rel = self.layout.raw_body_rel(iv.symbol, iv.cluster_key, page, attempt)
@@ -245,6 +268,7 @@ class Acquisition:
                 resp: Optional[HttpResponse] = None
                 tf: Optional[TransportFailure] = None
                 fault: Optional[str] = None
+                fault_partial = None
                 try:
                     resp = self.transport.get(request_url(query), self._headers, float(L["attempt_timeout_s"]),
                                               L["max_response_bytes"])
@@ -252,9 +276,10 @@ class Acquisition:
                         tf = failure("transport_unclassified")
                         resp = None
                 except TransportFailure as e:
-                    tf = e if e.transport_class in C.TRANSPORT_CLASSES else failure("transport_unclassified")
+                    tf = e if e.transport_class in C.TRANSPORT_CLASSES else \
+                        failure("transport_unclassified").with_partial(e.partial)
                 except WorkerFault as e:
-                    fault = e.code
+                    fault, fault_partial = e.code, e.partial
                 except Exception:  # noqa: BLE001 -- unrecognized failures fail closed (abort)
                     tf = failure("transport_unclassified")
                 except BaseException:                    # interruption: record the started attempt, then stop
@@ -272,27 +297,46 @@ class Acquisition:
                 def sup(reset_set=None):
                     return self._sup_started(start, end, released, reset_nb, reset_set, timed_out)
 
-                def evid():
-                    return (self._us(end), int(round(wall_end * 1_000_000)), header_evidence(resp.headers))
+                def evid(hdrs):
+                    return (self._us(self._headers_time(start, end)), self._us(end), int(round(wall_end * 1_000_000)),
+                            header_evidence(hdrs))
 
                 if fault is not None:
-                    self._log(iv, page, attempt, query, started_wall, elapsed_ms, None, None, None, None, None,
-                              fault, C.ATTEMPT_ABORTED, sup())
+                    if fault_partial is None:
+                        self._log(iv, page, attempt, query, started_wall, elapsed_ms, None, None, None, None, None,
+                                  fault, C.ATTEMPT_ABORTED, sup())
+                    else:                                   # headers were received before the local fault
+                        rs = self.limiter.note_response(fault_partial.status, fault_partial.headers, wall_end, now=end)
+                        self._log(iv, page, attempt, query, started_wall, elapsed_ms, fault_partial.status, None, None,
+                                  None, None, fault, C.ATTEMPT_ABORTED, sup(rs), evid(fault_partial.headers))
                     raise _Abort(fault)
                 if resp is None:
-                    if tf.action == C.ABORT:
+                    part = tf.partial                       # status line and headers received before the failure
+                    reason = "attempt_timeout" if timed_out and tf.action != C.ABORT else tf.transport_class
+                    outcome = C.ATTEMPT_ABORTED if tf.action == C.ABORT else C.ATTEMPT_RETRYABLE
+                    if part is not None and C.http_status_action(part.status) == C.ABORT:
+                        reason, outcome = f"http_{part.status}", C.ATTEMPT_ABORTED   # the status decides first
+                    if part is None and self._evidence_undetermined(timed_out):
+                        # beyond the deadline without header evidence: not a proven pre-header failure
+                        reason, outcome = "header_evidence_undetermined", C.ATTEMPT_ABORTED
+                    if part is None:                        # explicitly reported failure before any header
                         self._log(iv, page, attempt, query, started_wall, elapsed_ms, None, None, None, None, None,
-                                  tf.transport_class, C.ATTEMPT_ABORTED, sup())
-                        raise _Abort(tf.transport_class)
-                    reason = "attempt_timeout" if timed_out else tf.transport_class
-                    self._log(iv, page, attempt, query, started_wall, elapsed_ms, None, None, None, None, None,
-                              reason, C.ATTEMPT_RETRYABLE, sup())
-                    last_reason, fail_r, last_end = reason, 0.0, end
+                                  reason, outcome, sup())
+                        r_part = 0.0
+                    else:                                   # never a success: headers only, no body digest
+                        rs = self.limiter.note_response(part.status, part.headers, wall_end, now=end)
+                        self._log(iv, page, attempt, query, started_wall, elapsed_ms, part.status, None, None, None,
+                                  None, reason, outcome, sup(rs), evid(part.headers))
+                        r_part = retry_r_s(part.status, part.headers, wall_end)   # P4.4 R from those headers
+                    if outcome == C.ATTEMPT_ABORTED:
+                        raise _Abort(reason)
+                    last_reason, fail_r, last_end = reason, r_part, end
                     continue
                 if resp.too_large or len(resp.body) > L["max_response_bytes"]:
                     # reading stopped at the cap; the (partial) body is not stored
+                    rs = self.limiter.note_response(resp.status, resp.headers, wall_end, now=end)
                     self._log(iv, page, attempt, query, started_wall, elapsed_ms, resp.status, None, None, None, None,
-                              "response_too_large", C.ATTEMPT_ABORTED, sup(), evid())
+                              "response_too_large", C.ATTEMPT_ABORTED, sup(rs), evid(resp.headers))
                     raise _Abort("response_too_large")
                 body_sha = self._store_body(iv, page, attempt, resp.body)
                 nbytes = len(resp.body)
@@ -301,12 +345,15 @@ class Acquisition:
 
                 def log(reason, outcome, token_present=None, token_sha=None):
                     self._log(iv, page, attempt, query, started_wall, elapsed_ms, resp.status, nbytes, body_sha,
-                              token_present, token_sha, reason, outcome, sup(reset_set), evid())
+                              token_present, token_sha, reason, outcome, sup(reset_set), evid(resp.headers))
 
                 enc = resp.headers.get("content-encoding")
                 if enc is not None and enc.strip().lower() not in ("", "identity"):
                     log("unexpected_content_encoding", C.ATTEMPT_ABORTED)
                     raise _Abort("unexpected_content_encoding")
+                if C.http_status_action(resp.status) == C.ABORT:   # before any timing rule: never retried
+                    log(f"http_{resp.status}", C.ATTEMPT_ABORTED)
+                    raise _Abort(f"http_{resp.status}")
                 if timed_out:
                     log("attempt_timeout", C.ATTEMPT_RETRYABLE)
                     last_reason, fail_r, last_end = "attempt_timeout", resp_r, end    # P4.4: R from the response

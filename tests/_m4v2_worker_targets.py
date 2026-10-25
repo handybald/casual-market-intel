@@ -189,6 +189,10 @@ def scripted(spec):
     action = plan[n] if n < len(plan) else "ok"
     if action == "block":
         time.sleep(NEVER)
+    if action.startswith("headers_stall:"):                 # 503 + Retry-After: <s>, then the body never comes
+        spec["_on_headers"](503, {"retry-after": action.split(":", 1)[1]})
+        _log(spec, "headers_acknowledged", n=n + 1)
+        time.sleep(NEVER)
     if action == "503":
         _log(spec, "end", n=n + 1)
         return HttpResponse(503, b'{"message":"synthetic"}', {})
@@ -278,3 +282,122 @@ def _raw_frame(meta: bytes, body: bytes = b"") -> None:
 
 def duplicate_status_frame(spec):
     _raw_frame(b'{"body_bytes":0,"headers":{},"kind":"response","status":503,"status":200,"too_large":false}')
+
+
+# --- headers received, then the body stalls (D12-C-R1) ---------------------------------------------------------------
+def _stalling_server(status_line: bytes, header_lines: bytes):
+    def server(peer):
+        _read_request(peer)
+        peer.sendall(status_line + b"\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n" + header_lines
+                     + b"\r\n{")
+        time.sleep(NEVER)
+    return server
+
+
+def real_503_headers_then_stall(spec):
+    """The real requests/urllib3 path: 503 + Retry-After: 40 arrive, the body never completes; the parent's
+    hard deadline ends the attempt."""
+    _guard()
+    _local_peer(_stalling_server(b"HTTP/1.1 503 Service Unavailable", b"Retry-After: 40\r\n"))
+    return RequestsTransport(on_headers=spec.get("_on_headers")).get(
+        "http://stall.invalid/v2/stocks/bars?x=1", {}, NEVER, spec["max_bytes"])
+
+
+def real_503_headers_then_body_timeout(spec):
+    """As above, but the transport's own (ordinary) body timeout fires first (1 s), inside the worker."""
+    _guard()
+    _local_peer(_stalling_server(b"HTTP/1.1 503 Service Unavailable", b"Retry-After: 40\r\n"))
+    return RequestsTransport(on_headers=spec.get("_on_headers")).get(
+        "http://stall.invalid/v2/stocks/bars?x=1", {}, 1.0, spec["max_bytes"])
+
+
+
+# --- header evidence handed to the parent before the body (D12-C-R1) -------------------------------------------------
+def headers_then_stall(spec):
+    spec["_on_headers"](503, {"retry-after": "40", "set-cookie": "SECRET-COOKIE"})
+    _log(spec, "headers_acknowledged")
+    time.sleep(NEVER)
+
+
+def headers_429_reset_then_stall(spec):
+    spec["_on_headers"](429, {"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(int(time.time()) + 600)})
+    time.sleep(NEVER)
+
+
+def headers_then_crash(spec):
+    spec["_on_headers"](503, {"retry-after": "40"})
+    os._exit(3)
+
+
+def headers_then_body(spec):
+    spec["_on_headers"](503, {"retry-after": "40"})
+    _log(spec, "body_read")
+    return HttpResponse(503, b'{"message":"synthetic"}', {"retry-after": "40"})
+
+
+def headers_then_contradicting_result(spec):
+    spec["_on_headers"](503, {"retry-after": "40"})
+    return HttpResponse(200, b'{"bars":{},"next_page_token":null}', {})
+
+
+def _raw_headers_frame(meta: bytes) -> None:
+    from src.research.m4v2_acquisition.worker import HEADERS_MAGIC
+    os.write(1, HEADERS_MAGIC + b"%010d\n" % len(meta) + meta)
+
+
+def headers_frame_duplicate_status(spec):
+    _raw_headers_frame(b'{"headers":{},"kind":"headers","nonce":"' + spec["nonce"].encode() + b'","status":503,"status":200}')
+    time.sleep(NEVER)
+
+
+def headers_frame_wrong_nonce(spec):
+    _raw_headers_frame(b'{"headers":{},"kind":"headers","nonce":"' + b"0" * 32 + b'","status":503}')
+    time.sleep(NEVER)
+
+
+def headers_frame_extra_field(spec):
+    _raw_headers_frame(b'{"body":"x","headers":{},"kind":"headers","nonce":"' + spec["nonce"].encode() + b'","status":503}')
+    time.sleep(NEVER)
+
+
+def headers_frame_truncated_then_stall(spec):
+    from src.research.m4v2_acquisition.worker import headers_frame
+    frame = headers_frame(spec["nonce"], 503, {"retry-after": "40"})
+    os.write(1, frame[: len(frame) // 2])
+    time.sleep(NEVER)
+
+
+# --- D12-C-R2 scenarios ----------------------------------------------------------------------------------------------
+def real_503_received_then_pause_before_ipc(spec):
+    """Codex counterexample: requests receives 503 + Retry-After: 40, then the worker pauses BEFORE writing any
+    header-evidence byte; the parent deadline fires with no header IPC at all."""
+    _guard()
+    _local_peer(_stalling_server(b"HTTP/1.1 503 Service Unavailable", b"Retry-After: 40\r\n"))
+
+    def paused(status, headers):
+        _log(spec, "headers_received_not_reported", status=status)
+        time.sleep(NEVER)
+    return RequestsTransport(on_headers=paused).get("http://pause.invalid/v2/stocks/bars?x=1", {}, NEVER,
+                                                    spec["max_bytes"])
+
+
+def real_slow_headers_reported_timeout(spec):
+    """A genuine, explicitly reported pre-header failure: the worker's own (shorter) timeout fires while no
+    response header has arrived, and the worker reports it in a failure frame before the parent deadline."""
+    _guard()
+    _local_peer(lambda peer: (_read_request(peer), time.sleep(NEVER)))
+    return RequestsTransport(on_headers=spec["_on_headers"]).get("http://slow.invalid/v2/stocks/bars?x=1", {}, 1.0,
+                                                                 spec["max_bytes"])
+
+
+def _status_then_stall(code: int):
+    def target(spec):
+        spec["_on_headers"](code, {"retry-after": "1"})
+        _log(spec, "headers_acknowledged")
+        time.sleep(NEVER)
+    return target
+
+
+headers_400_then_stall = _status_then_stall(400)
+headers_401_then_stall = _status_then_stall(401)
+headers_403_then_stall = _status_then_stall(403)

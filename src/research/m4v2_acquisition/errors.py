@@ -37,10 +37,17 @@ class TransportFailure(Exception):
 
     `transport_class` is a key of contract.TRANSPORT_CLASSES; `action` is contract.RETRY or ABORT."""
 
-    def __init__(self, transport_class: str, action: str):
+    def __init__(self, transport_class: str, action: str, partial=None):
         self.transport_class = transport_class
         self.action = action
+        self.partial = partial          # transport.PartialResponse: status line and headers already received
         super().__init__(f"{transport_class} ({action})")
+
+    def with_partial(self, partial) -> "TransportFailure":
+        """The same failure, carrying the response status/headers that were received before it."""
+        if partial is None or self.partial is not None:
+            return self
+        return TransportFailure(self.transport_class, self.action, partial)
 
 
 class SchemaViolation(Exception):
@@ -62,6 +69,7 @@ class WorkerFault(Exception):
     failure, or a worker whose termination could not be confirmed). Never a provider outcome; always an
     abort, so no further HTTP attempt can start while a worker might still be alive."""
 
-    def __init__(self, code: str):
+    def __init__(self, code: str, partial=None):
         self.code = code
+        self.partial = partial          # header evidence already accepted from the worker, if any
         super().__init__(code)
