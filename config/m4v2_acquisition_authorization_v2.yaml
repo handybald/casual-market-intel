@@ -1,0 +1,85 @@
+# Execution authorization for the M4-v2 replacement acquisition alpaca-sip-m4v2-acq-v2 (M4-v2-D13-AUTH-v2).
+# Binds Stage-A v3: tag m4-v2-acquisition-stage-a-v3 -> 73de6574ad36b4a95643e576c306de1b6dc75f18 (via stage_a_manifest_sha256),
+# which descends from recovery amendment 01 (m4-v2-acquisition-recovery-amendment-01 -> 201baad12ab96b90fb60c743503599bba9ea6ebf).
+# Contains no credentials: credential_env_vars names the environment variables only.
+m4v2_acquisition_authorization:
+  authorized: true
+  acquisition_scope: "m4-v2-alternative-c-acquisition-v1"
+  acquisition_id: "alpaca-sip-m4v2-acq-v2"
+  methodology:
+    commit: "39be98fbf3653a6537b386ca95c4f0b8250f8682"
+    tags:
+      - "m4-v2-problem-definition"
+      - "m4-v2-methodology-protocol"
+    documents:
+      "docs/research/m4_v2_research_problem_definition.md": "46d80841a0635a42eb46c82be0640c93a9bfe20ed36de79128a48fa0f7b0c329"
+      "docs/research/m4_v2_methodology_protocol.md": "e35bd6be7a1848346416ae13ee0173c46ca2366b0af6d0c1da9d7f2abb997617"
+  calendar_sha256: "9456d03e436348d3a7d222dce28e8e0466904884e4ec8404ae3ce45aa65da2b1"
+  cluster_list_sha256: "dd6695e597598ceb0f78d001e9571bfae215f20674ca02d70bf42f3761bfb177"
+  planned_interval_table_sha256: "b1ac2160aeaefd6615a60a80ba12f16319422684bfb46ee66a38e0f5083d5787"
+  configuration_sha256: "d45945d440564875d36892d9885155d0e3f4a6a56da9669cde114a90f6b94a1e"
+  acquisition_code_sha256: "e668bebfd522f8ac3ef1507664991d2af1b1ce0f80e68571bed81617f2575b1a"
+  acquisition_test_sha256: "e290420777c999a8255db6c792613d1dc538772e5ff84cd60fe44daf2eb9ab09"
+  third_party_versions:
+    "dist:PyYAML": "6.0.3"
+    "dist:certifi": "2026.7.22"
+    "dist:charset-normalizer": "3.5.1"
+    "dist:exchange_calendars": "4.5.6"
+    "dist:idna": "3.19"
+    "dist:korean_lunar_calendar": "0.4.0"
+    "dist:numpy": "2.0.2"
+    "dist:pandas": "2.3.3"
+    "dist:pandas_market_calendars": "4.6.1"
+    "dist:pyarrow": "21.0.0"
+    "dist:pyluach": "2.3.0"
+    "dist:python-dateutil": "2.9.0.post0"
+    "dist:pytz": "2026.3.post1"
+    "dist:requests": "2.32.5"
+    "dist:six": "1.17.0"
+    "dist:toolz": "1.1.0"
+    "dist:tzdata": "2026.3"
+    "dist:urllib3": "2.6.3"
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    "python": "3.12.15"
+  endpoint: "GET https://data.alpaca.markets/v2/stocks/bars"
+  feed: "sip"
+  symbols:
+    - "QQQ"
+    - "SPY"
+  limits:
+    concurrency: 1
+    max_attempts_per_minute: 60
+    min_start_spacing_ms: 1000
+    rolling_window_s: 60
+    max_starts_in_rolling_window: 60
+    attempt_timeout_s: 30
+    max_additional_retries_per_page: 2
+    max_pages_per_interval: 3
+    max_response_bytes: 2097152
+    global_attempt_budget: 1500
+    backoff_base_s: 2
+    backoff_factor: 4
+    max_wait_s: 60
+    rate_limit_reset_margin_s: 1
+  credential_env_vars:
+    - "APCA_API_KEY_ID"
+    - "APCA_API_SECRET_KEY"
+  output_paths:
+    descriptor: "metadata/datasets/alpaca-sip-m4v2-acq-v2.json"
+    interim_dir: "data/interim/alpaca-sip-m4v2-acq-v2"
+    raw_dir: "data/raw/alpaca-sip-m4v2-acq-v2"
+  documentation_snapshots:
+    - url: "https://docs.alpaca.markets/us/reference/stockbars"
+      retrieved_utc: "2026-10-25T18:38:01Z"
+      sha256: "b5936c24de54254b3e13f217f6f7f069ff52f3bdc0fbb48e14c68bff451812bf"
+    - url: "https://docs.alpaca.markets/us/docs/about-market-data-api"
+      retrieved_utc: "2026-10-25T18:38:02Z"
+      sha256: "92e982118db815c8f176aba35782ce8ce6464dc9a0e1c5f795e900febc8b958b"
+    - url: "https://docs.alpaca.markets/us/docs/market-data-faq"
+      retrieved_utc: "2026-10-25T18:38:04Z"
+      sha256: "1a1459f5ef2286b954d0c1909b4b60a371ec03cbb4e61bf7cf7f64829a99d987"
+  stage_a_manifest_sha256: "53f904a504b3ccb1e7120b9f2a18056e08a38c9041c88b7f154d286f01086c8b"
+  approved_by: "handybald"
+  approval_date: "2026-10-26"
+  expires_on: "2026-11-02"
+  statement: "I authorize exactly one real Alternative C acquisition for alpaca-sip-m4v2-acq-v2 under the frozen M4-v2 methodology (39be98f), recovery amendment 01 (m4-v2-acquisition-recovery-amendment-01, 201baad) and Stage-A v3 (m4-v2-acquisition-stage-a-v3, 73de657): 500 planned intervals, SPY and QQQ, Alpaca SIP 1Min raw, within the frozen limits. acq-v1 is not resumed, reused or completed. This does not authorize Stage-B binding, inventory or modelling."
