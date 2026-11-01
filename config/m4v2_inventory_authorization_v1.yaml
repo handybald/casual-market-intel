@@ -1,0 +1,50 @@
+# Execution authorization for the M4-v2 outcome-free inventory (M4-v2-D14-AUTH). Schema: AUTH_SCHEMA in
+# src/research/m4v2_inventory/authorization.py (frozen at m4-v2-d14-inventory-impl-v1 -> 52cbbb7).
+# Single use: the run writes data/reports/m4v2_inventory/v1/run-01, which must not exist. Contains no credentials.
+m4v2_inventory_authorization:
+  authorized: true
+  inventory_scope: "m4-v2-outcome-free-inventory-v1"
+  acquisition_id: "alpaca-sip-m4v2-acq-v2"
+  final_dataset_fingerprint: "sha256:5c590db758c9c5086c4c870ae8380aa6291a8e72381e6dcef80fe7adf6bb54b1"
+  stage_b_record_sha256: "c7046ce5d04a89a696a5c4b672f909ac54917004dadf4ea9bccf301de3ecd3ca"
+  methodology:
+    commit: "39be98fbf3653a6537b386ca95c4f0b8250f8682"
+    tags:
+      - "m4-v2-problem-definition"
+      - "m4-v2-methodology-protocol"
+    documents:
+      "docs/research/m4_v2_research_problem_definition.md": "46d80841a0635a42eb46c82be0640c93a9bfe20ed36de79128a48fa0f7b0c329"
+      "docs/research/m4_v2_methodology_protocol.md": "e35bd6be7a1848346416ae13ee0173c46ca2366b0af6d0c1da9d7f2abb997617"
+  recovery_amendment:
+    path: "docs/research/m4_v2_acquisition_recovery_amendment_01.md"
+    sha256: "648e395a7647f9de94d83fed56a4591de62950de360a08d4439a3ae862ac299a"
+    tag: "m4-v2-acquisition-recovery-amendment-01"
+    commit: "201baad12ab96b90fb60c743503599bba9ea6ebf"
+  inventory_code_sha256: "4c5559f9685e918c199b5a1d0af59e7e59c268b87c564c833bb6b68d62610eb7"
+  inventory_test_sha256: "530b85d3299c222a9cbce21b0dfe8d0fdec18619bd5a21c18153c0e12f950665"
+  third_party_versions:
+    "dist:PyYAML": "6.0.3"
+    "dist:certifi": "2026.7.22"
+    "dist:charset-normalizer": "3.5.1"
+    "dist:exchange_calendars": "4.5.6"
+    "dist:idna": "3.19"
+    "dist:korean_lunar_calendar": "0.4.0"
+    "dist:numpy": "2.0.2"
+    "dist:pandas": "2.3.3"
+    "dist:pandas_market_calendars": "4.6.1"
+    "dist:pyarrow": "21.0.0"
+    "dist:pyluach": "2.3.0"
+    "dist:python-dateutil": "2.9.0.post0"
+    "dist:pytz": "2026.3.post1"
+    "dist:requests": "2.32.5"
+    "dist:six": "1.17.0"
+    "dist:toolz": "1.1.0"
+    "dist:tzdata": "2026.3"
+    "dist:urllib3": "2.6.3"
+    openssl: "OpenSSL 3.5.9 29 Sep 2026"
+    python: "3.12.15"
+  output_dir: "data/reports/m4v2_inventory/v1/run-01"
+  approved_by: "handybald"
+  approval_date: "2026-11-01"
+  expires_on: "2026-11-08"
+  statement: "I authorize exactly one run of the frozen M4-v2 outcome-free inventory (m4-v2-d14-inventory-impl-v1, 52cbbb7) on the bound snapshot alpaca-sip-m4v2-acq-v2 (sha256:5c590db758c9c5086c4c870ae8380aa6291a8e72381e6dcef80fe7adf6bb54b1), writing only to data/reports/m4v2_inventory/v1/run-01. Metadata only: no price, volume, return, surprise value, feature, target or model output may be read or computed. This does not authorize post-inventory surprise diagnostics, calibration, model fitting, hypothesis testing or any further inventory run."
