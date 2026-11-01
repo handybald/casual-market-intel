@@ -1,0 +1,43 @@
+{
+  "acquisition_id": "alpaca-sip-m4v2-acq-v2",
+  "binding_record": "data/interim/alpaca-sip-m4v2-acq-v2/fingerprint_binding.json",
+  "dataset_name": "alpaca-sip-m4v2-acq-v2",
+  "descriptor_schema_version": 1,
+  "final_dataset_fingerprint": "sha256:5c590db758c9c5086c4c870ae8380aa6291a8e72381e6dcef80fe7adf6bb54b1",
+  "manifest": {
+    "path": "data/interim/alpaca-sip-m4v2-acq-v2/snapshot_manifest.json",
+    "sha256": "5c590db758c9c5086c4c870ae8380aa6291a8e72381e6dcef80fe7adf6bb54b1"
+  },
+  "methodology": {
+    "commit": "39be98fbf3653a6537b386ca95c4f0b8250f8682",
+    "tags": [
+      "m4-v2-problem-definition",
+      "m4-v2-methodology-protocol"
+    ]
+  },
+  "normalized": [
+    {
+      "bytes": 3629833,
+      "path": "data/interim/alpaca-sip-m4v2-acq-v2/QQQ.parquet",
+      "rows": 16125,
+      "sha256": "1118f456d08d70bbc834d1bc5d72cd0a992b42963f116c503e6b347aa7748bc8",
+      "symbol": "QQQ"
+    },
+    {
+      "bytes": 3849909,
+      "path": "data/interim/alpaca-sip-m4v2-acq-v2/SPY.parquet",
+      "rows": 17103,
+      "sha256": "310872a847c12872a5343e673287bb75484241c31c40c9108f411be4d8c8dc1e",
+      "symbol": "SPY"
+    }
+  ],
+  "source": {
+    "adjustment": "raw",
+    "bar_timestamp": "interval_start",
+    "endpoint": "GET https://data.alpaca.markets/v2/stocks/bars",
+    "feed": "sip",
+    "provider": "alpaca",
+    "timeframe": "1Min"
+  },
+  "verdict": "VERIFIED"
+}
