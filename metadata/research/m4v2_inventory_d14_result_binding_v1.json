@@ -1,0 +1,540 @@
+{
+  "data_provenance": {
+    "historical_binding": {
+      "dataset_fingerprint": "sha256:b4c6573e873774053183ecbe9a8a981431926795b8bcaaa9b6c440e7b654b1d7",
+      "dataset_id": "core_market_alpaca_sip_1min_raw_qqq_spy",
+      "descriptor": {
+        "path": "metadata/datasets/core_market_alpaca_sip_1min_raw_qqq_spy.json",
+        "sha256": "129c609501188813bc82f0c4d246e4b59899968effbd737535c6e78793439104"
+      },
+      "files": {
+        "data/interim/alpaca/sip/QQQ/1min/raw/2016.parquet": "75ebe80f5f07e1ab7d19cd1b32bd91405762aed499f5cdc9d0fbf0d85ed2764e",
+        "data/interim/alpaca/sip/QQQ/1min/raw/2017.parquet": "d99039e784ea5b226f303132a2f5d815c0cc983ca245862d61d47b0f533731c0",
+        "data/interim/alpaca/sip/QQQ/1min/raw/2018.parquet": "b18ebf081e789baa411037bbd27100bef37f229a99bf18642a9623b19604479d",
+        "data/interim/alpaca/sip/QQQ/1min/raw/2019.parquet": "744494c259ab1c78f1c714d8f517058398b4ed11e33dc1110862a8356f86216b",
+        "data/interim/alpaca/sip/QQQ/1min/raw/2020.parquet": "ffa283c9c81be4f44b9ff493a1cf2cfdb0353e004a2023e01bb7d4475d295f0c",
+        "data/interim/alpaca/sip/QQQ/1min/raw/2021.parquet": "79c0ddb133f9c17165db5c2ca3993275f7d52a5e8c07d917dec7f2f2025a1b81",
+        "data/interim/alpaca/sip/QQQ/1min/raw/2022.parquet": "496af0db76952b5c22d565c8aaf592d286241679ca8d8229e6eaa140131f07e2",
+        "data/interim/alpaca/sip/QQQ/1min/raw/2023.parquet": "e6bfea35e04669fa11c54a0b67bd48248aac11d29541d0fd120fddd0ba5d525a",
+        "data/interim/alpaca/sip/QQQ/1min/raw/2024.parquet": "fb98c4923789966d8e2c5bed43b89248fa85b3cddeb2b62947ba8b8ebc94e8db",
+        "data/interim/alpaca/sip/QQQ/1min/raw/2025.parquet": "0a4f80059bd28654bc0dd9511f537e1a576289de8abbff2c1b58e054ff468aa0",
+        "data/interim/alpaca/sip/QQQ/1min/raw/2026.parquet": "41511a055c42492fe28b6330f730e47edf795abd483633ffdc8e43facb92138e",
+        "data/interim/alpaca/sip/SPY/1min/raw/2016.parquet": "4b8dfe470f17c904f22e28758034fd5d3c9f4209356f3175c1b6f98dcd7ae194",
+        "data/interim/alpaca/sip/SPY/1min/raw/2017.parquet": "d5f54a9d8ff6b799181e1d495d42ec5d6a7b65664ae8f9774be473e0b012aa39",
+        "data/interim/alpaca/sip/SPY/1min/raw/2018.parquet": "7bbcb03a6ad692a8447b3a8f37bc1b7da8b61b08c0b49c063482a2f69d02c973",
+        "data/interim/alpaca/sip/SPY/1min/raw/2019.parquet": "639cd52288ee62429b9259870a183d8c3f65ebb3c32ca2479ea9429685b60a98",
+        "data/interim/alpaca/sip/SPY/1min/raw/2020.parquet": "9f84591520a088ad688005f40a3f6f027d6f5dd863fa2fa9e20e50fa2a7ebc57",
+        "data/interim/alpaca/sip/SPY/1min/raw/2021.parquet": "af767cc5674e9cbca5aed8d7a53240c0381a2bc518bd6def490dd50fda26aad7",
+        "data/interim/alpaca/sip/SPY/1min/raw/2022.parquet": "ff28e3137a083d9710a1ebea5144e22404be53593913c07eb8fbe469b1dcd690",
+        "data/interim/alpaca/sip/SPY/1min/raw/2023.parquet": "e236a5a8ffcb30d3a787ff1ea4728f7198469e68e457d20e64e05ae240116a6e",
+        "data/interim/alpaca/sip/SPY/1min/raw/2024.parquet": "d497b91233345b438f1c3c22a0f43e92c6d1c2bf630c34302cc7e61bcf2ec509",
+        "data/interim/alpaca/sip/SPY/1min/raw/2025.parquet": "8dfe74117c1f75263832a63cac5dd87547da8210576996ffc2316ba93c71a430",
+        "data/interim/alpaca/sip/SPY/1min/raw/2026.parquet": "704f0b839b39e1418abe641df9ad4aeb8214eebcd0e00c0b622e2156e6bbdb46"
+      },
+      "source": {
+        "commit": "b4e23393ac47b7d05cbfd7e89e9fc4bf47f48549",
+        "path": "config/m4_timestamp_audit_authorization_v1.yaml",
+        "sha256": "86c542ed332fe6730a4bf9456931aed898d24e3666d27eba817a41a837cfa586"
+      }
+    },
+    "inputs": {
+      "count": 38,
+      "files": [
+        {
+          "byte_sha256": "3d91bb9840a8fd3a1a51b8d318ba19c3e6bbcdfd9f98111ac744b257fd63fb0b",
+          "path": "config/event_research.yaml"
+        },
+        {
+          "byte_sha256": "437193d46ee55cc465b4dd696914c50ffddb662f050fdc7b5be2bddec93d5ca1",
+          "path": "config/market_exceptions.yaml",
+          "verified_content_sha256": "12ec83cfca55cf5ea9558d3db2fb903edb2e837e5c6a05207f508c415458df01"
+        },
+        {
+          "bound_sha256": "75ebe80f5f07e1ab7d19cd1b32bd91405762aed499f5cdc9d0fbf0d85ed2764e",
+          "byte_sha256": "75ebe80f5f07e1ab7d19cd1b32bd91405762aed499f5cdc9d0fbf0d85ed2764e",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2016.parquet"
+        },
+        {
+          "bound_sha256": "d99039e784ea5b226f303132a2f5d815c0cc983ca245862d61d47b0f533731c0",
+          "byte_sha256": "d99039e784ea5b226f303132a2f5d815c0cc983ca245862d61d47b0f533731c0",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2017.parquet"
+        },
+        {
+          "bound_sha256": "b18ebf081e789baa411037bbd27100bef37f229a99bf18642a9623b19604479d",
+          "byte_sha256": "b18ebf081e789baa411037bbd27100bef37f229a99bf18642a9623b19604479d",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2018.parquet"
+        },
+        {
+          "bound_sha256": "744494c259ab1c78f1c714d8f517058398b4ed11e33dc1110862a8356f86216b",
+          "byte_sha256": "744494c259ab1c78f1c714d8f517058398b4ed11e33dc1110862a8356f86216b",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2019.parquet"
+        },
+        {
+          "bound_sha256": "ffa283c9c81be4f44b9ff493a1cf2cfdb0353e004a2023e01bb7d4475d295f0c",
+          "byte_sha256": "ffa283c9c81be4f44b9ff493a1cf2cfdb0353e004a2023e01bb7d4475d295f0c",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2020.parquet"
+        },
+        {
+          "bound_sha256": "79c0ddb133f9c17165db5c2ca3993275f7d52a5e8c07d917dec7f2f2025a1b81",
+          "byte_sha256": "79c0ddb133f9c17165db5c2ca3993275f7d52a5e8c07d917dec7f2f2025a1b81",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2021.parquet"
+        },
+        {
+          "bound_sha256": "496af0db76952b5c22d565c8aaf592d286241679ca8d8229e6eaa140131f07e2",
+          "byte_sha256": "496af0db76952b5c22d565c8aaf592d286241679ca8d8229e6eaa140131f07e2",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2022.parquet"
+        },
+        {
+          "bound_sha256": "e6bfea35e04669fa11c54a0b67bd48248aac11d29541d0fd120fddd0ba5d525a",
+          "byte_sha256": "e6bfea35e04669fa11c54a0b67bd48248aac11d29541d0fd120fddd0ba5d525a",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2023.parquet"
+        },
+        {
+          "bound_sha256": "fb98c4923789966d8e2c5bed43b89248fa85b3cddeb2b62947ba8b8ebc94e8db",
+          "byte_sha256": "fb98c4923789966d8e2c5bed43b89248fa85b3cddeb2b62947ba8b8ebc94e8db",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2024.parquet"
+        },
+        {
+          "bound_sha256": "0a4f80059bd28654bc0dd9511f537e1a576289de8abbff2c1b58e054ff468aa0",
+          "byte_sha256": "0a4f80059bd28654bc0dd9511f537e1a576289de8abbff2c1b58e054ff468aa0",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2025.parquet"
+        },
+        {
+          "bound_sha256": "41511a055c42492fe28b6330f730e47edf795abd483633ffdc8e43facb92138e",
+          "byte_sha256": "41511a055c42492fe28b6330f730e47edf795abd483633ffdc8e43facb92138e",
+          "path": "data/interim/alpaca/sip/QQQ/1min/raw/2026.parquet"
+        },
+        {
+          "bound_sha256": "4b8dfe470f17c904f22e28758034fd5d3c9f4209356f3175c1b6f98dcd7ae194",
+          "byte_sha256": "4b8dfe470f17c904f22e28758034fd5d3c9f4209356f3175c1b6f98dcd7ae194",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2016.parquet"
+        },
+        {
+          "bound_sha256": "d5f54a9d8ff6b799181e1d495d42ec5d6a7b65664ae8f9774be473e0b012aa39",
+          "byte_sha256": "d5f54a9d8ff6b799181e1d495d42ec5d6a7b65664ae8f9774be473e0b012aa39",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2017.parquet"
+        },
+        {
+          "bound_sha256": "7bbcb03a6ad692a8447b3a8f37bc1b7da8b61b08c0b49c063482a2f69d02c973",
+          "byte_sha256": "7bbcb03a6ad692a8447b3a8f37bc1b7da8b61b08c0b49c063482a2f69d02c973",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2018.parquet"
+        },
+        {
+          "bound_sha256": "639cd52288ee62429b9259870a183d8c3f65ebb3c32ca2479ea9429685b60a98",
+          "byte_sha256": "639cd52288ee62429b9259870a183d8c3f65ebb3c32ca2479ea9429685b60a98",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2019.parquet"
+        },
+        {
+          "bound_sha256": "9f84591520a088ad688005f40a3f6f027d6f5dd863fa2fa9e20e50fa2a7ebc57",
+          "byte_sha256": "9f84591520a088ad688005f40a3f6f027d6f5dd863fa2fa9e20e50fa2a7ebc57",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2020.parquet"
+        },
+        {
+          "bound_sha256": "af767cc5674e9cbca5aed8d7a53240c0381a2bc518bd6def490dd50fda26aad7",
+          "byte_sha256": "af767cc5674e9cbca5aed8d7a53240c0381a2bc518bd6def490dd50fda26aad7",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2021.parquet"
+        },
+        {
+          "bound_sha256": "ff28e3137a083d9710a1ebea5144e22404be53593913c07eb8fbe469b1dcd690",
+          "byte_sha256": "ff28e3137a083d9710a1ebea5144e22404be53593913c07eb8fbe469b1dcd690",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2022.parquet"
+        },
+        {
+          "bound_sha256": "e236a5a8ffcb30d3a787ff1ea4728f7198469e68e457d20e64e05ae240116a6e",
+          "byte_sha256": "e236a5a8ffcb30d3a787ff1ea4728f7198469e68e457d20e64e05ae240116a6e",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2023.parquet"
+        },
+        {
+          "bound_sha256": "d497b91233345b438f1c3c22a0f43e92c6d1c2bf630c34302cc7e61bcf2ec509",
+          "byte_sha256": "d497b91233345b438f1c3c22a0f43e92c6d1c2bf630c34302cc7e61bcf2ec509",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2024.parquet"
+        },
+        {
+          "bound_sha256": "8dfe74117c1f75263832a63cac5dd87547da8210576996ffc2316ba93c71a430",
+          "byte_sha256": "8dfe74117c1f75263832a63cac5dd87547da8210576996ffc2316ba93c71a430",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2025.parquet"
+        },
+        {
+          "bound_sha256": "704f0b839b39e1418abe641df9ad4aeb8214eebcd0e00c0b622e2156e6bbdb46",
+          "byte_sha256": "704f0b839b39e1418abe641df9ad4aeb8214eebcd0e00c0b622e2156e6bbdb46",
+          "path": "data/interim/alpaca/sip/SPY/1min/raw/2026.parquet"
+        },
+        {
+          "byte_sha256": "5bbdb16dc7256763d80c7bef39ae82be83ce7619f4cdee0091410e80364f3e03",
+          "path": "data/processed/event_response/event_response_v2.parquet"
+        },
+        {
+          "byte_sha256": "cea9be0bf29ab186c41af3950d0211d946aaf4c3f1eb0b16e5511eb992e40b8b",
+          "path": "data/reports/m4_inventory/v1/run-01/bar_status.csv"
+        },
+        {
+          "byte_sha256": "00fea2286b648ea442817ee47645fe2d21028b7acbda4592f578fddd500a63a8",
+          "path": "data/reports/m4_inventory/v1/run-01/boundaries.csv"
+        },
+        {
+          "byte_sha256": "9456d03e436348d3a7d222dce28e8e0466904884e4ec8404ae3ce45aa65da2b1",
+          "path": "data/reports/m4_inventory/v1/run-01/calendar.csv"
+        },
+        {
+          "byte_sha256": "38f8b9f1e8ec1ed9a8741f9af9449c68a97643b5f095f518dab9cf01b202144e",
+          "path": "data/reports/m4_inventory/v1/run-01/family_status.csv"
+        },
+        {
+          "byte_sha256": "bf1f3b0bf8cf90a36d031fe818a968b9d635655d2a5539cebdc700f1f7aa4f71",
+          "path": "data/reports/m4_inventory/v1/run-01/manifest.json"
+        },
+        {
+          "byte_sha256": "32cd00c6b66560ca8050234df0cc0f89da1e91e672bcc0396a9d975a3473ffd5",
+          "path": "data/reports/m4_inventory/v1/run-01/unplaceable.csv"
+        },
+        {
+          "byte_sha256": "129c609501188813bc82f0c4d246e4b59899968effbd737535c6e78793439104",
+          "path": "metadata/datasets/core_market_alpaca_sip_1min_raw_qqq_spy.json"
+        },
+        {
+          "byte_sha256": "c7046ce5d04a89a696a5c4b672f909ac54917004dadf4ea9bccf301de3ecd3ca",
+          "path": "config/m4v2_stage_b_verification_v2.yaml"
+        },
+        {
+          "byte_sha256": "f412fb6232d5e2969a80ac496ad43ab31f375a975d1f8965e38b9cb6ccbb7126",
+          "path": "data/interim/alpaca-sip-m4v2-acq-v2/fingerprint_binding.json"
+        },
+        {
+          "byte_sha256": "2bccdf9052d8345c4567a7179ca4148f7ae5b280b2c89da615dba2a81e9b31c9",
+          "path": "data/interim/alpaca-sip-m4v2-acq-v2/inventory_projection.csv"
+        },
+        {
+          "byte_sha256": "5c590db758c9c5086c4c870ae8380aa6291a8e72381e6dcef80fe7adf6bb54b1",
+          "path": "data/interim/alpaca-sip-m4v2-acq-v2/snapshot_manifest.json"
+        },
+        {
+          "byte_sha256": "ed6e76e5895483390438d11163448bd4d2b40d654fb28cd7959385bea908ceeb",
+          "path": "data/raw/alpaca-sip-m4v2-acq-v2/interval_record.csv"
+        },
+        {
+          "byte_sha256": "4589a5eddb95690d09c107d2a10fd65497828df00a5a3da00c019e9115a280f9",
+          "path": "metadata/datasets/alpaca-sip-m4v2-acq-v2.json"
+        }
+      ],
+      "source": "data/reports/m4v2_inventory/v1/run-01/manifest.json (inputs)"
+    },
+    "methodology": {
+      "commit": "39be98fbf3653a6537b386ca95c4f0b8250f8682",
+      "documents": {
+        "docs/research/m4_v2_methodology_protocol.md": "e35bd6be7a1848346416ae13ee0173c46ca2366b0af6d0c1da9d7f2abb997617",
+        "docs/research/m4_v2_research_problem_definition.md": "46d80841a0635a42eb46c82be0640c93a9bfe20ed36de79128a48fa0f7b0c329"
+      },
+      "tags": [
+        "m4-v2-problem-definition",
+        "m4-v2-methodology-protocol"
+      ]
+    },
+    "recovery_amendment": {
+      "commit": "201baad12ab96b90fb60c743503599bba9ea6ebf",
+      "path": "docs/research/m4_v2_acquisition_recovery_amendment_01.md",
+      "sha256": "648e395a7647f9de94d83fed56a4591de62950de360a08d4439a3ae862ac299a",
+      "tag": "m4-v2-acquisition-recovery-amendment-01"
+    },
+    "stage_b_binding_commit": "1e7129b6d097f2b8b9d83efba1909d7821c231ce",
+    "trusted_snapshot": {
+      "acquisition_id": "alpaca-sip-m4v2-acq-v2",
+      "final_dataset_fingerprint": "sha256:5c590db758c9c5086c4c870ae8380aa6291a8e72381e6dcef80fe7adf6bb54b1",
+      "manifest_sha256": "5c590db758c9c5086c4c870ae8380aa6291a8e72381e6dcef80fe7adf6bb54b1",
+      "stage_a": {
+        "authorization_commit": "58439d7e8412f486e389d5b3ba708ea767446c83",
+        "authorization_sha256": "32d6f672bea5c3a0e8ebae7fc463ff25540b78612aa71793823756e75535b360",
+        "calendar_sha256": "9456d03e436348d3a7d222dce28e8e0466904884e4ec8404ae3ce45aa65da2b1",
+        "cluster_list_sha256": "dd6695e597598ceb0f78d001e9571bfae215f20674ca02d70bf42f3761bfb177",
+        "planned_interval_table_sha256": "b1ac2160aeaefd6615a60a80ba12f16319422684bfb46ee66a38e0f5083d5787",
+        "stage_a_manifest_sha256": "53f904a504b3ccb1e7120b9f2a18056e08a38c9041c88b7f154d286f01086c8b",
+        "stage_a_tag": "m4-v2-acquisition-stage-a-v3"
+      },
+      "stage_b_record_path": "config/m4v2_stage_b_verification_v2.yaml",
+      "stage_b_record_sha256": "c7046ce5d04a89a696a5c4b672f909ac54917004dadf4ea9bccf301de3ecd3ca"
+    }
+  },
+  "enforcement": "Standalone, append-only research metadata record. It is not read or enforced by any frozen production loader; it binds existing artifacts by SHA-256 only.",
+  "execution": {
+    "authorization": {
+      "approval_date": "2026-11-01",
+      "approved_by": "handybald",
+      "commit": "2a09f7396728fd685d37a90ee20b01164adee61f",
+      "expires_on": "2026-11-08",
+      "path": "config/m4v2_inventory_authorization_v1.yaml",
+      "sha256": "81b7af3b09be32c783f00653b0509cfca342312a861deaa1b2c2190557cf7921"
+    },
+    "command": "~/.venvs/cmi-m4v2-py312/bin/python -B scripts/run_m4v2_inventory.py real --authorization config/m4v2_inventory_authorization_v1.yaml",
+    "console_output": "GO-ELIGIBLE",
+    "ended_utc": "2026-11-01T19:06:27Z",
+    "evidence_files": {
+      "console_log": {
+        "location": "$HOME/m4v2-d14-exec.log",
+        "sha256": "d240361bc40b305fda9e8f6f9cc419752ec25039a89490f0eba968aea29cdf3d"
+      },
+      "status_file": {
+        "content": "START_UTC 2026-11-01T19:06:24.3NZ\nEND_UTC 2026-11-01T19:06:27Z\nEXIT_CODE 0\n",
+        "location": "$HOME/m4v2-d14-exec.status",
+        "sha256": "792a3b39a8076917edf2f6bc4f59307f2360bd01a8e650ef0817cb511fbbd697"
+      }
+    },
+    "implementation": {
+      "behavior_code_file_count": 50,
+      "behavior_code_sha256": "4c5559f9685e918c199b5a1d0af59e7e59c268b87c564c833bb6b68d62610eb7",
+      "commit": "52cbbb7ab89a7badc372866e986c2fcafc10c015",
+      "tag": "m4-v2-d14-inventory-impl-v1",
+      "tag_object": "3938155e7813304feb32a109432503bb3503efd5",
+      "test_sha256": "530b85d3299c222a9cbce21b0dfe8d0fdec18619bd5a21c18153c0e12f950665"
+    },
+    "inventory_scope": "m4-v2-outcome-free-inventory-v1",
+    "inventory_version": 1,
+    "manifest_version": 1,
+    "output_dir": "data/reports/m4v2_inventory/v1/run-01",
+    "process_exit_code": 0,
+    "profile": "real",
+    "runtime": {
+      "dist:PyYAML": "6.0.3",
+      "dist:certifi": "2026.7.22",
+      "dist:charset-normalizer": "3.5.1",
+      "dist:exchange_calendars": "4.5.6",
+      "dist:idna": "3.19",
+      "dist:korean_lunar_calendar": "0.4.0",
+      "dist:numpy": "2.0.2",
+      "dist:pandas": "2.3.3",
+      "dist:pandas_market_calendars": "4.6.1",
+      "dist:pyarrow": "21.0.0",
+      "dist:pyluach": "2.3.0",
+      "dist:python-dateutil": "2.9.0.post0",
+      "dist:pytz": "2026.3.post1",
+      "dist:requests": "2.32.5",
+      "dist:six": "1.17.0",
+      "dist:toolz": "1.1.0",
+      "dist:tzdata": "2026.3",
+      "dist:urllib3": "2.6.3",
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+      "python": "3.12.15"
+    },
+    "single_run": true,
+    "started_utc": "2026-11-01T19:06:24Z",
+    "started_utc_as_logged": "2026-11-01T19:06:24.3NZ",
+    "timestamp_note": "The status file logged the start with an unsupported %3N format directive; the start is exact to the second."
+  },
+  "feasibility_result": {
+    "G": 4,
+    "ab_thresholds": {
+      "min_fold1_train": 12,
+      "min_n_eval": 24,
+      "min_val_block": 2,
+      "n_folds": 4,
+      "n_min_train": 24
+    },
+    "all_panels_satisfy_ab": true,
+    "confirmatory_design": "C",
+    "counting_units_note": "Panel counts are release clusters. Decision-age observations = clusters x 4 ages; CPI and Core CPI panels share the same clusters.",
+    "cpi_core_cpi": {
+      "cpi_clusters": 127,
+      "shared_by_cpi_and_core_cpi": 127,
+      "treatment": "One cluster carries both families; one bar status per (cluster, symbol); the cluster takes one fold role in both panels and is never counted as two clusters within a panel."
+    },
+    "design_c_valid_cluster_symbol_pairs": {
+      "QQQ": 201,
+      "SPY": 241
+    },
+    "events": {
+      "in_scope": 383,
+      "placed_in_calendar": 382,
+      "unplaceable": [
+        {
+          "event_family": "NFP",
+          "event_id": "ff:151490",
+          "reason": "release_timestamp_null"
+        }
+      ]
+    },
+    "panels": [
+      {
+        "contract_ok": true,
+        "decision_age_observations": 428,
+        "evaluation_clusters": 43,
+        "evaluation_decision_age_observations": 172,
+        "event_family": "CPI_MOM",
+        "min_fold1_train": 25,
+        "min_n_train": 64,
+        "min_validation_block": 8,
+        "n_eval_ok": true,
+        "panel_eligible_clusters": 107,
+        "panel_verdict": "GO-ELIGIBLE",
+        "symbol": "SPY",
+        "training_clusters_at_first_step": 64
+      },
+      {
+        "contract_ok": true,
+        "decision_age_observations": 384,
+        "evaluation_clusters": 43,
+        "evaluation_decision_age_observations": 172,
+        "event_family": "CPI_MOM",
+        "min_fold1_train": 15,
+        "min_n_train": 53,
+        "min_validation_block": 7,
+        "n_eval_ok": true,
+        "panel_eligible_clusters": 96,
+        "panel_verdict": "GO-ELIGIBLE",
+        "symbol": "QQQ",
+        "training_clusters_at_first_step": 53
+      },
+      {
+        "contract_ok": true,
+        "decision_age_observations": 428,
+        "evaluation_clusters": 43,
+        "evaluation_decision_age_observations": 172,
+        "event_family": "CORE_CPI_MOM",
+        "min_fold1_train": 25,
+        "min_n_train": 64,
+        "min_validation_block": 8,
+        "n_eval_ok": true,
+        "panel_eligible_clusters": 107,
+        "panel_verdict": "GO-ELIGIBLE",
+        "symbol": "SPY",
+        "training_clusters_at_first_step": 64
+      },
+      {
+        "contract_ok": true,
+        "decision_age_observations": 384,
+        "evaluation_clusters": 43,
+        "evaluation_decision_age_observations": 172,
+        "event_family": "CORE_CPI_MOM",
+        "min_fold1_train": 15,
+        "min_n_train": 53,
+        "min_validation_block": 7,
+        "n_eval_ok": true,
+        "panel_eligible_clusters": 96,
+        "panel_verdict": "GO-ELIGIBLE",
+        "symbol": "QQQ",
+        "training_clusters_at_first_step": 53
+      },
+      {
+        "contract_ok": true,
+        "decision_age_observations": 448,
+        "evaluation_clusters": 42,
+        "evaluation_decision_age_observations": 168,
+        "event_family": "NFP",
+        "min_fold1_train": 29,
+        "min_n_train": 70,
+        "min_validation_block": 10,
+        "n_eval_ok": true,
+        "panel_eligible_clusters": 112,
+        "panel_verdict": "GO-ELIGIBLE",
+        "symbol": "SPY",
+        "training_clusters_at_first_step": 70
+      },
+      {
+        "contract_ok": true,
+        "decision_age_observations": 400,
+        "evaluation_clusters": 41,
+        "evaluation_decision_age_observations": 164,
+        "event_family": "NFP",
+        "min_fold1_train": 20,
+        "min_n_train": 59,
+        "min_validation_block": 9,
+        "n_eval_ok": true,
+        "panel_eligible_clusters": 100,
+        "panel_verdict": "GO-ELIGIBLE",
+        "symbol": "QQQ",
+        "training_clusters_at_first_step": 59
+      }
+    ],
+    "scope_statement": "GO-ELIGIBLE establishes sample feasibility only. It does not establish predictive value or statistical significance.",
+    "units": {
+      "note": "outer_steps counts scheduled evaluation clusters; panel_outer_step_contract_checks counts (panel, outer step) rows of counts.csv; boundary blocks = outer steps x 2 groups x 4 blocks.",
+      "outer_steps": 87,
+      "panel_outer_step_contract_checks": 255,
+      "panel_outer_step_inner_fold_checks": 1020,
+      "release_clusters": 255,
+      "scheduled_boundary_blocks": 696
+    },
+    "verdict": "GO-ELIGIBLE",
+    "verdict_reasons": []
+  },
+  "outputs": {
+    "csv": {
+      "data/reports/m4v2_inventory/v1/run-01/bar_status_A_prime.csv": "5918610f19be305d7c464781722ed554e1a4fe13f537ae95e82d1e51934bddcd",
+      "data/reports/m4v2_inventory/v1/run-01/bar_status_B.csv": "6892ac172ea5e51190482e1335dc6ad9f6688f348ffc4e8e494b88d421538cfd",
+      "data/reports/m4v2_inventory/v1/run-01/bar_status_C.csv": "50cb5cadc2154d50908f95e7b449bc1097db24c50a2f22653b309203e74dfc95",
+      "data/reports/m4v2_inventory/v1/run-01/boundaries.csv": "00fea2286b648ea442817ee47645fe2d21028b7acbda4592f578fddd500a63a8",
+      "data/reports/m4v2_inventory/v1/run-01/calendar.csv": "9456d03e436348d3a7d222dce28e8e0466904884e4ec8404ae3ce45aa65da2b1",
+      "data/reports/m4v2_inventory/v1/run-01/counts.csv": "44ed5399437418b902f9caac0c758341616ed6d42af5c2c0548b478b84707228",
+      "data/reports/m4v2_inventory/v1/run-01/cross_version_reconciliation.csv": "11dc24b09cac01e9684576922473e2918caacd766d5eb95b4e3114a7dc072f91",
+      "data/reports/m4v2_inventory/v1/run-01/diagnostics.csv": "f58842facf7c99819932ecba39e992fb1449884cb71933b3628bf28d263015bd",
+      "data/reports/m4v2_inventory/v1/run-01/existence_C.csv": "8eda5a7acdc14361c21d76c4d0d08f0636700b227d8376fb14b7cb47f112ceb6",
+      "data/reports/m4v2_inventory/v1/run-01/family_status.csv": "38f8b9f1e8ec1ed9a8741f9af9449c68a97643b5f095f518dab9cf01b202144e",
+      "data/reports/m4v2_inventory/v1/run-01/good_friday.csv": "c950f29e41017a069f487feb67f8da18a9f056d141da43cace3a563289da4eca",
+      "data/reports/m4v2_inventory/v1/run-01/observation_detail.csv": "c79651899d496fab9bfab98ba1cf3b1f0cc81e85514f60458178c7ba8c8943ce",
+      "data/reports/m4v2_inventory/v1/run-01/panel_eligibility.csv": "aa7e7392ab46efc835d1d3213008792354c60cac2a612044a15ed3edd7eec450",
+      "data/reports/m4v2_inventory/v1/run-01/panel_summary.csv": "c0b0e80322c94c88530da8fdd760505958d19b85b79666a6a4d1dec668860a2f",
+      "data/reports/m4v2_inventory/v1/run-01/provenance_coverage.csv": "ca9dd2bf14814ff26039fec110a568fb805bce8cba88bb8d80fe28eafce93494",
+      "data/reports/m4v2_inventory/v1/run-01/status_summary.csv": "e0dc909a18242f1579bfd5468c990d7057d7af6de839f6b9db0ae73a6611f1d7",
+      "data/reports/m4v2_inventory/v1/run-01/unplaceable.csv": "32cd00c6b66560ca8050234df0cc0f89da1e91e672bcc0396a9d975a3473ffd5"
+    },
+    "csv_count": 17,
+    "estar_v2": {
+      "files": [
+        "bar_status_C.csv",
+        "boundaries.csv",
+        "calendar.csv",
+        "counts.csv",
+        "family_status.csv",
+        "panel_eligibility.csv",
+        "panel_summary.csv",
+        "unplaceable.csv"
+      ],
+      "fingerprint": "b2dbf70b3d256050be3a2ce84f4cdc1a0a45d61fed683999fb9c56323cf2a799",
+      "id": "Estar-v2-b2dbf70b3d256050",
+      "rule": "SHA-256 of '<file>\\t<sha256>\\n' lines for the eight files, sorted by name"
+    },
+    "manifest": {
+      "path": "data/reports/m4v2_inventory/v1/run-01/manifest.json",
+      "sha256": "8c41c4a7e3ce501887b21a58dc4024e181363f39d2490cacdff9b58f80a014e6"
+    },
+    "shared_tables_identical_to_run01": {
+      "boundaries.csv": "00fea2286b648ea442817ee47645fe2d21028b7acbda4592f578fddd500a63a8",
+      "calendar.csv": "9456d03e436348d3a7d222dce28e8e0466904884e4ec8404ae3ce45aa65da2b1",
+      "family_status.csv": "38f8b9f1e8ec1ed9a8741f9af9449c68a97643b5f095f518dab9cf01b202144e",
+      "unplaceable.csv": "32cd00c6b66560ca8050234df0cc0f89da1e91e672bcc0396a9d975a3473ffd5"
+    },
+    "storage": "The outputs are git-ignored (data/reports/) and are NOT stored in git; this record binds them by hash only. No independent archival copy exists at binding time."
+  },
+  "record_type": "m4v2_d14_inventory_result_binding",
+  "record_version": 1,
+  "signature_note": "Automated checks are recorded as evidence, not as cryptographic or human signatures.",
+  "verification_provenance": [
+    {
+      "actor": "Claude (automated assistant)",
+      "date": "2026-11-01",
+      "step": "single execution and report",
+      "task": "M4-v2-D14-EXEC"
+    },
+    {
+      "actor": "Codex (automated reviewer, as relayed by the owner)",
+      "step": "independent read-only result verification",
+      "verdict": "M4-v2-D14 RESULTS INDEPENDENTLY VERIFIED — GO-ELIGIBLE, READY FOR RESULTS BINDING"
+    },
+    {
+      "actor": "Claude (automated assistant)",
+      "checks": [
+        "18/18 output files present; 17 CSV SHA-256 equal the manifest",
+        "manifest SHA-256 equals the expected value",
+        "E*-v2 fingerprint reconstructed independently from the eight files",
+        "38/38 input byte identities re-verified",
+        "four shared tables byte-identical to run-01",
+        "feasibility values recomputed from the output files"
+      ],
+      "step": "binding-time verification",
+      "task": "M4-v2-D14-RESULT-BIND"
+    },
+    {
+      "actor": "handybald (project owner)",
+      "date": "2026-11-01",
+      "instruction": "M4-v2-D14-RESULT-BIND",
+      "step": "approval of result binding"
+    }
+  ]
+}
