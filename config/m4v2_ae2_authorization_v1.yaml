@@ -1,0 +1,47 @@
+# Execution authorization for the M4-v2 AE2 pre-fit surprise diagnostics (M4-v2-AE2-AUTH). Schema: AUTH_SCHEMA in
+# src/research/m4v2_ae2/authorization.py (frozen at m4-v2-ae2-implementation-v1 -> 5f45478).
+# Single use: the run writes data/reports/m4v2_ae2/v1/run-01, which must not exist. Contains no credentials.
+m4v2_ae2_authorization:
+  authorized: true
+  ae2_scope: "m4-v2-ae2-surprise-diagnostics-v1"
+  d14_result_binding:
+    path: "metadata/research/m4v2_inventory_d14_result_binding_v1.json"
+    commit: "631eeab64298031e649e562e14bc151d4e3a5709"
+    sha256: "0ed2cb639060448a61d187733020835bf4877b92586f748fa0ac04af280d54ae"
+  estar_v2_fingerprint: "b2dbf70b3d256050be3a2ce84f4cdc1a0a45d61fed683999fb9c56323cf2a799"
+  clarification:
+    path: "docs/research/m4_v2_ae2_numerical_clarification_01.md"
+    tag: "m4-v2-ae2-numerical-clarification-01"
+    commit: "dd91be146b6d31acd1b62bcd33f1c77455e54587"
+    sha256: "94b4d5ecc31d469d08dd2146c5106494f22c013adf749808607a2d12e01da6fb"
+  event_table:
+    path: "data/processed/event_response/event_response_v2.parquet"
+    byte_sha256: "5bbdb16dc7256763d80c7bef39ae82be83ce7619f4cdee0091410e80364f3e03"
+  ae2_code_sha256: "383d268cccbb470ff2011b77186ee2aff695db7a4a4ea72a4affb1e4301339cf"
+  ae2_test_sha256: "f21ae53f63ca640b35e766922e09fbebf595223bc56e200681b95b89e8634e53"
+  third_party_versions:
+    "dist:PyYAML": "6.0.3"
+    "dist:certifi": "2026.7.22"
+    "dist:charset-normalizer": "3.5.1"
+    "dist:exchange_calendars": "4.5.6"
+    "dist:idna": "3.19"
+    "dist:korean_lunar_calendar": "0.4.0"
+    "dist:numpy": "2.0.2"
+    "dist:pandas": "2.3.3"
+    "dist:pandas_market_calendars": "4.6.1"
+    "dist:pyarrow": "21.0.0"
+    "dist:pyluach": "2.3.0"
+    "dist:python-dateutil": "2.9.0.post0"
+    "dist:pytz": "2026.3.post1"
+    "dist:requests": "2.32.5"
+    "dist:six": "1.17.0"
+    "dist:toolz": "1.1.0"
+    "dist:tzdata": "2026.3"
+    "dist:urllib3": "2.6.3"
+    openssl: "OpenSSL 3.5.9 29 Sep 2026"
+    python: "3.12.15"
+  output_dir: "data/reports/m4v2_ae2/v1/run-01"
+  approved_by: "handybald"
+  approval_date: "2026-11-03"
+  expires_on: "2026-11-09"
+  statement: "I authorize exactly one run of the frozen M4-v2 AE2 descriptive pre-fit surprise diagnostics (m4-v2-ae2-implementation-v1, 5f4547898b9bd83e146fdc85736be799257410ba) under the approved numerical clarification m4-v2-ae2-numerical-clarification-01 (dd91be1, 94b4d5ec), on the D14 GO-ELIGIBLE result bound at 631eeab with E*-v2 b2dbf70b and the trusted acq-v2 Stage-B snapshot sha256:5c590db758c9c5086c4c870ae8380aa6291a8e72381e6dcef80fe7adf6bb54b1 (Stage-B record c7046ce5; methodology 39be98f; recovery amendment 201baad, 648e395a), writing only to data/reports/m4v2_ae2/v1/run-01. Only the four permitted D14 CSVs and the seven-column event projection may be read; no price, bar value, return, target, feature, prediction, loss or model output may be read or computed. This does not authorize any change to eligibility, E*-v2, G, decision ages, panel membership or thresholds, nor any predictive computation, calibration, model fitting, hypothesis testing, or a second or recurring run."
