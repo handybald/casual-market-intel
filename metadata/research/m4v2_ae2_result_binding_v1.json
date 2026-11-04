@@ -1,0 +1,444 @@
+{
+  "binding": {
+    "approved_by": "handybald",
+    "binding_date": "2026-11-04",
+    "instruction": "M4-v2-AE2-RESULT-BINDING-01",
+    "single_use": "The single authorized §AE2 run-01 is consumed and must not be repeated. The production gate refuses any further run with output_exists while data/reports/m4v2_ae2/v1/run-01 exists.",
+    "status": "COMPLETE"
+  },
+  "data_provenance": {
+    "d14_result_binding": {
+      "commit": "631eeab64298031e649e562e14bc151d4e3a5709",
+      "d14_manifest_sha256": "8c41c4a7e3ce501887b21a58dc4024e181363f39d2490cacdff9b58f80a014e6",
+      "d14_outputs_verified": {
+        "bar_status_A_prime.csv": "5918610f19be305d7c464781722ed554e1a4fe13f537ae95e82d1e51934bddcd",
+        "bar_status_B.csv": "6892ac172ea5e51190482e1335dc6ad9f6688f348ffc4e8e494b88d421538cfd",
+        "bar_status_C.csv": "50cb5cadc2154d50908f95e7b449bc1097db24c50a2f22653b309203e74dfc95",
+        "boundaries.csv": "00fea2286b648ea442817ee47645fe2d21028b7acbda4592f578fddd500a63a8",
+        "calendar.csv": "9456d03e436348d3a7d222dce28e8e0466904884e4ec8404ae3ce45aa65da2b1",
+        "counts.csv": "44ed5399437418b902f9caac0c758341616ed6d42af5c2c0548b478b84707228",
+        "cross_version_reconciliation.csv": "11dc24b09cac01e9684576922473e2918caacd766d5eb95b4e3114a7dc072f91",
+        "diagnostics.csv": "f58842facf7c99819932ecba39e992fb1449884cb71933b3628bf28d263015bd",
+        "existence_C.csv": "8eda5a7acdc14361c21d76c4d0d08f0636700b227d8376fb14b7cb47f112ceb6",
+        "family_status.csv": "38f8b9f1e8ec1ed9a8741f9af9449c68a97643b5f095f518dab9cf01b202144e",
+        "good_friday.csv": "c950f29e41017a069f487feb67f8da18a9f056d141da43cace3a563289da4eca",
+        "manifest.json": "8c41c4a7e3ce501887b21a58dc4024e181363f39d2490cacdff9b58f80a014e6",
+        "observation_detail.csv": "c79651899d496fab9bfab98ba1cf3b1f0cc81e85514f60458178c7ba8c8943ce",
+        "panel_eligibility.csv": "aa7e7392ab46efc835d1d3213008792354c60cac2a612044a15ed3edd7eec450",
+        "panel_summary.csv": "c0b0e80322c94c88530da8fdd760505958d19b85b79666a6a4d1dec668860a2f",
+        "provenance_coverage.csv": "ca9dd2bf14814ff26039fec110a568fb805bce8cba88bb8d80fe28eafce93494",
+        "status_summary.csv": "e0dc909a18242f1579bfd5468c990d7057d7af6de839f6b9db0ae73a6611f1d7",
+        "unplaceable.csv": "32cd00c6b66560ca8050234df0cc0f89da1e91e672bcc0396a9d975a3473ffd5"
+      },
+      "path": "metadata/research/m4v2_inventory_d14_result_binding_v1.json",
+      "sha256": "0ed2cb639060448a61d187733020835bf4877b92586f748fa0ac04af280d54ae",
+      "verdict": "GO-ELIGIBLE"
+    },
+    "estar_v2": {
+      "fingerprint": "b2dbf70b3d256050be3a2ce84f4cdc1a0a45d61fed683999fb9c56323cf2a799",
+      "id": "Estar-v2-b2dbf70b3d256050"
+    },
+    "event_table": {
+      "byte_sha256": "5bbdb16dc7256763d80c7bef39ae82be83ce7619f4cdee0091410e80364f3e03",
+      "content_sha256": "not computed at §AE2 (clarification C10.3); the canonical content-hash verification remains outstanding at the inherited pre-predictive-computation boundary",
+      "path": "data/processed/event_response/event_response_v2.parquet",
+      "projection": [
+        "event_id",
+        "event_family",
+        "release_timestamp_utc",
+        "symbol",
+        "event_status",
+        "surprise_std_status",
+        "surprise_std"
+      ]
+    },
+    "semantic_inputs": [
+      "data/reports/m4v2_inventory/v1/run-01/bar_status_A_prime.csv",
+      "data/reports/m4v2_inventory/v1/run-01/bar_status_B.csv",
+      "data/reports/m4v2_inventory/v1/run-01/bar_status_C.csv",
+      "data/reports/m4v2_inventory/v1/run-01/panel_eligibility.csv",
+      "data/processed/event_response/event_response_v2.parquet"
+    ],
+    "trusted_snapshot": {
+      "acquisition_id": "alpaca-sip-m4v2-acq-v2",
+      "final_dataset_fingerprint": "sha256:5c590db758c9c5086c4c870ae8380aa6291a8e72381e6dcef80fe7adf6bb54b1",
+      "stage_b_binding_commit": "1e7129b6d097f2b8b9d83efba1909d7821c231ce",
+      "stage_b_record_path": "config/m4v2_stage_b_verification_v2.yaml",
+      "stage_b_record_sha256": "c7046ce5d04a89a696a5c4b672f909ac54917004dadf4ea9bccf301de3ecd3ca"
+    }
+  },
+  "enforcement": "Standalone, append-only research metadata record. It is not read or enforced by any frozen production loader; it binds existing artifacts by SHA-256 only.",
+  "execution": {
+    "ae2_scope": "m4-v2-ae2-surprise-diagnostics-v1",
+    "authorization": {
+      "approval_date": "2026-11-03",
+      "approved_by": "handybald",
+      "commit": "be5d89fa3c2591d3b0776c905402164da934d342",
+      "expires_on": "2026-11-09",
+      "path": "config/m4v2_ae2_authorization_v1.yaml",
+      "sha256": "0f3577cf272c2c8de6c811c8eef3bb618a1d14945ba583a20edb0248fd23bc80"
+    },
+    "command": "~/.venvs/cmi-m4v2-py312/bin/python -B scripts/run_m4v2_ae2.py real --authorization config/m4v2_ae2_authorization_v1.yaml",
+    "console_output": "COMPLETE",
+    "ended_utc": "2026-11-04T20:03:24Z",
+    "evidence_files": {
+      "console_log": {
+        "location": "$HOME/m4v2-ae2-exec.log",
+        "sha256": "ec6e9df40175700c61cbc9da10b6f7c1dc5c50c80f9d1d687c3b31eaee220b2f"
+      },
+      "status_file": {
+        "content": "start_utc=2026-11-04T20:03:22Z\nend_utc=2026-11-04T20:03:24Z\nexit_code=0\nstatus=COMPLETE\nevidence_log=~/m4v2-ae2-exec.log\nevidence_log_sha256=ec6e9df40175700c61cbc9da10b6f7c1dc5c50c80f9d1d687c3b31eaee220b2f\n",
+        "location": "$HOME/m4v2-ae2-exec.status",
+        "sha256": "924f80564e1846e4fb7be0c5b4a843b756ee5c4e0829addf2a60a66829934d96"
+      },
+      "stderr": {
+        "location": "$HOME/m4v2-ae2-exec.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "location": "$HOME/m4v2-ae2-exec.stdout",
+        "sha256": "a4bccf5c13ef5ff8311e59b34d492bc7072a55298723601a6a9c127053aee8fc"
+      }
+    },
+    "evidence_limitation": "The evidence files were written by the executing assistant and are consistent with one run. They are not an independent process-level attestation and do not cryptographically prove that no unlogged execution occurred.",
+    "head_at_execution": "be5d89fa3c2591d3b0776c905402164da934d342",
+    "output_dir": "data/reports/m4v2_ae2/v1/run-01",
+    "process_exit_code": 0,
+    "profile": "real",
+    "single_run": true,
+    "started_utc": "2026-11-04T20:03:22Z"
+  },
+  "frozen_identities": {
+    "implementation": {
+      "behavior_code_file_count": 40,
+      "behavior_code_files": [
+        {
+          "path": "scripts/run_m4v2_ae2.py",
+          "sha256": "e4babac023d28c5a4a8a9f5b518deb43ea64937648e516aca821b8a4aab08c5f"
+        },
+        {
+          "path": "src/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "src/data/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "src/data/market_exceptions.py",
+          "sha256": "495ec22ac91bbdfc255167fc1b6e5fc69146801aaf5aad55502fe5c9b4d4a414"
+        },
+        {
+          "path": "src/research/__init__.py",
+          "sha256": "9ee1040507ddb9b23ab927e833d6cd261ab5ebc0ae1037a6ac6c9cf01e6c10c0"
+        },
+        {
+          "path": "src/research/m4v2_acquisition/__init__.py",
+          "sha256": "7f2ee63a07c274b0392c7993f6b9a0fc94b331f11a6de8099423e3ce2715352d"
+        },
+        {
+          "path": "src/research/m4v2_acquisition/contract.py",
+          "sha256": "a486d84968cd337ac7b43456eac65b592caa2620b345bfa4437407f885f59aba"
+        },
+        {
+          "path": "src/research/m4v2_acquisition/errors.py",
+          "sha256": "3fd226ca93083c8a1023000ff2888bfc9151a69d0c86c9e051427f8cbd5482cd"
+        },
+        {
+          "path": "src/research/m4v2_acquisition/gitcheck.py",
+          "sha256": "64a320daa00234400d136cfa13e522edff98cbb2d95c732263658c88ff8c754e"
+        },
+        {
+          "path": "src/research/m4v2_acquisition/provenance.py",
+          "sha256": "81354bfa0f9db72da56a783e8be0a1b481ded6d4adc384f8735e3078fe658359"
+        },
+        {
+          "path": "src/research/m4v2_acquisition/strict_yaml.py",
+          "sha256": "0ee6529d0a5743029a309f95773f7150ed38153abf446fcedeef0d47d1707a6a"
+        },
+        {
+          "path": "src/research/m4v2_ae2/__init__.py",
+          "sha256": "e799042ee04aa8e9696968cd0e3d31c278e698daacd1d48f4750621a1938e6ea"
+        },
+        {
+          "path": "src/research/m4v2_ae2/authorization.py",
+          "sha256": "6d4c99b73e4707df97cd41d86f35885937ed4794c8c76a53d0485d7a03d25aef"
+        },
+        {
+          "path": "src/research/m4v2_ae2/diagnostics.py",
+          "sha256": "193b4e40f54e53dcc17ac45279713ebd1c39084491463370a10f6556adba5035"
+        },
+        {
+          "path": "src/research/m4v2_ae2/frozen.py",
+          "sha256": "91ea298690fce9631726d41052525bc94ec5fbf9c660f7f7e6274b41bb589611"
+        },
+        {
+          "path": "src/research/m4v2_ae2/population.py",
+          "sha256": "26e9a8dc810d2d7eb50a472260ae332dd6b8320844c1bbbfd694349090469c99"
+        },
+        {
+          "path": "src/research/m4v2_ae2/provenance.py",
+          "sha256": "639566aeb04fef236456e3595b78539bca166923252cf4f092eed55c550d763c"
+        },
+        {
+          "path": "src/research/m4v2_ae2/runner.py",
+          "sha256": "9c33c7af339f38028eb70d09989eb543fede60ebc311280a3ff8b178c16f1e19"
+        },
+        {
+          "path": "src/research/m4v2_ae2/sources.py",
+          "sha256": "4ec7e5d395a692efeb3ff309106fc2f2fb335daf3d04f44842e3ee69bda61817"
+        },
+        {
+          "path": "src/research/m4v2_ae2/stats.py",
+          "sha256": "63efcbbb16427b5fd645c170de1d331dd2007466288a526ace5a288673f1b715"
+        },
+        {
+          "path": "src/research/m4v2_inventory/__init__.py",
+          "sha256": "0a08f3616eb36d13adb864b9f503d2f743a0d0a06e0026734847b80f39ee939b"
+        },
+        {
+          "path": "src/research/m4v2_inventory/frozen.py",
+          "sha256": "a15519b33f540cd6ffbccef6c197e4d48d9c3bc05e518aaf2b210d7eeb8921f2"
+        },
+        {
+          "path": "src/research/m4v2_inventory/outputs.py",
+          "sha256": "2d7391f0a61412e84b7273b902cf4d9dd1d14cc61d6d4dfd40135cc0f855f12b"
+        },
+        {
+          "path": "src/research/predictive_value/__init__.py",
+          "sha256": "d4b62783a247e72ff5c8c49d9cbd9c5cd5197f005b6afaf3ac2c1f0262f318f6"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/__init__.py",
+          "sha256": "f29ea925390b2f5cb09e8c6de1508a88ce9357f083bd02a6c9e1daa5ff120193"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/access.py",
+          "sha256": "0de40b67e8c5ecbf22d521fb3086987308e06f4a497c6d5dcc8a8edb8ce081bd"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/authorization.py",
+          "sha256": "3d564bef0ae806c3e880f795a44f58d47b4e1583da7b176634fe41a6527afb3d"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/bars.py",
+          "sha256": "ea049d678eba96b2400f0d51b4203130b6c4b1fad2b6407d3c8fb55c97d63423"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/calendar.py",
+          "sha256": "5a851fd181d0e062bda3757561970a2fcb8835c021228c3e8d64134a90b76f1b"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/config.py",
+          "sha256": "9a637871ea51e3ac71efa2785eb695839dfec5addb1f4b371c6798292a7122c2"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/errors.py",
+          "sha256": "33d3ea30cf72606687ec4eaff794a45e645b1d17ece17f856634347309734d4b"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/estar.py",
+          "sha256": "46ae57ab673c9f8e42e1ba281fb902d121003d219597a6da87307fc6b45f0926"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/feasibility.py",
+          "sha256": "9d52f7741adc7525699ee57d0ec382445da7a4ea56b88ba1cdeaad80963a83aa"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/frozen.py",
+          "sha256": "ea2d03fb9dad125dbf0eecb80b2ba98fa8f398928b4e6447a7042f66b7327397"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/paths.py",
+          "sha256": "3dbbf0a1b8dfa7c26442bdb0f0d24c5a7fbdfa7cc93a5d9b186d768404d165aa"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/provenance.py",
+          "sha256": "d3ba2d498c3896a6b364a6aa3ff72159d130d767e7776afab98df40ccd15486a"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/publish.py",
+          "sha256": "823c89129c14c33a59694e55fd4c23f7fd60a99043e7b459a9bbf1e425d62069"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/runner.py",
+          "sha256": "7db6c2a71409861a3972c72742291fc0dde11e4ab51abcf0a00f99d4dfccdd7e"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/serialize.py",
+          "sha256": "1fc981c610dea4ca71ef5ed9b3e86843da3de624d377fa97f5af8a909c7a6d41"
+        },
+        {
+          "path": "src/research/predictive_value/inventory/tables.py",
+          "sha256": "1f9ed9a671b1910c9dd557e39ad78b42503eb53bbcc22951f9edea936d10899f"
+        }
+      ],
+      "behavior_code_sha256": "383d268cccbb470ff2011b77186ee2aff695db7a4a4ea72a4affb1e4301339cf",
+      "commit": "5f4547898b9bd83e146fdc85736be799257410ba",
+      "dependency_scope": "static AST import closure of src/research/m4v2_ae2/** and scripts/run_m4v2_ae2.py over repository-local src.* modules, including executed package __init__ files; third-party libraries by distribution version only",
+      "tag": "m4-v2-ae2-implementation-v1",
+      "tag_object": "fff5d5b85642728af3e4da45dee3db244aa9ad5b",
+      "test_files": [
+        {
+          "path": "tests/_m4v2_ae2_fixtures.py",
+          "sha256": "2fb785e6260b0f808d644ff45d07ab75340b11c20bfc42314f30c24cd4dcf2ad"
+        },
+        {
+          "path": "tests/test_m4v2_ae2.py",
+          "sha256": "9e97846c2c5bf0fb9e0c42350c2d157b80e5b4367b171d29086edc0e5f9fed1a"
+        }
+      ],
+      "test_sha256": "f21ae53f63ca640b35e766922e09fbebf595223bc56e200681b95b89e8634e53"
+    },
+    "methodology": {
+      "commit": "39be98fbf3653a6537b386ca95c4f0b8250f8682",
+      "documents": {
+        "docs/research/m4_v2_methodology_protocol.md": "e35bd6be7a1848346416ae13ee0173c46ca2366b0af6d0c1da9d7f2abb997617",
+        "docs/research/m4_v2_research_problem_definition.md": "46d80841a0635a42eb46c82be0640c93a9bfe20ed36de79128a48fa0f7b0c329"
+      },
+      "tags": [
+        "m4-v2-problem-definition",
+        "m4-v2-methodology-protocol"
+      ]
+    },
+    "numerical_clarification": {
+      "commit": "dd91be146b6d31acd1b62bcd33f1c77455e54587",
+      "path": "docs/research/m4_v2_ae2_numerical_clarification_01.md",
+      "sha256": "94b4d5ecc31d469d08dd2146c5106494f22c013adf749808607a2d12e01da6fb",
+      "tag": "m4-v2-ae2-numerical-clarification-01",
+      "tag_object": "2b1bd852ae58fdb6843f7b43765ab4291a4f66d0"
+    },
+    "recovery_amendment": {
+      "commit": "201baad12ab96b90fb60c743503599bba9ea6ebf",
+      "path": "docs/research/m4_v2_acquisition_recovery_amendment_01.md",
+      "sha256": "648e395a7647f9de94d83fed56a4591de62950de360a08d4439a3ae862ac299a",
+      "tag": "m4-v2-acquisition-recovery-amendment-01"
+    },
+    "runtime": {
+      "dist:PyYAML": "6.0.3",
+      "dist:certifi": "2026.7.22",
+      "dist:charset-normalizer": "3.5.1",
+      "dist:exchange_calendars": "4.5.6",
+      "dist:idna": "3.19",
+      "dist:korean_lunar_calendar": "0.4.0",
+      "dist:numpy": "2.0.2",
+      "dist:pandas": "2.3.3",
+      "dist:pandas_market_calendars": "4.6.1",
+      "dist:pyarrow": "21.0.0",
+      "dist:pyluach": "2.3.0",
+      "dist:python-dateutil": "2.9.0.post0",
+      "dist:pytz": "2026.3.post1",
+      "dist:requests": "2.32.5",
+      "dist:six": "1.17.0",
+      "dist:toolz": "1.1.0",
+      "dist:tzdata": "2026.3",
+      "dist:urllib3": "2.6.3",
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+      "python": "3.12.15"
+    }
+  },
+  "outputs": {
+    "administrative": {
+      "data/reports/m4v2_ae2/v1/run-01/manifest.json": {
+        "role": "provenance-only manifest (identities only; not a §AE2 scientific output, clarification C9.1)",
+        "sha256": "3d719cba09ab0357fb2f21796507b1e8b031f49245bc37c9029c9188ae8403c1"
+      }
+    },
+    "file_count": 4,
+    "scientific": {
+      "data/reports/m4v2_ae2/v1/run-01/s_abs_quartile_eligibility.csv": {
+        "data_rows": 72,
+        "role": "§AE2 item 2: eligibility counts by |S| quartile",
+        "sha256": "0ac52b1678a5437d127820b9cc5618dd20baca3a0f380b14157db0d507a5f65c"
+      },
+      "data/reports/m4v2_ae2/v1/run-01/s_sign_eligibility.csv": {
+        "data_rows": 54,
+        "role": "§AE2 item 1: eligibility counts by sign of S",
+        "sha256": "cd284bc927dfdaa39b5ae5631ae6aa8dc0423415d22aef762f3325bdb27adce0"
+      },
+      "data/reports/m4v2_ae2/v1/run-01/s_spearman.csv": {
+        "data_rows": 18,
+        "role": "§AE2 item 3: Spearman rank correlation of |S| and eligibility (rho_e6)",
+        "sha256": "df11a7a3950887333472d15bb3db3f112b6b69ec5b70455331c64cbdfc1b5d96"
+      }
+    },
+    "storage": "The outputs are git-ignored (data/reports/) and are NOT stored in git; this record binds them by hash only. No independent archival copy exists at binding time."
+  },
+  "population_facts": {
+    "design_c_eligibility_rows_reconciled": 764,
+    "families": {
+      "CORE_CPI_MOM": {
+        "placeable_family_clusters": 127,
+        "usable_s": 115
+      },
+      "CPI_MOM": {
+        "placeable_family_clusters": 127,
+        "usable_s": 115
+      },
+      "NFP": {
+        "placeable_family_clusters": 128,
+        "usable_s": 116
+      }
+    },
+    "good_friday": {
+      "all_preserved_in_population": true,
+      "clusters": 5,
+      "usable_family_cluster_observations": 7
+    },
+    "placeable_definition": "the matched domain M(f): family-clusters listed in the design-C panel_eligibility.csv (clarification C3.1)",
+    "quartile_rows_reconciled": 72,
+    "sign_rows_reconciled": 54,
+    "source": "independent Codex results review (as relayed by the owner); counts restated, not reinterpreted",
+    "spearman_values_independently_reproduced": 18
+  },
+  "record_type": "m4v2_ae2_result_binding",
+  "record_version": 1,
+  "research_stage": "M4-v2 §AE2 post-inventory, pre-fit descriptive surprise diagnostics",
+  "scientific_boundary": [
+    "§AE2 is descriptive; its diagnostics are not gates.",
+    "No return, outcome or market-price data were accessed.",
+    "No predictive computation occurred.",
+    "No eligibility indicator, E*-v2, G, decision age, panel membership or threshold was modified.",
+    "No model fitting, calibration or significance testing occurred.",
+    "The canonical event-table content-hash requirement remains outstanding at the inherited pre-predictive-computation boundary.",
+    "The original M4-v1 NO GO remains unchanged."
+  ],
+  "signature_note": "Automated checks are recorded as evidence, not as cryptographic or human signatures.",
+  "verification_provenance": [
+    {
+      "actor": "Claude (automated assistant)",
+      "date": "2026-11-04",
+      "step": "single execution and report",
+      "task": "M4-v2-AE2-EXEC"
+    },
+    {
+      "actor": "Codex (automated reviewer, as relayed by the owner)",
+      "scope": "independent numerical recalculation of the population, all 54 sign rows, all 72 quartile rows and all 18 Spearman values from the permitted inputs, without invoking the frozen production runner; reconciliation of the 764 design-C eligibility rows and the Good Friday clusters; source and output identities",
+      "step": "independent read-only result verification",
+      "verdict": "M4-v2-AE2 RESULTS INDEPENDENTLY VERIFIED — READY FOR RESULTS BINDING"
+    },
+    {
+      "actor": "Claude (automated assistant)",
+      "checks": [
+        "4/4 output files present, exact file set; SHA-256 equal the expected values and the manifest",
+        "4/4 execution-evidence SHA-256 equal the expected values",
+        "authorization record bytes equal the committed, approved version",
+        "AE2 code (40-file closure) and test aggregates recomputed and equal",
+        "clarification, methodology, recovery amendment, Stage-B and C3 identities unchanged",
+        "D14 binding unchanged; 18/18 D14 output SHA-256 equal; E*-v2 reconstructed from the eight files",
+        "event-table byte SHA-256 equal (opaque hash; not parsed)",
+        "design-C panel_eligibility.csv has 764 rows; good_friday.csv lists 5 distinct clusters",
+        "no diagnostic was recomputed and no surprise value was read during binding"
+      ],
+      "date": "2026-11-04",
+      "step": "binding-time verification",
+      "task": "M4-v2-AE2-RESULT-BINDING-01"
+    },
+    {
+      "actor": "handybald (project owner)",
+      "date": "2026-11-04",
+      "instruction": "M4-v2-AE2-RESULT-BINDING-01",
+      "step": "approval of result binding"
+    }
+  ]
+}
