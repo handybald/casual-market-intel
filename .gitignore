@@ -17,3 +17,10 @@ data/manifests/**
 
 # Generated cross-source validation reports
 data/reports/
+
+# Research workspace (consolidated 2026-12-12). Kept out of Git until the owner decides
+# otherwise: tracking it would publish restricted-provenance material to the remote.
+/research/
+
+# Restricted M3 results: hash-only, must never be tracked (purged from history 2026-12-12)
+/docs/research/information_decay_v1_amendment_03_results.md

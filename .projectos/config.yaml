@@ -1,0 +1,56 @@
+schema_version: 1
+project:
+  id: causal-market-intel
+  name: Causal Market Intelligence
+  task_prefix: CMI
+  management_dir: .projectos/management
+git:
+  base_branch: feat/information-decay-analysis
+  isolate_worktree: true
+  worktree_files: {}
+agents: {}
+execution:
+  autonomy_level: 1
+  allow_local_commits: false
+  allow_push: false
+  auto_merge: false
+  agent_access: sandboxed
+verification:
+  test_commands: []
+  lint_commands: []
+  typecheck_commands: []
+  command_timeout_seconds: 900
+  skip_for_docs_only: true
+  docs_patterns:
+  - '*.md'
+  - '*.markdown'
+  - '*.rst'
+  - '*.txt'
+  - docs/*
+  - LICENSE*
+  components: []
+approval:
+  product_decisions: true
+  major_architecture_changes: true
+  new_dependencies: true
+  production_deployment: true
+  destructive_operations: true
+  merge: true
+telegram:
+  enabled: true
+  allow_remote_execution: false
+  allow_remote_merge: false
+management:
+  checkpoint_commits: false
+autopilot:
+  enabled: false
+  include_backlog: false
+  max_runs_per_day: 4
+quality:
+  merge_gate: false
+  merge_commands: []
+  merge_timeout_seconds: 1800
+workflow_profile: strict
+context:
+- docs/project/AGENT_HANDOFF.md
+- docs/project/SCIENTIFIC_GOVERNANCE.md

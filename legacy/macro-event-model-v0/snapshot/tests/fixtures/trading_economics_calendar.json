@@ -1,0 +1,25 @@
+[
+  {
+    "CalendarId": "us-cpi-2024-01",
+    "Country": "United States",
+    "Date": "2024-01-11T08:30:00",
+    "Event": "Inflation Rate MoM",
+    "Actual": "0.3%",
+    "Forecast": "0.2%",
+    "Previous": "0.1%",
+    "Revised": null,
+    "Unit": "%"
+  },
+  {
+    "CalendarId": "us-nfp-2024-07",
+    "Country": "United States",
+    "Date": "2024-07-05T08:30:00",
+    "Event": "Non Farm Payrolls",
+    "Actual": "206K",
+    "Forecast": "190K",
+    "Previous": "218K",
+    "Revised": "215K",
+    "Unit": "Thousand"
+  }
+]
+

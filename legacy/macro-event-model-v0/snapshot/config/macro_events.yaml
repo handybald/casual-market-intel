@@ -1,0 +1,35 @@
+country: United States
+
+events:
+  - name: CPI
+    provider_event: Inflation Rate MoM
+    official_series: CPIAUCSL
+  - name: Core CPI
+    provider_event: Core Inflation Rate MoM
+    official_series: CPILFESL
+  - name: Nonfarm Payrolls
+    provider_event: Non Farm Payrolls
+    official_series: PAYEMS
+  - name: Unemployment Rate
+    provider_event: Unemployment Rate
+    official_series: UNRATE
+  - name: Average Hourly Earnings
+    provider_event: Average Hourly Earnings MoM
+    official_series: CES0500000003
+
+market_symbols:
+  - QQQ
+  - SPY
+
+start_date: 2015-01-01
+end_date: null
+
+# Trading Economics access varies by subscription. Set this only after confirming
+# that the account returns historical, point-in-time forecasts/consensus values.
+trading_economics_point_in_time_consensus: false
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+
