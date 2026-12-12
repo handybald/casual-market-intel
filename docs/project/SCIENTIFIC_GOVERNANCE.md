@@ -119,7 +119,8 @@ mix them.
 
 Restricted, so no agent reads it:
 - M3 result bodies (`docs/research/*_results.md`, `m3_integrated_research_report.md`), including the
-  untracked `information_decay_v1_amendment_03_results.md`, which is checked by hash only.
+  git-ignored `information_decay_v1_amendment_03_results.md`, which is checked by hash only and must
+  never be tracked (it was purged from history on 2026-12-12 after an accidental commit).
 - E\* scientific data.
 - Contents of `data/` (licensed market data; git-ignored).
 - `.env` (credentials; git-ignored).

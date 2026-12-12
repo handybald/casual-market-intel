@@ -65,8 +65,8 @@ Frozen M3 methodology, synthetic calibration, then real-data information profile
 | `m3-ksg-sensitivity-v1` | 2026-10-09 | KSG estimator sensitivity, with D8 limitations |
 | `m3-integrated-research-v1` | 2026-10-09 | Integrated report; experimental M3 closed |
 
-**M3 results are restricted and are not restated anywhere in `docs/project/`.** The untracked
-`docs/research/information_decay_v1_amendment_03_results.md` is checked by hash only
+**M3 results are restricted and are not restated anywhere in `docs/project/`.** The git-ignored
+`docs/research/information_decay_v1_amendment_03_results.md` (never to be tracked) is checked by hash only
 (`8afe2d8a…975c`, 5,753 bytes).
 
 ## 4. Predictive-value question — M4-v1 (2026-10-09 → 2026-10-17): NO GO

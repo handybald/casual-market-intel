@@ -16,11 +16,11 @@ last manifest entry (2026-11-26) all state them.
 | Item | Value |
 |---|---|
 | Canonical root | `~/workspace/Repos/causal-market-intel/` |
-| Active branch / HEAD | `feat/information-decay-analysis` @ `52d38e7` (= Gate A tag `m4-v2-s3-clar01-gate-a-v1`) |
-| `main` | `1cb3ccf` (stale; 41 commits behind HEAD) |
+| Active branch / HEAD | `feat/information-decay-analysis`; Gate A freeze `52d38e7` (tag `m4-v2-s3-clar01-gate-a-v1`) plus the consolidation commit and tracker tidy-up |
+| `main` | Fast-forwarded to the active branch on 2026-12-12 (all finished branches merged; merged side branches deleted) |
 | Remote | `origin git@github.com:handybald/casual-market-intel.git` (the "casual" spelling is historical and real) |
-| Unpushed | 23 commits on the active branch, including the Gate A freeze commit; 14 of 25 tags local only. **Push requires owner action** |
-| Working tree | Untracked restricted `docs/research/information_decay_v1_amendment_03_results.md` (hash-only) plus the uncommitted consolidation additions (see MIGRATION_REPORT §4) |
+| Push state | `main`, the active branch and all 25 tags are on `origin` (owner-authorized push, 2026-12-12) |
+| Working tree | Clean. Restricted `docs/research/information_decay_v1_amendment_03_results.md` stays on disk, git-ignored and hash-only (purged from history 2026-12-12, MIGRATION_REPORT §11) |
 | Project OS | Registered `causal-market-intel` / `CMI`; 23 tasks (15 backlog, 8 blocked); no runs |
 | Research workspace | Still at `~/workspace/Research/causal-market-intel/`. Cutover CUT-1 is blocked by an active Antigravity session. A verified staging copy exists |
 

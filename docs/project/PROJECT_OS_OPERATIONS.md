@@ -26,7 +26,7 @@ duplicated.
 
 | Key | Value | Why |
 |---|---|---|
-| `git.base_branch` | `feat/information-decay-analysis` | `init` defaulted to `main`, but `main` (`1cb3ccf`) is 41 commits behind and lacks all M3/M4 work and the Gate A tag |
+| `git.base_branch` | `feat/information-decay-analysis` | `init` defaulted to `main`, which was then 41 commits behind. Since 2026-12-12 `main` is fast-forwarded to the same tip, so either works; keep the active branch until the owner says otherwise |
 | `execution.autonomy_level` | `1` | Human authorization is required before any implementation (enforced) |
 | `workflow_profile` | `strict` | Strictest built-in workflow |
 | `execution.agent_access` | `sandboxed` | Agents run under provider sandboxes |

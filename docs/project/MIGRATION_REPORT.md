@@ -54,7 +54,7 @@ was performed.
 | "casual-market-intel" | It is the GitHub remote name of the canonical repo, not a separate repository | None |
 | Walletify, shitpostBot, portfolioManager, cv, satellite, Project OS | Unrelated | Not touched |
 
-## 4. Changes made to the repository (uncommitted; review with `git status`)
+## 4. Changes made to the repository (committed afterwards by the owner; see §11)
 
 - `.gitignore`: appended `/research/` (4 lines). This is the only tracked-file modification.
 - Created by `pos init`: `.projectos/` (config, manifest, management templates), `AGENTS.md`, `CLAUDE.md`.
@@ -139,9 +139,28 @@ was executed.**
 | Item | Owner of next step |
 |---|---|
 | CUT-1 cutover (§6) | Research owner, after the Antigravity session ends |
-| Commit the consolidation files (review the exact file list in §4; do not use `git add -A`, because the untracked restricted M3 file must stay out) | Research owner |
-| Push 23 local commits and 14 local tags (they exist only on this machine and in the backup bundle) | Research owner |
+| ~~Commit the consolidation files~~ | Done by the owner (§11) |
+| ~~Push 23 local commits and 14 local tags~~ | Done (§11) |
 | Decide whether `research/` should ever be tracked in Git (gap G-2; publication consequences) | Research owner |
 | Project OS gaps G-1 (protected paths), G-3 (cross-model routing) | Project OS framework change (not done here) |
 | Verification commands (CMI-022) | Developer task |
 | Roadmap WBS 1.7 "no M1 label" vs existing tag `m1-validated-data-pipeline` | Roadmap maintainer, as a reported discrepancy |
+
+## 11. After the report (2026-12-12, owner-instructed)
+
+§2 and §8 above record the state **before** these events and are kept as written.
+
+1. The owner committed the consolidation files as `7863500` and pushed it. That commit also added
+   the restricted M3 results file, so the file was briefly on the **public** remote.
+2. On owner instruction, the file was purged:
+   - backup bundle `~/workspace/.cmi-migration-20261212/pre-purge-allrefs-20261212T223312.bundle`;
+   - `7863500` was amended to `eba960a`, same content minus the file, with the path added to
+     `.gitignore`;
+   - `git push --force-with-lease` replaced the remote branch.
+
+   The file is unchanged on disk (`8afe2d8a…`). GitHub may still serve the orphaned commit by its
+   SHA until GitHub garbage-collects it or Support purges it.
+3. `main` was fast-forwarded to the active branch. Both side branches were already fully merged
+   and were deleted locally and on the remote. `main`, the active branch and all 25 tags were pushed.
+4. The trackers were tidied: resolved items were removed from OPEN_ISSUES, and the git state was
+   refreshed across the docs. No owner record, review artifact or manifest byte was touched.

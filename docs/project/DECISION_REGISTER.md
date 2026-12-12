@@ -82,7 +82,9 @@ These are not scientific decisions.
 | ID | Decision | Authority |
 |---|---|---|
 | INF-1 | Canonical root `~/workspace/Repos/causal-market-intel/`; Project OS id `causal-market-intel`, prefix `CMI` | Owner migration instruction |
-| INF-2 | Project OS `base_branch: feat/information-decay-analysis` (not `main`, which is 41 commits behind and predates M3/M4) | Consolidation agent; reversible in `.projectos/config.yaml` |
+| INF-2 | Project OS `base_branch: feat/information-decay-analysis` (chosen when `main` was 41 commits behind; `main` was fast-forwarded on 2026-12-12, see INF-7) | Consolidation agent; reversible in `.projectos/config.yaml` |
 | INF-3 | Project OS strict settings: autonomy 1, strict profile, sandboxed agent access, no local commits, no remote merge | Consolidation agent; reversible |
 | INF-4 | `macro-event-model-v0` archived as a bundle plus a snapshot under `legacy/`, not merged | Consolidation agent |
 | INF-5 | Research cutover CUT-1 deferred (active Antigravity session in the workspace) | Safety rule from the migration instruction |
+| INF-6 | Restricted M3 file accidentally committed in the consolidation commit and pushed to the public remote: purged by amending that commit and force-pushing with lease; path added to `.gitignore` | Owner instruction 2026-12-12 |
+| INF-7 | `main` fast-forwarded to the active branch; merged branches `fix/mql5-export-runner-review` and `forex-factory-historical-import` deleted; `main`, the branch and all tags pushed | Owner instruction 2026-12-12 |

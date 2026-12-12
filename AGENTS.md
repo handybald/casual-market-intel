@@ -13,7 +13,7 @@ Hard rules (governance prose; Project OS does **not** enforce most of them; see 
    New research artifacts are new versioned files only, created no-overwrite and registered by
    *appending* a manifest entry.
 2. **Never open restricted material:** M3 result documents (`docs/research/*_results.md`,
-   `m3_integrated_research_report.md`, including the untracked amendment-03 results), E\* scientific
+   `m3_integrated_research_report.md`, including the git-ignored amendment-03 results), E\* scientific
    data, or `data/` contents. Hash-only checks are allowed.
 3. **Never run** numerical verification (NV-1), parameter selection, calibration, simulation, design
    draws, seed enumeration, or any scientific pipeline unless a persisted owner record explicitly

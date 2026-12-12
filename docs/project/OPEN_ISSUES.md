@@ -67,7 +67,6 @@ disposition v1; S7 = O3 certification strategy v7.
 |---|---|---|
 | CUT-1 | Finish moving `~/workspace/Research/causal-market-intel` into `research/`, then add the compatibility symlink and manifest entry. Blocked by the active Antigravity session | CMI-021 |
 | VERIFY-CMDS | Configure trusted Project OS verification commands (pytest), after confirming tests touch no restricted data | CMI-022 |
-| PUSH-RISK | 23 local commits (including the Gate A freeze) and 14 freeze tags are not on `origin`. Pushing needs owner action | owner action (not tasked) |
 | G-1 | Project OS cannot protect frozen and research paths (see [SCIENTIFIC_GOVERNANCE.md](SCIENTIFIC_GOVERNANCE.md) §8) | framework gap (not tasked) |
 | DOC-DISC | Roadmap WBS 1.7 says "no M1 label found", but tag `m1-validated-data-pipeline` exists. Report to the roadmap maintainer; do not edit the roadmap from here | (note) |
 | WBS-0.5 | Strategic direction: academic / investment / both (owner) | CMI-023 |
