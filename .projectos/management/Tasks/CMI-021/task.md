@@ -5,13 +5,13 @@ title: '[GOV] CUT-1 — complete research workspace cutover into research/ (BLOC
   active Antigravity session)'
 project: causal-market-intel
 type: chore
-status: blocked
+status: done
 priority: high
 risk: medium
 assigned_role: developer
 dependencies: []
 created_at: '2026-12-12T20:21:25Z'
-updated_at: '2026-12-12T20:21:30Z'
+updated_at: '2026-12-12T21:40:17Z'
 branch: null
 run_id: null
 milestone: Infrastructure

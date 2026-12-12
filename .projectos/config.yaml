@@ -5,7 +5,7 @@ project:
   task_prefix: CMI
   management_dir: .projectos/management
 git:
-  base_branch: feat/information-decay-analysis
+  base_branch: main
   isolate_worktree: true
   worktree_files: {}
 agents: {}

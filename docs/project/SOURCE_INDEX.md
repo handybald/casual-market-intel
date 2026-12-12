@@ -72,6 +72,10 @@ v1–v3 (a B1 review artifact; v1 had defects; v2 is the WIP checkpoint).
 A verdict applies only to the exact claim and text version it reviewed. To find a claim's status, go
 from the closure plan's register to the latest findings file that names it.
 
+## 6a. Agent audits (unreviewed; never evidence by themselves)
+
+- `R/review-artifacts/m4-v2-s3-gate-b-a12-claim-inventory-agy-v1.md` (`64541158…3e49`): Gemini-family read-only A12 claim inventory, 2026-11-25. Summary and reconciliation: [GATE_B_CLAIM_INVENTORY.md](GATE_B_CLAIM_INVENTORY.md).
+
 ## 7. Planning artifacts
 
 `gate-b-consolidated-closure-plan` v1–v18. **v18 §V is the current evidence status.** Each vN is

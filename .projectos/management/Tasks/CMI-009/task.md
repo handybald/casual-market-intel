@@ -27,6 +27,8 @@ Role: Proof Author. Closure plan v18 §V.1 item 4 (not started). Symbolic only; 
 
 # Context
 
+Also: resolve the ρ_S ∈ (0,1) versus [0,1) notation (DREV-09) and reconcile D4/DS7 with OD-01/OD-02/OD-03 (agy audit rows A12-11.3/11.4).
+
 # Scope
 
 # Out of Scope

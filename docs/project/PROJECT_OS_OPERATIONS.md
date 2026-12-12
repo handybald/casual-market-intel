@@ -26,7 +26,7 @@ duplicated.
 
 | Key | Value | Why |
 |---|---|---|
-| `git.base_branch` | `feat/information-decay-analysis` | `init` defaulted to `main`, which was then 41 commits behind. Since 2026-12-12 `main` is fast-forwarded to the same tip, so either works; keep the active branch until the owner says otherwise |
+| `git.base_branch` | `main` | Owner instruction 2026-12-12, after `main` was fast-forwarded to the active branch. It was `feat/information-decay-analysis` before |
 | `execution.autonomy_level` | `1` | Human authorization is required before any implementation (enforced) |
 | `workflow_profile` | `strict` | Strictest built-in workflow |
 | `execution.agent_access` | `sandboxed` | Agents run under provider sandboxes |
@@ -141,9 +141,10 @@ Full detail: [OPEN_ISSUES.md](OPEN_ISSUES.md). Statuses as of 2026-12-12.
 | CMI-018 | **blocked (owner)** | GATEB-EXIT | CMI-001, 013, 014, 016, 017 |
 | CMI-019 | **blocked (owner)** | NV-1 · 4.7.B.C.7 | — |
 | CMI-020 | **blocked (stage)** | C1-IMPL · 4.7.C1 | CMI-018 |
-| CMI-021 | **blocked (active session)** | CUT-1 | — |
+| CMI-021 | **done** (2026-12-12; verification.md) | CUT-1 | — |
 | CMI-022 | backlog | VERIFY-CMDS | — |
 | CMI-023 | **blocked (owner)** | WBS 0.5 | — |
+| CMI-024 | backlog | OP3-NOISE | — |
 
 ## 8. Safe operation and recovery
 

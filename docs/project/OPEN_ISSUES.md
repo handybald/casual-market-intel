@@ -18,20 +18,21 @@ disposition v1; S7 = O3 certification strategy v7.
 |---|---|---|---|---|---|---|---|---|
 | REV-REX | Cross-model review of RE-X1–RE-X16 (RA2, CPRE, RED, S7) | None. Ready once assigned | — | Immutable findings file from a non-Claude reviewer, final-text and claim-specific; author disposition | No | Gate B | Findings persisted and hashed in the manifest; each RE-X claim has a verdict | CMI-001 |
 | OD-IR-LEDGER | Final claim/hash/hypothesis/reviewer ledger (OD-04) | Not started (v18 §V.1 item 6). No ledger artifact on disk | — | New ledger artifact listing every Gate B claim, its exact final-text hash, its hypotheses, and its reviewer and verdict | No | Gate B | Ledger artifact persisted. Uncovered claims identified | CMI-002 |
-| REV-UNCOV | Bounded cross-model review of ledger-identified uncovered claims, including Round-1-only claims (no waiver) | Needs the ledger | OD-IR-LEDGER | Findings files | No | Gate B | Every uncovered claim reviewed or explicitly withdrawn | CMI-003 |
+| REV-UNCOV | Bounded cross-model review of ledger-identified uncovered claims, including Round-1-only claims (no waiver). Known so far: C2′-J repaired text (MATH-01 v6 §K4), O1-a, O2b, O5/G5-3, O4 full corollary, O12/B3-a/Lemma F′, E3, RE C1–C3, NS-b A8, O10/O11 ([GATE_B_CLAIM_INVENTORY.md](GATE_B_CLAIM_INVENTORY.md) §4) | Needs the ledger | OD-IR-LEDGER | Findings files | No | Gate B | Every uncovered claim reviewed or explicitly withdrawn | CMI-003 |
 
 ## B. Gate B: mathematical evidence still owed
 
 | ID | Description | Exact blocker | Dependencies | Owner? | Stage | Completion criterion | Task |
 |---|---|---|---|---|---|---|---|
 | BL-RE-1 | O4/O5 at the parent level for fixed D1 designs. Blocks P4-U-6 integrability (shared with the D1 fixed-design worlds) | Proof not written | — | No | Gate B | Author proof, then cross-model review VERIFIED | CMI-004 |
-| DGP-COMPLETE | DGP-law completeness for D1 and D2, plus a completeness review of DGP-SPEC-01 (v7; RE law now in RA2 §3) | Completeness review not started | — | No | Gate B | Completeness argument and review findings | CMI-005 |
+| DGP-COMPLETE | DGP-law completeness for D1 and D2, plus a completeness review of DGP-SPEC-01 (v7; RE law now in RA2 §3). DGP-SPEC-01 v6/v7 predates Package 5 and needs a conformance update to OD-01–OD-09 | Completeness review not started | — | No | Gate B | Completeness argument and review findings | CMI-005 |
 | H-SUPPORT | Joint H-support scope under approved design/parameter conditions | Not written | DGP-COMPLETE | No | Gate B | Author proof, then review | CMI-006 |
 | O10-O12 | O10 complete NS-a law proof; O12; B3-a (e), (f) and final (d) written verification; NS-a conditional-volatility specification | Proofs open | — | No | Gate B | Author proof, then review | CMI-007 |
 | O11 | NS-a conditional sampler, design-level evidence (certification strategy part) | Open | O10-O12 | No | Gate B (design); C1 and D later | Strategy text, then review | CMI-008 |
-| O6-O7-DOM | O6/O7 domain-level conformance and final parameter-domain conformance under OD-02/OD-03 (v18 §V.1 item 4) | Not started | — | No | Gate B | Conformance analysis, then review | CMI-009 |
+| O6-O7-DOM | O6/O7 domain-level conformance and final parameter-domain conformance under OD-01/OD-02/OD-03 (v18 §V.1 item 4), including the ρ_S ∈ (0,1) versus [0,1) notation (DREV-09) | Not started | — | No | Gate B | Conformance analysis, then review | CMI-009 |
 | ENV-REAL | Real-arithmetic envelope proofs (E3 family) | Open | O11 | No | Gate B | Proofs, then review | CMI-010 |
 | A8-APP | Application of the A8 certification strategy (NS-b) | Open | — | No | Gate B | Application text, then review | CMI-011 |
+| OP3-NOISE | Package 3 lines 614–616 (observation materialization, noise tokens) versus the RNG ledger: resolve or delegate explicitly to C1. Reported by the agy audit (row A12-9.4); first confirm it against O3 strategy v7 | Not started | — | Possibly | Gate B | Reconciliation note, then review or a stated owner question | CMI-024 |
 | SR-7 | Source reconciliation item SR-7 | Open (WP-SRC audited it; no disposition) | — | Possibly (source) | Gate B | Source-reconciliation record; owner disposition if the audit requires one | CMI-012 |
 | O9-CALLMAP | O9 CON-1/CON-2 call-map specification under OD-01, excluding the A14 items (v18 §V.1 item 5) | Not started | (A14 for the full O9) | No | Gate B prospective certification text | Specification, then review | CMI-015 |
 | COST-FINITE | Finite expected configuration work | **UNPROVED** (v18 §V.2). Not listed as a Gate B exit condition | — | — | Recorded risk | — | (risk only) |
@@ -65,7 +66,6 @@ disposition v1; S7 = O3 certification strategy v7.
 
 | ID | Description | Task |
 |---|---|---|
-| CUT-1 | Finish moving `~/workspace/Research/causal-market-intel` into `research/`, then add the compatibility symlink and manifest entry. Blocked by the active Antigravity session | CMI-021 |
 | VERIFY-CMDS | Configure trusted Project OS verification commands (pytest), after confirming tests touch no restricted data | CMI-022 |
 | G-1 | Project OS cannot protect frozen and research paths (see [SCIENTIFIC_GOVERNANCE.md](SCIENTIFIC_GOVERNANCE.md) §8) | framework gap (not tasked) |
 | DOC-DISC | Roadmap WBS 1.7 says "no M1 label found", but tag `m1-validated-data-pipeline` exists. Report to the roadmap maintainer; do not edit the roadmap from here | (note) |

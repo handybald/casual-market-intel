@@ -16,6 +16,6 @@ awaiting cross-model review.
 
 - Start here: [`docs/project/AGENT_HANDOFF.md`](../../docs/project/AGENT_HANDOFF.md)
 - Charter: `docs/project/PROJECT_CHARTER.md` · State: `docs/project/CURRENT_STATE.md`
-- Scientific authority: research workspace (`research/` after cutover; currently
-  `~/workspace/Research/causal-market-intel/`), plus frozen files in `docs/research/`
+- Scientific authority: research workspace `research/` (git-ignored; the old path
+  `~/workspace/Research/causal-market-intel/` is a symlink), plus frozen files in `docs/research/`
 - Task prefix: `CMI` · Tasks index: [[Tasks]] · Roadmap: [[Roadmap]]

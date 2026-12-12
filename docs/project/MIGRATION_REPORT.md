@@ -82,7 +82,7 @@ workspace itself (pending CUT-1, and git-ignored even after it).
 | `baseline-git-{refs,index,status}.txt`, `baseline-repo-docs-research.sha256` | Git and frozen-doc baselines |
 | `cutover.sh` | CUT-1 procedure with preflight, dry-run, execute and rollback |
 
-## 6. Research workspace cutover: CUT-1 (DEFERRED: BLOCKED)
+## 6. Research workspace cutover: CUT-1 (COMPLETED 2026-12-12, see §12)
 
 - **Staging:** COMPLETED and VERIFIED. Hashes, modes, sizes, symlinks and the file tree of the copy
   are identical to the source (548 files, 8,714,470 bytes). The source was re-verified afterwards
@@ -164,3 +164,21 @@ was executed.**
    and were deleted locally and on the remote. `main`, the active branch and all 25 tags were pushed.
 4. The trackers were tidied: resolved items were removed from OPEN_ISSUES, and the git state was
    refreshed across the docs. No owner record, review artifact or manifest byte was touched.
+
+## 12. CUT-1 executed and Project OS base branch (2026-12-12, owner-instructed)
+
+- **Precondition:** the Antigravity session had ended. The dry run found no active users, no change
+  since the baseline, and an intact manifest prefix.
+- **Cutover:** `cutover.sh --execute`:
+  - fresh verified backup at `~/workspace/.cmi-migration-20261212/backup-precutover-20261212T213726Z`;
+  - `mv -n` to `research/`;
+  - destination hashes identical to the source;
+  - symlink `~/workspace/Research/causal-market-intel → research/`, which resolves with no loop;
+  - `research/` confirmed git-ignored;
+  - manifest provenance entry appended, with the earlier prefix verified.
+
+  CMI-021 is done, with `verification.md` as evidence.
+- **agy audit:** that session's final read-only audit (written 2026-11-25) was persisted as
+  `R/review-artifacts/m4-v2-s3-gate-b-a12-claim-inventory-agy-v1.md` with a second manifest entry.
+  See [GATE_B_CLAIM_INVENTORY.md](GATE_B_CLAIM_INVENTORY.md).
+- **Base branch:** Project OS `git.base_branch` is now `main`. `pos hooks run` exits 0.

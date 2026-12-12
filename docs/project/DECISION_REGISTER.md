@@ -85,6 +85,8 @@ These are not scientific decisions.
 | INF-2 | Project OS `base_branch: feat/information-decay-analysis` (chosen when `main` was 41 commits behind; `main` was fast-forwarded on 2026-12-12, see INF-7) | Consolidation agent; reversible in `.projectos/config.yaml` |
 | INF-3 | Project OS strict settings: autonomy 1, strict profile, sandboxed agent access, no local commits, no remote merge | Consolidation agent; reversible |
 | INF-4 | `macro-event-model-v0` archived as a bundle plus a snapshot under `legacy/`, not merged | Consolidation agent |
-| INF-5 | Research cutover CUT-1 deferred (active Antigravity session in the workspace) | Safety rule from the migration instruction |
+| INF-5 | Research cutover CUT-1 deferred (active Antigravity session in the workspace); executed 2026-12-12 once the session ended (INF-8) | Safety rule from the migration instruction |
 | INF-6 | Restricted M3 file accidentally committed in the consolidation commit and pushed to the public remote: purged by amending that commit and force-pushing with lease; path added to `.gitignore` | Owner instruction 2026-12-12 |
 | INF-7 | `main` fast-forwarded to the active branch; merged branches `fix/mql5-export-runner-review` and `forex-factory-historical-import` deleted; `main`, the branch and all tags pushed | Owner instruction 2026-12-12 |
+| INF-8 | CUT-1 executed: research workspace moved to `research/` (git-ignored), compatibility symlink at the old path, manifest provenance entry appended; Project OS `base_branch` set to `main` (supersedes INF-2) | Owner instruction 2026-12-12 |
+| INF-9 | The agy Gate B A12 claim inventory (unreviewed, Gemini family, 2026-11-25) persisted as a 0444 artifact with a manifest entry, and summarized in GATE_B_CLAIM_INVENTORY.md | Owner instruction 2026-12-12 |

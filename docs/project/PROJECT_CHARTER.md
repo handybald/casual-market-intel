@@ -8,9 +8,9 @@
 | Authorization | This document authorizes no scientific work, implementation, execution or data access. |
 
 Path notation used in all `docs/project/` files: **`R/`** is the scientific research workspace. Its
-canonical target is `research/` in this repository. Until cutover CUT-1 is done (see
-[MIGRATION_REPORT.md](MIGRATION_REPORT.md) §6), it lives at `~/workspace/Research/causal-market-intel/`.
-That path stays valid after cutover through a compatibility symlink.
+`research/` in this repository (git-ignored; moved there by cutover CUT-1 on 2026-12-12, see
+[MIGRATION_REPORT.md](MIGRATION_REPORT.md) §6). The old path `~/workspace/Research/causal-market-intel/`
+still works through a compatibility symlink.
 
 ---
 

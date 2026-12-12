@@ -26,6 +26,8 @@ Role: Knowledge Curator + Source Auditor. Build the ledger required by OD-04 (Pa
 
 # Context
 
+Starting draft: R/review-artifacts/m4-v2-s3-gate-b-a12-claim-inventory-agy-v1.md (unreviewed Gemini-family audit, 2026-11-25; stale on WP-RE-A2). Re-check every row against the final-text hashes; see docs/project/GATE_B_CLAIM_INVENTORY.md.
+
 # Scope
 
 # Out of Scope

@@ -27,6 +27,8 @@ Role: Scientific Architect (completeness argument) then Independent Reviewer. DG
 
 # Context
 
+Also: DGP-SPEC-01 v6/v7 predates Package 5. A conformance update to OD-01–OD-09 is needed (agy audit row A12-1.1).
+
 # Scope
 
 # Out of Scope

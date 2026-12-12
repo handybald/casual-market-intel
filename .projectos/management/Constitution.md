@@ -27,6 +27,6 @@ precedence over this summary.
 ## Conventions
 
 - Python 3 with a virtual environment in `.venv/` (`requirements.txt`). Tests: `.venv/bin/python -m pytest tests/ -q`.
-- Base branch for runs: `feat/information-decay-analysis` (not `main`).
+- Base branch for runs: `main` (fast-forwarded to the active branch on 2026-12-12).
 - Task titles carry a workstream tag `[SCI]`/`[CERT]`/`[ENG]`/`[GOV]`/`[PROD]` and the scientific WBS ID.
 - Research artifact naming: `m4-v2-s3-<family>-vN.md`, read-only, registered in `MIGRATION_MANIFEST.md`.

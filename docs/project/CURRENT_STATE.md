@@ -21,8 +21,8 @@ last manifest entry (2026-11-26) all state them.
 | Remote | `origin git@github.com:handybald/casual-market-intel.git` (the "casual" spelling is historical and real) |
 | Push state | `main`, the active branch and all 25 tags are on `origin` (owner-authorized push, 2026-12-12) |
 | Working tree | Clean. Restricted `docs/research/information_decay_v1_amendment_03_results.md` stays on disk, git-ignored and hash-only (purged from history 2026-12-12, MIGRATION_REPORT §11) |
-| Project OS | Registered `causal-market-intel` / `CMI`; 23 tasks (15 backlog, 8 blocked); no runs |
-| Research workspace | Still at `~/workspace/Research/causal-market-intel/`. Cutover CUT-1 is blocked by an active Antigravity session. A verified staging copy exists |
+| Project OS | Registered `causal-market-intel` / `CMI`; 24 tasks (16 backlog, 7 blocked, 1 done); no runs |
+| Research workspace | `research/` in the repo (git-ignored), moved 2026-12-12 (CUT-1). The old path is a symlink. Project OS base branch: `main` |
 
 ## 3. Scientific position
 
@@ -34,7 +34,7 @@ last manifest entry (2026-11-26) all state them.
 | Latest owner approvals | **Package 5**, OD-01–OD-09, 2026-11-24T18:17:45Z ([DECISION_REGISTER.md](DECISION_REGISTER.md) §4) |
 | Latest review | **WP-B-DR10** (2026-11-24): JR-1–JR-5 VERIFIED; local correction review complete |
 | Latest author work | **WP-RE-A2** (2026-11-26): RA2, CPRE, RED, O3 strategy v7. **Unreviewed author drafts** |
-| Work since 2026-11-26 | **None found on disk.** No OD-IR ledger artifact exists |
+| Work since 2026-11-26 | No authored or reviewed scientific work. One **unreviewed** agent audit (agy, written 2026-11-25, persisted 2026-12-12): [GATE_B_CLAIM_INVENTORY.md](GATE_B_CLAIM_INVENTORY.md). No OD-IR ledger artifact exists |
 
 ## 4. Evidence status, summarized
 
@@ -47,6 +47,7 @@ WBS 4.7.B.C.2/.6. This table does not upgrade anything.
 | Verified only by same-model-family Round 1 | O1-a, O2b (D1/D2), O4, B3-a (a)–(f), O12, Lemma FB, G5-3, RE C1–C3, E3 | **Not accepted under OD-04 (no waiver).** Needs cross-model review (CMI-002/003) |
 | Conditional | P4-U-2 (on A-3 at C2 values); source-complete D1/D2 nonemptiness (on SR-8 ∈ 𝓡, now approved as all-true) | CONDITIONAL |
 | Author drafts, unreviewed | RE-X1–RE-X16 (RA2, CPRE, RED, S7) | Review open (CMI-001) |
+| PASS WITH CORRECTIONS, repaired text not re-reviewed | C2′-J (MATH-01 v6 §K4.1–K4.3) | Uncovered under OD-04 (CMI-003) |
 | Blocked | P4-U-6 integrability (on BL-RE-1) | BLOCKED |
 | Incorrect or withdrawn (historical) | Every-reading Theorem JF; bounded-g necessity; float64 guard threshold; censoring formula; random-majorant cost claim; late-RE option | Withdrawn or corrected through dispositions |
 | Unproved | Finite expected configuration work | UNPROVED |
@@ -59,7 +60,7 @@ WBS 4.7.B.C.2/.6. This table does not upgrade anything.
 2. The OD-IR ledger has not started (CMI-002). It gates the review of uncovered and Round-1-only claims.
 3. BL-RE-1 blocks P4-U-6 integrability (CMI-004).
 4. Owner decisions are open: G-SEQ (CMI-013), A14 (CMI-014), P4-U-3 (CMI-016), NV-1 (CMI-019).
-5. Infrastructure: CUT-1 is blocked by the active session (CMI-021). Project OS gaps G-1/G-2 are open.
+5. Infrastructure: Project OS gaps G-1/G-2 are open. CUT-1 is done.
 
 ## 6. Authorized versus not authorized
 

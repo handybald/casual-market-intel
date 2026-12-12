@@ -28,6 +28,8 @@ Role: Independent Reviewer (cross-model vs. each claim's author). OD-04: no waiv
 
 # Context
 
+Known uncovered claims so far (docs/project/GATE_B_CLAIM_INVENTORY.md §4): C2′-J repaired text (MATH-01 v6 §K4.1–K4.3), O1-a, O2b, O5/G5-3, O4 full corollary, O12/B3-a/Lemma F′, E3, RE C1–C3, NS-b A8, O10/O11. The ledger (CMI-002) remains authoritative.
+
 # Scope
 
 # Out of Scope

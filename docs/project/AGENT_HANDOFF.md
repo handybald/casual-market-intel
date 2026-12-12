@@ -5,8 +5,8 @@
 1. **Where you are.** `~/workspace/Repos/causal-market-intel/` is the single canonical repository of
    a frozen-protocol scientific research programme. It is registered in Project OS as
    `causal-market-intel` (task prefix `CMI`). The scientific research workspace **`R/`** is
-   `~/workspace/Research/causal-market-intel/` today, and will be `research/` in this repo after
-   cutover CUT-1. The old path keeps working afterwards through a symlink.
+   `research/` in this repo (git-ignored). The old path `~/workspace/Research/causal-market-intel/`
+   is a compatibility symlink to it.
 2. **Active gate.** M4-v2-S3, **Gate B OPEN** (DGP specification, proofs, independent review,
    owner/source decisions). Gate A FROZEN. M4-v1 NO GO. **NV-1 NOT AUTHORIZED.**
 3. **Authoritative records**, in order: frozen files in `docs/research/` (P1 =
@@ -47,6 +47,7 @@
 | What has the owner decided? | [DECISION_REGISTER.md](DECISION_REGISTER.md) |
 | What is open? | [OPEN_ISSUES.md](OPEN_ISSUES.md) |
 | Where is file X? | [SOURCE_INDEX.md](SOURCE_INDEX.md) |
+| Which Gate B claims are verified? (draft) | [GATE_B_CLAIM_INVENTORY.md](GATE_B_CLAIM_INVENTORY.md) |
 | How do I use Project OS? | [PROJECT_OS_OPERATIONS.md](PROJECT_OS_OPERATIONS.md) |
 | How did consolidation happen, and how is it undone? | [MIGRATION_REPORT.md](MIGRATION_REPORT.md) |
 
@@ -74,5 +75,6 @@ Completing a task never closes Gate B.
   authoring and review in supervised sessions directly in `R/`, and track them in Project OS.
 - Project OS does not protect frozen paths (gap G-1). The protection is your discipline plus
   `0444` file modes.
-- Run base branch: `feat/information-decay-analysis`.
+- Run base branch: `main` (fast-forwarded to the active branch on 2026-12-12).
+- Gate B claim status draft: [GATE_B_CLAIM_INVENTORY.md](GATE_B_CLAIM_INVENTORY.md) (unreviewed agent audit; input to CMI-002).
 - The repository remote is spelled `casual-market-intel`. That is not a typo to fix.
