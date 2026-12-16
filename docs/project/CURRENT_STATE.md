@@ -1,4 +1,4 @@
-# Current State — snapshot 2026-12-12
+# Current State — snapshot 2026-12-16
 
 This is a **navigation snapshot, not a source of scientific authority.** If it disagrees with
 `R/PROJECT_ROADMAP.md` or the owner and review records, they govern. `R/` is defined in
@@ -33,8 +33,8 @@ last manifest entry (2026-11-26) all state them.
 | Planning record | Closure plan **v18 §V** (2026-11-26) |
 | Latest owner approvals | **Package 5**, OD-01–OD-09, 2026-11-24T18:17:45Z ([DECISION_REGISTER.md](DECISION_REGISTER.md) §4) |
 | Latest review | **WP-RE-A2 Stage A** (2026-12-13, OpenAI `gpt-6-astra` via Codex, CMI-001): RE-X1–RE-X16 → reviewer verdicts 7 VERIFIED, 4 VERIFIED WITH CORRECTIONS, 5 REJECTED (`R/review-artifacts/m4-v2-s3-gate-b-wp-re-a2-review-findings-v1.md`). Second audit (Gemini, unreviewed): no disagreement, 3 qualifications, extra items (`m4-v2-s3-gate-b-wp-re-a2-review-findings-agy-audit-v1.md`). Previous: WP-B-DR10 (2026-11-24) |
-| Latest author work | **WP-RE-A2** (2026-11-26): RA2, CPRE, RED, O3 strategy v7. Reviewed 2026-12-13 (see Latest review); corrections pending |
-| Work since 2026-11-26 | No new authored work. WP-RE-A2 Stage A review and its second audit (2026-12-13). One **unreviewed** agent audit (agy, written 2026-11-25, persisted 2026-12-12): [GATE_B_CLAIM_INVENTORY.md](GATE_B_CLAIM_INVENTORY.md). No OD-IR ledger artifact exists |
+| Latest author work | **CMI-025 / CMI-004 (2026-12-16, Claude as author; Claude as architect/curator):** WP-RE-A2 correction addenda RA2 v2–v4, CPRE v2–v3, RED v2–v3 (complete disposition register in RED v2 §0; no finding contested); O3 strategy v8 (draw-level categorical convention, CP-DS1″); BL-RE-1Γ mask-generality reduction v1–v2. All AUTHOR DRAFT, unreviewed by a primary cross-model reviewer |
+| Work since 2026-11-26 | WP-RE-A2 Stage A review and its second audit (2026-12-13). OD-IR ledger v2 (Gemini-compiled, unreviewed) persisted 2026-12-16. Two unreviewed Gemini-family assessments of the new author work persisted 2026-12-16 (`m4-v2-s3-gate-b-wp-re-a2-corrections-review-agy-v1.md`, `m4-v2-s3-gate-b-bl-re-1-gamma-review-agy-v1.md`); their points were addressed in the later addenda. Primary (OpenAI-family) review of the addenda and a cross-model check of ledger v2 are scheduled |
 
 ## 4. Evidence status, summarized
 
@@ -58,9 +58,9 @@ WBS 4.7.B.C.2/.6. This table does not upgrade anything.
 
 ## 5. Blockers
 
-1. WP-RE-A2 author corrections: 5 REJECTED and 4 VERIFIED WITH CORRECTIONS claims (RA2, CPRE, RED) plus second-audit items need new author versions and re-review (task to be assigned).
-2. The OD-IR ledger has not started (CMI-002). It gates the review of uncovered and Round-1-only claims.
-3. BL-RE-1 blocks P4-U-6 integrability (CMI-004).
+1. WP-RE-A2 author corrections are written (CMI-025, 2026-12-16); the corrected claims await primary cross-model re-review.
+2. OD-IR ledger v2 exists but is unreviewed (CMI-002); a cross-model check is needed before it can route the uncovered and Round-1-only claims.
+3. BL-RE-1, widened to BL-RE-1Γ, blocks P4-U-6 integrability (CMI-004). An author reduction to the parent-level O5 argument exists; it still needs review, the Round-1-only O5 items need cross-model review, and the parameter-domain table is not started.
 4. Owner decisions are open: G-SEQ (CMI-013), A14 (CMI-014), P4-U-3 (CMI-016), NV-1 (CMI-019).
 5. Infrastructure: Project OS gaps G-1/G-2 are open. CUT-1 is done.
 

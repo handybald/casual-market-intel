@@ -5,14 +5,14 @@ title: '[CERT] WBS 4.7.B.C.6 — WP-RE-A2 author corrections for RE-X6/7/9–15 
   CMI-001 findings)'
 project: causal-market-intel
 type: research
-status: backlog
+status: ready
 priority: critical
 risk: high
 assigned_role: developer
 dependencies:
 - CMI-001
 created_at: '2026-12-13T02:17:48Z'
-updated_at: '2026-12-13T02:17:48Z'
+updated_at: '2026-12-16T00:49:59Z'
 branch: null
 run_id: null
 milestone: null
