@@ -32,9 +32,9 @@ last manifest entry (2026-11-26) all state them.
 | Roadmap | **r23**, 2026-11-26 (`abdf4048…4848`) |
 | Planning record | Closure plan **v18 §V** (2026-11-26) |
 | Latest owner approvals | **Package 5**, OD-01–OD-09, 2026-11-24T18:17:45Z ([DECISION_REGISTER.md](DECISION_REGISTER.md) §4) |
-| Latest review | **WP-B-DR10** (2026-11-24): JR-1–JR-5 VERIFIED; local correction review complete |
-| Latest author work | **WP-RE-A2** (2026-11-26): RA2, CPRE, RED, O3 strategy v7. **Unreviewed author drafts** |
-| Work since 2026-11-26 | No authored or reviewed scientific work. One **unreviewed** agent audit (agy, written 2026-11-25, persisted 2026-12-12): [GATE_B_CLAIM_INVENTORY.md](GATE_B_CLAIM_INVENTORY.md). No OD-IR ledger artifact exists |
+| Latest review | **WP-RE-A2 Stage A** (2026-12-13, OpenAI `gpt-6-astra` via Codex, CMI-001): RE-X1–RE-X16 → reviewer verdicts 7 VERIFIED, 4 VERIFIED WITH CORRECTIONS, 5 REJECTED (`R/review-artifacts/m4-v2-s3-gate-b-wp-re-a2-review-findings-v1.md`). Second audit (Gemini, unreviewed): no disagreement, 3 qualifications, extra items (`m4-v2-s3-gate-b-wp-re-a2-review-findings-agy-audit-v1.md`). Previous: WP-B-DR10 (2026-11-24) |
+| Latest author work | **WP-RE-A2** (2026-11-26): RA2, CPRE, RED, O3 strategy v7. Reviewed 2026-12-13 (see Latest review); corrections pending |
+| Work since 2026-11-26 | No new authored work. WP-RE-A2 Stage A review and its second audit (2026-12-13). One **unreviewed** agent audit (agy, written 2026-11-25, persisted 2026-12-12): [GATE_B_CLAIM_INVENTORY.md](GATE_B_CLAIM_INVENTORY.md). No OD-IR ledger artifact exists |
 
 ## 4. Evidence status, summarized
 
@@ -46,7 +46,9 @@ WBS 4.7.B.C.2/.6. This table does not upgrade anything.
 | Verified by cross-model review, within scope | Round 2 PASS (Lemma DB′, Γ₆ criterion, C2′-X/R, witnesses); WP-B-DR2 (N4 characterization, A-3, (D2\*) witness, O7 multiset, O9 order embedding, scoped); WP-B-DR3 (reduced Theorem J construction); DR5–DR10 items (main O3 lemmas, NS-b/DS-1 STOP consequences, mask witness, RNG stream/key/draw separation, hazard calculus H-0–H-4b, INV-RE, JR-1–JR-5) | VERIFIED **within the exact reviewed text and hypotheses** |
 | Verified only by same-model-family Round 1 | O1-a, O2b (D1/D2), O4, B3-a (a)–(f), O12, Lemma FB, G5-3, RE C1–C3, E3 | **Not accepted under OD-04 (no waiver).** Needs cross-model review (CMI-002/003) |
 | Conditional | P4-U-2 (on A-3 at C2 values); source-complete D1/D2 nonemptiness (on SR-8 ∈ 𝓡, now approved as all-true) | CONDITIONAL |
-| Author drafts, unreviewed | RE-X1–RE-X16 (RA2, CPRE, RED, S7) | Review open (CMI-001) |
+| Reviewer verdict VERIFIED (Stage A, within scope) | RE-X1, RE-X2, RE-X3, RE-X4, RE-X5, RE-X8, RE-X16 | Per findings file; second audit qualifies RE-X1, RE-X16 |
+| Reviewer verdict VERIFIED WITH CORRECTIONS | RE-X6, RE-X7, RE-X12, RE-X15 | Corrections needed in a new author version, then bounded re-review |
+| Reviewer verdict REJECTED | RE-X9 (BL-RE-1 reduction step), RE-X10, RE-X11, RE-X13, RE-X14 (CPRE) | New author versions needed, then cross-model re-review |
 | PASS WITH CORRECTIONS, repaired text not re-reviewed | C2′-J (MATH-01 v6 §K4.1–K4.3) | Uncovered under OD-04 (CMI-003) |
 | Blocked | P4-U-6 integrability (on BL-RE-1) | BLOCKED |
 | Incorrect or withdrawn (historical) | Every-reading Theorem JF; bounded-g necessity; float64 guard threshold; censoring formula; random-majorant cost claim; late-RE option | Withdrawn or corrected through dispositions |
@@ -56,7 +58,7 @@ WBS 4.7.B.C.2/.6. This table does not upgrade anything.
 
 ## 5. Blockers
 
-1. Cross-model review of RE-X1–RE-X16 has not started (CMI-001).
+1. WP-RE-A2 author corrections: 5 REJECTED and 4 VERIFIED WITH CORRECTIONS claims (RA2, CPRE, RED) plus second-audit items need new author versions and re-review (task to be assigned).
 2. The OD-IR ledger has not started (CMI-002). It gates the review of uncovered and Round-1-only claims.
 3. BL-RE-1 blocks P4-U-6 integrability (CMI-004).
 4. Owner decisions are open: G-SEQ (CMI-013), A14 (CMI-014), P4-U-3 (CMI-016), NV-1 (CMI-019).

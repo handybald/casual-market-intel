@@ -55,7 +55,7 @@
 
 | # | Task | WBS / issue | Role | Prerequisites | Deliverable | Verification | Gate |
 |---|---|---|---|---|---|---|---|
-| 1 | CMI-001 | 4.7.B.C.6 REV-REX | Independent Reviewer (non-Claude) | Assignment | Findings on RE-X1–RE-X16 | Persisted, hashed findings | B |
+| 1 | CMI-001 → corrections | 4.7.B.C.6 REV-REX | Proof Author, then non-Claude Reviewer | Assignment | Stage A findings persisted 2026-12-13; new author versions for RE-X6/7/9–15 | Cross-model re-review of the corrected text | B |
 | 2 | CMI-002 | 4.7.B.C.6 OD-IR-LEDGER | Knowledge Curator + Source Auditor | Assignment | Claim/hash/hypothesis/reviewer ledger | Ledger hashed; covers every Gate B claim | B |
 | 3 | CMI-004 | 4.7.B.C.2 BL-RE-1 | Proof Author | Assignment | Parent-level O5 proof for fixed D1 | Author draft, then cross-model review | B |
 | 4 | CMI-005 | 4.7.B.C.1 DGP-COMPLETE | Proof Author, then Reviewer | Assignment | D1/D2 completeness argument | Review findings | B |

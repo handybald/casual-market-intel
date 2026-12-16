@@ -27,7 +27,7 @@ Freeze tags: `git tag -n1`. Result bindings: `metadata/research/*.json`.
 | Record | Current state |
 |---|---|
 | `PROJECT_ROADMAP.md` | **r23**, 2026-11-26, SHA-256 `abdf40480b86a557e8200851490b252c63e75ac786a6e194002eb9271baa4848` |
-| `MIGRATION_MANIFEST.md` | 143,798 bytes, SHA-256 `c8dc015e688bba3e48bd41ee9fc84be53d3d3e13299fc9543e9c863e2efe90ac` (as of 2026-12-12). Last entry: 2026-11-26 WP-RE-A2 |
+| `MIGRATION_MANIFEST.md` | 151,467 bytes, SHA-256 `f4be52a544f3f349e62bebcb89b893fc442eda0dda896bf64d7dc9546343f49f` (as of 2026-12-13). Last entry: 2026-12-13 erratum + WP-RE-A2 second audit |
 
 ## 3. Owner records
 

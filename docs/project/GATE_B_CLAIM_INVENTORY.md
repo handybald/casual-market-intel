@@ -36,6 +36,8 @@ predecessors, and Round 1 (same model family) does not count.
 | 5.4 P4-U-6 | No final text | RA2 §7; RED §3 | E.4/E.5/C5 AUTHOR DRAFT; integrability **BLOCKED on BL-RE-1** (CMI-004) |
 | 9.5 CP-RE′ | Not written | CP-RE′ protocol v1; O3 strategy v7 | AUTHOR DRAFT (CMI-001). Whether it closes "O3 STRATEGY INCOMPLETE" is for the review to decide |
 
+**Update 2026-12-13:** the RE-X review (CMI-001) is now persisted: `R/review-artifacts/m4-v2-s3-gate-b-wp-re-a2-review-findings-v1.md` (Stage A, OpenAI `gpt-6-astra`; 7 VERIFIED, 4 VERIFIED WITH CORRECTIONS, 5 REJECTED) and its unreviewed second audit `…-agy-audit-v1.md` (Gemini). The rows above that point to CMI-001 take their status from those per-claim verdicts; this page does not restate them.
+
 Every other row is consistent with [CURRENT_STATE.md](CURRENT_STATE.md) §4 and
 [OPEN_ISSUES.md](OPEN_ISSUES.md).
 
