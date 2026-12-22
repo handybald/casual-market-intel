@@ -1,11 +1,191 @@
-# Causal Market Intelligence — Historical Data Ingestion
+# Causal Market Intelligence
 
-Research infrastructure for building a raw + normalized data foundation
-(macro calendar events, market bars, official validation series) ahead
-of later causal-inference / information-theoretic / multi-agent
-modeling work. This repo is **ingestion, storage, normalization,
-validation, and incremental updates only** — no models, agents,
-databases, or orchestration infrastructure.
+A frozen-protocol scientific research programme and historical data pipeline studying how US equity markets (SPY, QQQ) respond to scheduled US macroeconomic releases (CPI, Core CPI, NFP, etc.), and whether—and for how long—surprise information carries out-of-sample predictive value.
+
+> **Rules, scientific governance, and current work:** Read [`HANDBOOK.md`](HANDBOOK.md) before modifying files or running research pipelines. It is the single source of truth for rules, conventions, frozen contracts, and current status.
+
+## What's in This Repository
+
+- **Historical data ingestion & validation (`src/data/`, `scripts/`):** Raw → normalized → validated pipeline for consolidated 1-minute US equity bars (Alpaca SIP canonical, Massive validation/reference, Alpaca IEX sanity check), macroeconomic calendars (Forex Factory, MetaTrader 5 / MQL5 exporter), and official series (FRED/ALFRED, BLS).
+- **Canonical dataset descriptor & exception registry (`metadata/datasets/`, `config/market_exceptions.yaml`):** Content-fingerprinted canonical market dataset definition and explicit classification of known provider gaps and market-wide halts.
+- **Research layers (`src/research/`, `docs/research/`, `metadata/research/`):** Macro event-response dataset builder (`M2`), frozen information-decay code (`M3`), and frozen `M4-v2` predictive/inference cores (`S1`/`S2`) and protocols.
+
+## Requirements & Dependencies
+
+- **Python:** **3.9+** (the repository intentionally avoids 3.10-only syntax; `pandas_market_calendars` is pinned to `4.6.1` because 5.x requires Python 3.10+).
+- **Python packages (`requirements.txt`):** `pydantic`, `requests`, `beautifulsoup4`, `python-dotenv`, `pyyaml`, `pandas`, `pyarrow`, `python-dateutil`, `pandas_market_calendars==4.6.1`, `pytest`.
+- **API credentials** (placed in git-ignored `.env`, see `.env.example`):
+  - `APCA_API_KEY_ID` + `APCA_API_SECRET_KEY` — Alpaca free Basic plan (canonical 1-minute SIP market data and IEX sanity check).
+  - `FRED_API_KEY` — FRED/ALFRED official validation series.
+  - `MASSIVE_API_KEY` — Massive validation/reference market provider (optional).
+  - `BLS_API_KEY` — BLS adapter (optional; 0 series configured by default).
+- **Optional (MQL5 calendar export only):** MetaTrader 5 terminal + MetaEditor for running `mql5_exporter/EconomicCalendarExporter.mq5`.
+
+## Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # fill in APCA_API_KEY_ID / APCA_API_SECRET_KEY, FRED_API_KEY (and optionally MASSIVE_API_KEY)
+```
+
+## Running the Data Pipeline
+
+### Core commands
+
+```bash
+# One-time historical bootstrap (single date range; each provider
+# chunks/paginates/retries/resumes internally)
+python scripts/fetch_historical_data.py --start 2016-01-01 --end 2026-09-10
+
+# Re-run the same command any time to resume — already-verified chunks
+# are skipped, failed/provisional ones are retried automatically.
+python scripts/fetch_historical_data.py --start 2016-01-01 --end 2026-09-10
+
+# Scheduled incremental update (no date args needed)
+python scripts/update_data.py
+
+# Read-only validation report (cross-source macro comparison + OHLCV/session checks)
+python scripts/validate_data.py
+
+# Canonical dataset descriptor: (re)write or verify local market data matches the committed fingerprint
+python scripts/build_dataset_descriptor.py
+python scripts/build_dataset_descriptor.py --check   # exits 1 if local data does not match
+
+# Build the macro event -> surprise -> market response dataset (local files only; fetches nothing)
+python scripts/build_event_response_dataset.py
+
+# Fetch a point-in-time ALFRED AS_OF vintage for a specific release date
+python scripts/fetch_fred_asof.py --event-family CPI_MOM \
+    --observation-start 2024-01-01 --observation-end 2024-01-31 \
+    --as-of 2024-02-05
+```
+
+Both `fetch_historical_data.py` and `update_data.py` exit non-zero if
+any requested source failed, is missing credentials, still has a
+coverage gap, or (`update_data.py`) still has an unresolved gap — a
+successful refresh whose only "gap" is today's still-provisional data
+exits 0; a gap backed by an actual failure or nothing at all does not.
+`--sources` rejects unknown names outright rather than silently doing
+nothing. Market providers are ordinary sources: `--sources massive` works
+as before, `--sources alpaca` or `--sources massive,alpaca` select others;
+without `--sources`, the providers in config `market.providers` are used
+(default `["massive"]`). `--symbols` applies to every market provider. `validate_data.py` exits non-zero on a **hard** data-integrity
+failure (invalid OHLCV, missing sessions, etc.) — a cross-source
+`MISMATCH` alone does not fail the run, since surfacing disagreement is
+the point of running it.
+
+### Small CPI/NFP smoke test (recommended before a full backfill)
+
+```bash
+python scripts/fetch_historical_data.py --sources fred --start 2024-01-01 --end 2024-03-31
+python scripts/fetch_historical_data.py --sources massive --symbols QQQ --start 2024-01-01 --end 2024-01-10
+python scripts/validate_data.py
+```
+
+The first line fetches CPI/NFP/unemployment/AHE FRED series for one
+quarter (requires `FRED_API_KEY`); the second fetches ten days of QQQ
+1-minute bars (requires `MASSIVE_API_KEY` on a plan that includes range
+aggregates — see [Known limitations / deferred work](#known-limitations--deferred-work)). Confirm both report `ok: True`
+before running a multi-year backfill.
+
+### Free market-data smoke test and cross-provider validation
+
+Requires only free Alpaca Basic-plan keys (`APCA_API_KEY_ID`,
+`APCA_API_SECRET_KEY`):
+
+```bash
+# 1. a few weeks of Alpaca 1-minute bars (feed comes from config providers.alpaca.feed: "sip" by default;
+#    set "iex" to collect the single-venue sanity-check dataset instead -- each feed is stored separately)
+python scripts/fetch_historical_data.py --sources alpaca --symbols QQQ --start 2024-01-02 --end 2024-01-31
+
+# 2. the same window from Massive, if your plan allows it
+python scripts/fetch_historical_data.py --sources massive --symbols QQQ --start 2024-01-02 --end 2024-01-31
+
+# 3. descriptive discrepancy report (reads stored data only; fetches nothing)
+python scripts/compare_market_providers.py --providers massive,alpaca --symbols QQQ --start 2024-01-02 --end 2024-01-31
+```
+
+The comparison (`src/data/validation/cross_provider.py`) aligns bars on
+exact bar-start timestamps. It reports:
+
+- coverage: in both, only in A, only in B, overlap ratios, and
+  regular-session vs. extended-hours splits based on real NYSE sessions;
+- per-session presence differences;
+- OHLC absolute and relative differences (median/p95/max);
+- volume differences and ratios;
+- the correlation of close-to-close returns over consecutive minutes
+  present in both providers;
+- the largest close discrepancies;
+- each provider's manifest gaps in the window, so a coverage difference
+  can be traced to a failed or missing fetch.
+
+These are **descriptive metrics, not pass/fail tolerances**. Return
+correlation counts a return as regular-session only when both of its
+bars are inside the regular session. Hard integrity failures (naive or
+duplicate timestamps, invalid OHLC, non-finite values, misaligned bars)
+are reported separately and make the command exit 1. So does a side with
+no usable data: the output says whether the stored file is absent (`NO
+STORED FILE`) or exists without a bar in the requested window (`NO BARS
+IN WINDOW`). This is an inability to compare, not a discrepancy. Pairs with different timeframes or adjustment policies
+are refused (exit 2). When feed scopes differ, the report flags volume as
+not comparable as full-market volume. Reports are written to
+`data/reports/provider_comparison_<a>_vs_<b>_<SYM>_<timeframe>_<adjustment>_<start>_<end>.json`.
+
+`compare_market_providers.py` compares the Alpaca feed currently set in
+`providers.alpaca.feed`; it has no `--feed` option yet.
+
+Market response uses the default provider (Alpaca SIP) and writes
+`macro_market_response_alpaca-sip_raw*.{parquet,csv}`. Pass
+`--market-provider massive` (or the `--massive-dir` alias) for the
+Massive-based output, which keeps its original unsuffixed names.
+
+## Running Tests
+
+```bash
+.venv/bin/python -m pytest tests/ -q
+```
+
+All tests run against fixtures/mocked transports — no credentials or
+live network access required. See `tests/` for fixture provenance notes
+where markup/API shape is asserted (e.g. `tests/fixtures/
+forex_factory_sample.html`'s header comment).
+
+**"Mocked transport" is not uniform across every test** — most fetch
+tests (e.g. `tests/test_fetch_massive.py`'s pagination/auth coverage)
+replace only `request_with_retry`, the actual HTTP call site, so real
+URL/params construction and JSON response parsing run for real.
+`tests/test_massive_timeframe_validation.py` explicitly separates its
+two kinds: a `UNIT TESTS` section that replaces `fetch_window_bars`
+directly (isolating timeframe/validation/manifest logic from the HTTP
+layer entirely — it does NOT exercise request construction or response
+parsing) from an `INTEGRATION TESTS` section that mocks only
+`request_with_retry`. A prior version of that file mixed both under one
+undifferentiated description; treat any test file's own section
+headers/docstrings as authoritative over this summary.
+
+## Repository Structure
+
+```text
+HANDBOOK.md             # Rules, scientific governance, conventions & current work
+config/                 # Data source configs, event research spec, known market exceptions
+docs/
+  project/              # Programme navigation & governance records
+  research/             # Frozen scientific protocols (never modify)
+metadata/
+  datasets/             # Committed canonical dataset descriptors & fingerprints
+  research/             # Provenance & result bindings
+mql5_exporter/          # MetaTrader 5 economic calendar exporter (.mq5/.mqh) + self-tests
+scripts/                # CLI entrypoints for ingestion, validation & dataset builds
+src/
+  data/                 # Fetch adapters, normalization, validation, manifest, redaction
+  features/             # Macro market-response feature builders
+  research/             # M2 event response, M3 information decay, M4 / M4-v2 cores
+tests/                  # Fixture/mocked-transport pytest suite
+```
+
+---
 
 ## Data sources
 
@@ -390,115 +570,6 @@ after inspecting event counts. It was not pre-registered, and no rule was
 tuned on test results. 2026-10-01/02 market data is provisional and
 excluded.
 
-## Setup
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env   # fill in MASSIVE_API_KEY / FRED_API_KEY (+ APCA_API_KEY_ID / APCA_API_SECRET_KEY for Alpaca)
-```
-
-Python 3.9+ (the repo avoids 3.10-only syntax on purpose;
-`pandas_market_calendars` is pinned to `4.6.1` for that reason).
-
-## Commands
-
-```bash
-# One-time historical bootstrap (single date range; each provider
-# chunks/paginates/retries/resumes internally)
-python scripts/fetch_historical_data.py --start 2016-01-01 --end 2026-09-10
-
-# Re-run the same command any time to resume — already-verified chunks
-# are skipped, failed/provisional ones are retried automatically.
-python scripts/fetch_historical_data.py --start 2016-01-01 --end 2026-09-10
-
-# Scheduled incremental update (no date args needed)
-python scripts/update_data.py
-
-# Read-only validation report (cross-source macro comparison + OHLCV/session checks)
-python scripts/validate_data.py
-```
-
-Both `fetch_historical_data.py` and `update_data.py` exit non-zero if
-any requested source failed, is missing credentials, still has a
-coverage gap, or (`update_data.py`) still has an unresolved gap — a
-successful refresh whose only "gap" is today's still-provisional data
-exits 0; a gap backed by an actual failure or nothing at all does not.
-`--sources` rejects unknown names outright rather than silently doing
-nothing. Market providers are ordinary sources: `--sources massive` works
-as before, `--sources alpaca` or `--sources massive,alpaca` select others;
-without `--sources`, the providers in config `market.providers` are used
-(default `["massive"]`). `--symbols` applies to every market provider. `validate_data.py` exits non-zero on a **hard** data-integrity
-failure (invalid OHLCV, missing sessions, etc.) — a cross-source
-`MISMATCH` alone does not fail the run, since surfacing disagreement is
-the point of running it.
-
-### Small CPI/NFP smoke test (recommended before a full backfill)
-
-```bash
-python scripts/fetch_historical_data.py --sources fred --start 2024-01-01 --end 2024-03-31
-python scripts/fetch_historical_data.py --sources massive --symbols QQQ --start 2024-01-01 --end 2024-01-10
-python scripts/validate_data.py
-```
-
-The first line fetches CPI/NFP/unemployment/AHE FRED series for one
-quarter (requires `FRED_API_KEY`); the second fetches ten days of QQQ
-1-minute bars (requires `MASSIVE_API_KEY` on a plan that includes range
-aggregates — see Known limitations). Confirm both report `ok: True`
-before running a multi-year backfill.
-
-### Free market-data smoke test and cross-provider validation
-
-Requires only free Alpaca Basic-plan keys (`APCA_API_KEY_ID`,
-`APCA_API_SECRET_KEY`):
-
-```bash
-# 1. a few weeks of Alpaca 1-minute bars (feed comes from config providers.alpaca.feed: "sip" by default;
-#    set "iex" to collect the single-venue sanity-check dataset instead -- each feed is stored separately)
-python scripts/fetch_historical_data.py --sources alpaca --symbols QQQ --start 2024-01-02 --end 2024-01-31
-
-# 2. the same window from Massive, if your plan allows it
-python scripts/fetch_historical_data.py --sources massive --symbols QQQ --start 2024-01-02 --end 2024-01-31
-
-# 3. descriptive discrepancy report (reads stored data only; fetches nothing)
-python scripts/compare_market_providers.py --providers massive,alpaca --symbols QQQ --start 2024-01-02 --end 2024-01-31
-```
-
-The comparison (`src/data/validation/cross_provider.py`) aligns bars on
-exact bar-start timestamps. It reports:
-
-- coverage: in both, only in A, only in B, overlap ratios, and
-  regular-session vs. extended-hours splits based on real NYSE sessions;
-- per-session presence differences;
-- OHLC absolute and relative differences (median/p95/max);
-- volume differences and ratios;
-- the correlation of close-to-close returns over consecutive minutes
-  present in both providers;
-- the largest close discrepancies;
-- each provider's manifest gaps in the window, so a coverage difference
-  can be traced to a failed or missing fetch.
-
-These are **descriptive metrics, not pass/fail tolerances**. Return
-correlation counts a return as regular-session only when both of its
-bars are inside the regular session. Hard integrity failures (naive or
-duplicate timestamps, invalid OHLC, non-finite values, misaligned bars)
-are reported separately and make the command exit 1. So does a side with
-no usable data: the output says whether the stored file is absent (`NO
-STORED FILE`) or exists without a bar in the requested window (`NO BARS
-IN WINDOW`). This is an inability to compare, not a discrepancy. Pairs with different timeframes or adjustment policies
-are refused (exit 2). When feed scopes differ, the report flags volume as
-not comparable as full-market volume. Reports are written to
-`data/reports/provider_comparison_<a>_vs_<b>_<SYM>_<timeframe>_<adjustment>_<start>_<end>.json`.
-
-`compare_market_providers.py` compares the Alpaca feed currently set in
-`providers.alpaca.feed`; it has no `--feed` option yet.
-
-Market response uses the default provider (Alpaca SIP) and writes
-`macro_market_response_alpaca-sip_raw*.{parquet,csv}`. Pass
-`--market-provider massive` (or the `--massive-dir` alias) for the
-Massive-based output, which keeps its original unsuffixed names.
-
 ## The MQL5 step is manual
 
 The MQL5 Calendar API only runs inside the MetaTrader 5 terminal — there
@@ -676,7 +747,7 @@ FRED-derived official rows carry `official_vintage_kind`:
   Call it directly, for a small, deliberately chosen set of historical
   release dates, via the documented command:
 
-  ```
+  ```bash
   python scripts/fetch_fred_asof.py --event-family CPI_MOM \
       --observation-start 2024-01-01 --observation-end 2024-01-31 \
       --as-of 2024-02-05
@@ -726,27 +797,3 @@ are all preserved rather than overwriting each other.
 - **`reference_period` for MQL5 rows prefers `MqlCalendarValue.period`** (the real field) when the exporter CSV has it; Forex Factory and legacy MQL5 exports without a `period` column fall back to the "released the following month" heuristic (`src/data/reference_period.py`), which does not generalize to non-monthly release conventions.
 - **BLS** (`src/data/fetch/bls.py`) is a real, tested adapter — chunking, response validation, immutable snapshots — deliberately configured with 0 series by default; add series IDs to `config/data_sources.yaml` `providers.bls.series` to use it. Not live-verified in this environment.
 - **Market session validation** uses `pandas_market_calendars`' NYSE calendar (holidays, early closes), scoped to the exact requested window; it reports missing sessions and intraday gaps separately but does not attempt a fully automatic "no qualifying trade" vs. "collection failure" classifier beyond that.
-
-## Tests
-
-```bash
-.venv/bin/python -m pytest tests/ -q
-```
-
-All tests run against fixtures/mocked transports — no credentials or
-live network access required. See `tests/` for fixture provenance notes
-where markup/API shape is asserted (e.g. `tests/fixtures/
-forex_factory_sample.html`'s header comment).
-
-**"Mocked transport" is not uniform across every test** — most fetch
-tests (e.g. `tests/test_fetch_massive.py`'s pagination/auth coverage)
-replace only `request_with_retry`, the actual HTTP call site, so real
-URL/params construction and JSON response parsing run for real.
-`tests/test_massive_timeframe_validation.py` explicitly separates its
-two kinds: a `UNIT TESTS` section that replaces `fetch_window_bars`
-directly (isolating timeframe/validation/manifest logic from the HTTP
-layer entirely — it does NOT exercise request construction or response
-parsing) from an `INTEGRATION TESTS` section that mocks only
-`request_with_retry`. A prior version of that file mixed both under one
-undifferentiated description; treat any test file's own section
-headers/docstrings as authoritative over this summary.
