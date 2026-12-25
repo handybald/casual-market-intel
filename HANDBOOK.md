@@ -145,19 +145,18 @@ No authorized record changes any of these boundaries. Nothing in M4-v2-S3 has be
 *Every verdict below is attributed to the independent reviewer who reported it; this handbook does not independently certify any claim.*
 
 - **Parameter-domain specification v8 (symbolic, no numerical values):** Codex (OpenAI) review reported `CORRECT` on v7–v8 (after earlier v5 `DOM-X1` reported `VERIFIED` and `DOM-X2`–`DOM-X5` reported `VERIFIED WITH CORRECTIONS` by Codex, and Gemini/agy checks of v6 and v7 reported `CORRECT WITH CORRECTIONS`, adopted word for word in v7 and v8). Numerical evaluation remains deferred to `NV-1` / `C2`.
-- **OD-IR claim ledger v8 (`CMI-002`):** OpenAI (Codex) check of v6–v7 reported `ACCEPT WITH CORRECTIONS`; corrections were adopted word for word in v8 (`RE-X9` stays class `e`). Operative ledger v8 counts:
-  - **`a` = 35, `b` = 3, `c` = 0, `d` = 0, `e` = 9, `f` = 4, `g` = 9 (total = 60; 25 actionable).**
+- **OD-IR claim ledger v11 (`CMI-002`, 2026-12-25):** v9 recorded `A12-1.4` `b → a`; Gemini (agy) check of v9 reported `ACCEPT WITH CORRECTIONS`, adopted word for word in v10. v10 also recorded the OpenAI (Codex) bounded review of `RE-X7`, `A12-2.4` and `RE-X9` (all three reported `VERIFIED` within stated hypotheses and scopes; parameter satisfaction unassessed; `BL-RE-1Γ` not discharged) and moved them to class `a`. Gemini check of v10 reported `ACCEPT WITH CORRECTIONS` (row wording only), adopted word for word in v11; v11 itself is unreviewed. Operative ledger v11 counts:
+  - **`a` = 39, `b` = 0, `c` = 0, `d` = 0, `e` = 8, `f` = 4, `g` = 9 (total = 60; 21 actionable).**
   - *(History: Gemini-compiled v2 was reported `REJECT` as a curation record by OpenAI; Claude-curated v3 was reported `ACCEPT WITH CORRECTIONS` by OpenAI; v4–v5 incorporated normalization and Gemini tally fixes; v6 recorded the 2026-12-16/18 OpenAI verdicts and Gemini check reported `ACCEPT WITH CORRECTIONS`, adopted word for word in v7.)*
-- **C2′-J (`A12-1.4`):** Codex review initially reported `VERIFIED WITH CORRECTIONS`, adopted in `MATH-01 v9`; Codex round-2 review then reported `VERIFIED` on the composed `MATH-01 v6+v7+v8+v9` text (commit `8cb7b0f`). Updating the ledger for `A12-1.4` (`b → a`, moving counts to `a 36, 24 actionable`) is the immediate next curation step.
+- **C2′-J (`A12-1.4`):** Codex review initially reported `VERIFIED WITH CORRECTIONS`, adopted in `MATH-01 v9`; Codex round-2 review then reported `VERIFIED` on the composed `MATH-01 v6+v7+v8+v9` text (commit `8cb7b0f`). Recorded in ledger v9 (`b → a`).
 - **WP-RE-A2 corrections (`CMI-025` → `CMI-001`):** Following Stage A (2026-12-13, OpenAI reported 7 `VERIFIED`, 4 `VERIFIED WITH CORRECTIONS`, 5 `REJECTED`), Claude authored correction addenda (`RA2 v2–v5`, `CPRE v2–v4`, `RED v2–v4`, `O3 strategy v8–v9`, `BL-RE-1Γ` reduction `v1–v3`). OpenAI (Codex) re-review (2026-12-16) reported 17 `VERIFIED` + 6 `VERIFIED WITH CORRECTIONS`; the round-3 bounded check reported all 6 `VERIFIED` within stated scope (including `RE-X9′b`, `RE-X9′c`, and `BL-X1`–`BL-X3`).
 - **Round-1-only & NS-b A8 batches (`CMI-003`):** On 2026-12-18, OpenAI (Codex) review reported `VERIFIED` (within stated scopes) for Round-1-only batches `A12-1.2, 2.1, 3.2, 3.3, 5.3, 10.1` (covering `O1-a`, `O2b`, `O5` items, `O4`, `O12/B3-a/Lemma F′`, `E3`, `RE C1–C3`), `NS-b A8` application v2 (`A8-X1–X3`), and the `MATH-01 v8` inner-fold step (Gemini fidelity check reported `CORRECT`).
 
 ### Immediate Next Steps & Open Blockers
-1. **Ledger addendum + non-Claude curation check:** Record `A12-1.4` moving `b → a` (`a 36, 24 actionable`) and obtain a non-Claude curation check on the addendum.
-2. **Bounded cross-model reviews:** `RE-X7` / `A12-2.4` (RED parts) and `RE-X9`.
-3. **Remaining Gate B proofs & reviews:** `S7` (`A12-9.5`), `O10/O11` (`A12-3.1`, `A12-4.2`), `A12-4.3` (A8 sampler/posterior activity), and remaining class `e`/`g` items (`BL-RE-1` parameter-domain table, `DGP-COMPLETE`, `H-SUPPORT`, `ENV-REAL`, `OP3-NOISE`, `SR-7`, `O9-CALLMAP`, `REV-FINAL`).
-4. **Pending owner decisions (OWNER-BLOCKED):** `CMI-013` (`G-SEQ`), `CMI-014` (`A14`), `CMI-016` (`P4-U-3`), `CMI-019` (`NV-1`), `CMI-023` (`WBS 0.5` strategic direction), plus `CMI-018` (`GATEB-EXIT` once all evidence and decisions are assembled).
-5. **Workspace housekeeping (2026-12-19):** Consolidate process docs into root `HANDBOOK.md` and archive/delete repo-local Project OS folders; `TODO: verify` external `pos` configuration and `CMI-022` test-command audit once `.projectos/` is removed.
+1. **Done 2026-12-25:** `NEXT-1` (ledger v9–v11) and `NEXT-2` (`RE-X7`, `A12-2.4`, `RE-X9` reviews). A non-Claude curation check of ledger v11 is bundled with the next ledger addendum.
+2. **Remaining Gate B proofs & reviews:** `S7` (`A12-9.5`), `O10/O11` (`A12-3.1`, `A12-4.2`), `A12-4.3` (A8 sampler/posterior activity), and remaining class `e`/`g` items (`BL-RE-1` parameter-domain table, `DGP-COMPLETE`, `H-SUPPORT`, `ENV-REAL`, `OP3-NOISE`, `SR-7`, `O9-CALLMAP`, `REV-FINAL`).
+3. **Pending owner decisions (OWNER-BLOCKED):** `CMI-013` (`G-SEQ`), `CMI-014` (`A14`), `CMI-016` (`P4-U-3`), `CMI-019` (`NV-1`), `CMI-023` (`WBS 0.5` strategic direction), plus `CMI-018` (`GATEB-EXIT` once all evidence and decisions are assembled).
+4. **Workspace housekeeping (2026-12-19):** Consolidate process docs into root `HANDBOOK.md` and archive/delete repo-local Project OS folders; `TODO: verify` external `pos` configuration and `CMI-022` test-command audit once `.projectos/` is removed.
 
 ---
 
@@ -167,8 +166,8 @@ No authorized record changes any of these boundaries. Nothing in M4-v2-S3 has be
 
 | ID | Item | Status | Notes |
 |---|---|---|---|
-| **NEXT-1** | OD-IR claim ledger addendum (`A12-1.4` `b → a`) + non-Claude curation check | `todo` | Updates counts from `a 35, 25 actionable` to `a 36, 24 actionable` after Codex round-2 review reported `VERIFIED` on composed `MATH-01 v6+v7+v8+v9`. |
-| **NEXT-2** | Bounded cross-model reviews of `RE-X7` / `A12-2.4` (RED parts) and `RE-X9` | `todo` | Non-Claude reviewer required (`OD-04`). `RE-X9` currently remains class `e` in ledger v8. |
+| **NEXT-1** | OD-IR claim ledger addendum (`A12-1.4` `b → a`) + non-Claude curation check | `done` (2026-12-25, ledger v9–v11) | Updates counts from `a 35, 25 actionable` to `a 36, 24 actionable` after Codex round-2 review reported `VERIFIED` on composed `MATH-01 v6+v7+v8+v9`. |
+| **NEXT-2** | Bounded cross-model reviews of `RE-X7` / `A12-2.4` (RED parts) and `RE-X9` | `done` (2026-12-25) | OpenAI review reported all three `VERIFIED`; recorded as class `a` in ledger v10/v11. |
 | **NEXT-3** | Remaining `S7` (`A12-9.5`), `O10/O11` (`A12-3.1`, `A12-4.2`), and `A12-4.3` | `todo` | `A12-4.3` covers A8 sampler/posterior activity; `O10/O11` maps to `CMI-007`/`CMI-008`. |
 | **NEXT-4** | Remaining ledger class `e` / `g` mathematical items | `todo` | Parameter-domain table for `BL-RE-1` (`CMI-004`/`009`), `DGP-COMPLETE` (`CMI-005`), `H-SUPPORT` (`CMI-006`), `ENV-REAL` (`CMI-010`), `SR-7` (`CMI-012`), `O9-CALLMAP` (`CMI-015`), `OP3-NOISE` (`CMI-024`). |
 | **NEXT-5** | Owner decisions packet / resolution | `owner-blocked` | `CMI-013` (`G-SEQ`), `CMI-014` (`A14`), `CMI-016` (`P4-U-3`), `CMI-019` (`NV-1`), `CMI-023` (`WBS 0.5`). |
@@ -180,7 +179,7 @@ No authorized record changes any of these boundaries. Nothing in M4-v2-S3 has be
 | ID | Item | Status | Notes |
 |---|---|---|---|
 | **CMI-001** | `[CERT]` WBS 4.7.B.C.6 — `OD-04` cross-model review of WP-RE-A2 claims `RE-X1`–`RE-X16` (`REV-REX`) | `blocked` *(archive)* / `in progress` | Stage A findings persisted 2026-12-13; CMI-025 corrections reviewed 2026-12-16 (OpenAI reported 17 VERIFIED + 6 VERIFIED on round-3 bounded check); `RE-X7` RED parts & `RE-X9` bounded reviews remain. |
-| **CMI-002** | `[CERT]` WBS 4.7.B.C.6 — OD-IR final claim/hash/hypothesis/reviewer ledger (`OD-IR-LEDGER`) | `done` *(task)* / living updates | Ledger v8 current (`a 35, b 3, c 0, d 0, e 9, f 4, g 9 = 60`, `25 actionable`); OpenAI & Gemini checks reported `ACCEPT WITH CORRECTIONS`, adopted word for word. Addendum for `A12-1.4` `b → a` next. |
+| **CMI-002** | `[CERT]` WBS 4.7.B.C.6 — OD-IR final claim/hash/hypothesis/reviewer ledger (`OD-IR-LEDGER`) | `done` *(task)* / living updates | Ledger v11 current (`a 39, b 0, c 0, d 0, e 8, f 4, g 9 = 60`, `21 actionable`); Gemini checks of v9 and v10 reported `ACCEPT WITH CORRECTIONS`, adopted word for word; v11 unreviewed. |
 | **CMI-003** | `[CERT]` WBS 4.7.B.C.6 — bounded cross-model review of uncovered & Round-1-only claims (`REV-UNCOV`) | `in progress` | 2026-12-18 OpenAI reviews reported `VERIFIED` for Round-1-only batches, NS-b A8 v2, and C2′-J (`A12-1.4`) on `MATH-01 v9`. Remaining: `O10/O11`, `A12-4.3`, `RE-X7`/`A12-2.4` RED parts, `S7` (`A12-9.5`). |
 | **CMI-004** | `[SCI]` WBS 4.7.B.C.2 — `BL-RE-1` (`BL-RE-1Γ`): O4/O5 parent-level integrability for fixed D1 designs (unblocks `P4-U-6`) | `in progress` | OpenAI review reported `VERIFIED` for `RE-X9′b`, `RE-X9′c`, `BL-X1`–`BL-X3`, O5 items, and `MATH-01 v8` inner fold. Remaining: parameter-domain table (`sup Γ₆ ≤ 50`; `H-U7` lower bounds; check whether corner evaluation triggers `NV-1` prohibition). |
 | **CMI-005** | `[SCI]` WBS 4.7.B.C.1 — `DGP-COMPLETE`: DGP-law completeness for D1/D2 & `DGP-SPEC-01` conformance to `OD-01`–`OD-09` | `backlog` | `DGP-SPEC-01 v6/v7` predates Package 5; completeness review not started. |
@@ -213,7 +212,7 @@ No authorized record changes any of these boundaries. Nothing in M4-v2-S3 has be
 
 > **Mandatory cross-model review rule (`OD-04`):** **An author never reviews their own work; reviews come from a different model family.** Specifically, Claude must not review its own claims; independent reviews come from a different model family (**Codex / OpenAI** or **agy / Gemini**). Round-1 (same model family) reviews carry **no waiver**, and substantive post-review edits require bounded cross-model re-review.
 >
-> **Provider quota stop rule:** **Stop using Codex or agy when a provider quota is ≥ 80% used.** Pause and hand off rather than exhausting quota mid-review.
+> **Provider quota stop rule:** **Stop using Codex or agy when less than 20% of a provider quota remains.** Pause and hand off rather than exhausting quota mid-review.
 
 ### 1. Research Owner
 - **Purpose:** Sole scientific, strategic, and operational authority for the programme.
@@ -233,7 +232,7 @@ No authorized record changes any of these boundaries. Nothing in M4-v2-S3 has be
 - **Purpose:** Independent mathematical and protocol correctness gate (`OD-04`), strictly from a **different model family** than the claim's author.
 - **Responsibilities:** Verifies exact final-text SHA-256 hashes, reconstructs hypotheses, tests for counterexamples, issues claim-by-claim verdicts (`VERIFIED` / `VERIFIED WITH CORRECTIONS` / `CONDITIONAL` / `REJECTED` / `OUT OF SCOPE`) with line anchors, and checks curation/ledger fidelity.
 - **May:** Read authorized research artifacts, frozen protocols, and manifests; run read-only hash checks; produce structured findings and exact replacement wording.
-- **May not:** Review claims authored by its own model family, edit existing artifacts/frozen files/manifests, execute numerical verification/simulation, open restricted M3 results or `data/`, or continue once its provider quota reaches **≥ 80% used**.
+- **May not:** Review claims authored by its own model family, edit existing artifacts/frozen files/manifests, execute numerical verification/simulation, open restricted M3 results or `data/`, or continue once less than **20%** of its provider quota remains.
 - **Handoff output:** Verbatim claim-by-claim review output (persisted by curator with provenance header: reviewer, session, prompt SHA, raw SHA).
 
 ### 4. Proof Author
@@ -365,7 +364,7 @@ Scientific deliverables and engineering deliverables have distinct completion ba
 - [ ] **Manifest registered:** Entry appended to `R/MIGRATION_MANIFEST.md` with SHA-256, bytes, lines, status, and verified exact byte-prefix SHA-256 of the previous manifest.
 - [ ] **Review provenance (for reviews):** Persisted verbatim with provenance header (reviewer, session, prompt SHA, raw SHA).
 - [ ] **Word-for-word adoption (for addenda):** Reviewer correction texts adopted verbatim with a complete disposition register.
-- [ ] **Cross-model independence (`OD-04`):** Reviewer is a different model family from the author; provider quota checked (< 80% used).
+- [ ] **Cross-model independence (`OD-04`):** Reviewer is a different model family from the author; provider quota checked (at least 20% remaining).
 - [ ] **Strict governance preserved:** Zero edits to frozen protocols, owner records, existing review artifacts, or earlier manifest bytes; zero restricted-data reads; zero unauthorized numerical execution; no self-declared `VERIFIED`/`CERTIFIED`/`OWNER APPROVED`/Gate B exit.
 - [ ] **Handbook updated:** Status counts, review attributions, and open queue reflected in `HANDBOOK.md`.
 
@@ -504,7 +503,7 @@ IMPLEMENTED  M1 data ingestion: raw -> interim -> processed, provenance, validat
 3. **`CLAR-01` filename says `_DRAFT`:** `docs/research/m4_v2_s3_clar01_amendment_DRAFT.md` and its internal banner say `DRAFT`, but tag `m4-v2-s3-clar01-gate-a-v1` (`52d38e7`) freezes it by owner instruction. Never edit or rename it to "clean it up".
 4. **`P1` hash identity trap:** The historical `P1` hash (`26840f92…5697`) belongs to `docs/research/m4_methodology_protocol_v1.md`, **not** the M4-v2 problem definition.
 5. **Same-family reviews and post-review edits do not verify (`OD-04`):** Round-1 (same model family) verdicts have **no waiver**, and any substantive edit after a review invalidates the prior verdict for the new version until a bounded cross-model re-review checks the exact final text.
-6. **Provider quota exhaustion:** Stop using Codex or agy once a provider quota hits **≥ 80% used** to avoid truncated reviews or mid-session failures.
+6. **Provider quota exhaustion:** Stop using Codex or agy once less than **20%** of a provider quota remains to avoid truncated reviews or mid-session failures.
 7. **Historical remote name spelling:** The GitHub remote is `casual-market-intel` (not `causal-`). This is real and historical; do not change it.
 8. **Roadmap WBS 1.7 discrepancy:** `R/PROJECT_ROADMAP.md` WBS 1.7 says "no M1 label found", whereas tag `m1-validated-data-pipeline` exists on `origin`. Report discrepancies to the roadmap maintainer rather than editing the roadmap informally.
 
@@ -523,7 +522,8 @@ IMPLEMENTED  M1 data ingestion: raw -> interim -> processed, provenance, validat
 
 Compiled from Git history and tags (`git_history.txt`), newest first.
 
-### Unreleased (2026-12-19)
+### Unreleased (2026-12-25)
+- **Gate B curation:** OD-IR ledger v9–v11 (`A12-1.4`, `RE-X7`, `A12-2.4`, `RE-X9` to class `a`; `a 39`, `21 actionable`); OpenAI review of `RE-X7`/`A12-2.4`/`RE-X9` and Gemini curation checks of v9 and v10 persisted verbatim under `research/` (git-ignored).
 - **Handbook consolidation:** Created root `HANDBOOK.md` as the single living process document, updated `README.md` as a standard GitHub README, and converted `AGENTS.md` and `CLAUDE.md` to pointer stubs retaining the five verbatim Hard Rules.
 
 ### 2026-12-18 (Gate B Reviews & Curation)
